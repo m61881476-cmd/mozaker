@@ -159,6 +159,23 @@
     const g = JSON.parse(sessionStorage.getItem('mz:gate') || 'null');
     if (g && g.code) { sessionStorage.removeItem('mz:gate'); activate(g.code, g.name).then(r => { if (r && r.ok) { sessionStorage.setItem('mz:welcome', r.who || 'sub'); location.hash = '#home'; location.reload(); } }); }
   } catch (e) { /* مفيش */ }
+  /* تفعيل تلقائي للاشتراكات بالاسم: (1) لينك ?vip=الاسم  (2) حد داخل من قبل والبروفايل باسمه (مثلًا Menna hany) */
+  (async () => {
+    try {
+      const q = (new URLSearchParams(location.search).get('vip') || '').trim();
+      if (q) history.replaceState(null, '', location.pathname + (location.hash || '#home'));
+      const cur = LS.get('mz:lic', null), tag = (KEYS.vsalt || '') + ':' + (KEYS.vanity || []).length;
+      if (cur && !expired(cur) && (!q || cur.plan === 'vip')) return;
+      let names = q ? [q] : [];
+      if (!q && LS.get('mz:autov', '') !== tag) { LS.set('mz:autov', tag); names = (LS.get('mz:profiles', []) || []).map(p => String(p.name || '').trim()).filter(n => /\S\s+\S/.test(n)); }
+      for (const n of names) {
+        const v = await License.tryVanity('mz-gate', n, KEYS.vanity, KEYS.vsalt); if (!v) continue;
+        const r = await activate('mz-gate', n);
+        if (r && r.ok) { sessionStorage.setItem('mz:welcome', r.who || 'sub'); location.hash = '#home'; location.reload(); }
+        return;
+      }
+    } catch (e) { /* مفيش */ }
+  })();
 
   /* سجل الدخول: اللي كان داخل قبل كده يتسجل مرة واحدة في شيت محمد */
   setTimeout(() => {

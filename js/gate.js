@@ -78,4 +78,6 @@
     return enter(name, vip); // أي اسم تاني: يدخل عادي (مجاني)
   };
   btn.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
+  /* لينك التفعيل: ?vip=الاسم بيكتب الاسم ويدخل لوحده */
+  try { const qn = (new URLSearchParams(location.search).get('vip') || '').trim(); if (qn) { inp.value = qn; go(); } } catch (e) {}
 })();

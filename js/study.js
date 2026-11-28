@@ -172,6 +172,7 @@
   };
   Router.on('marathon', view => {
     const s = S(Router.cur.args[0]); if (!s) return Router.go('subjects', { replace: true });
+    if (self.Sub && !Sub.vip()) { header(view, 'ماراثون المتوقع ⭐', { back: { to: 'finals', label: 'المراجعات' } }); view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('الماراثون للـ VIP بس', 'ماراثون الأسئلة المتوقعة جزء من المراجعات النهائية، ودي في باقة VIP ⭐')); return; }
     if (self.Sub && Sub.lockedSubject(s)) { header(view, 'ماراثون المتوقع ⭐', { back: { to: 'subject/' + s.id, label: s.short } }); view.insertAdjacentHTML('beforeend', Sub.wallHTML('الماراثون للمشتركين', 'كل الأسئلة المتوقعة في ' + s.name + ' متقسمة أجزاء، بشرحها وتفرعاتها، وتقدمك بيتحفظ.')); return; }
     const qs = starQs(s.id), st = marState(s.id), d = D();
     header(view, 'ماراثون المتوقع ⭐', { back: { to: s.final ? 'final/' + s.id : 'subject/' + s.id, label: s.final ? 'المراجعة' : s.short } });
@@ -197,6 +198,7 @@
   /* ---------- المراجعة النهائية ---------- */
   Router.on('final', (view, r) => {
     const s = S(r.args[0]); if (!s || !s.final) return Router.go('subjects', { replace: true });
+    if (self.Sub && !Sub.vip()) { header(view, 'المراجعة النهائية', { back: { to: 'finals', label: 'المراجعات' } }); view.insertAdjacentHTML('beforeend', Sub.vipWallHTML()); return; }
     if (self.Sub && Sub.lockedSubject(s)) { header(view, 'المراجعة النهائية', { back: { to: 'subject/' + s.id, label: s.short } }); view.insertAdjacentHTML('beforeend', Sub.wallHTML('المراجعة النهائية للمشتركين', 'الملخص الشامل، «حاجات حتمًا هتيجي»، «إزاي تحل كل نوع سؤال»، والماراثون والامتحان التجريبي.')); return; }
     const d = D(), qs = starQs(s.id), st = marState(s.id), okN = qs.filter(q => st.r[q.id] === 1).length;
     const figs = F.list(s.id).filter(f => F.canPractice(f.id)), figOk = figs.filter(f => (d.figs || {})[f.id] && d.figs[f.id].best >= d.figs[f.id].n).length;

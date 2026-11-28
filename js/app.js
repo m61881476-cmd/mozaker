@@ -20,7 +20,7 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const D = () => Store.data;
   /* أسامي الدلع: آيه مسعد بيناديها آيه أو يويو أو فتكات 😂 */
-  const NICK = { aya: ['آيه', 'يويو', 'فتكات 😂'], heba: ['هبه'] };
+  const NICK = { aya: ['آيه', 'يويو', 'فتكات 😂'], heba: ['هبه'], nadiag: ['نادية', 'نادو', 'نادو'] };
   const nick = d => { const w = self.Sub && Sub.who && Sub.who(), L = NICK[w]; return L ? L[Math.floor(Math.random() * L.length)] : d.name; };
   App.nick = nick;
   const COLORS = ['blue', 'green', 'orange', 'purple', 'pink', 'teal', 'indigo', 'red', 'yellow'];
@@ -207,7 +207,7 @@
       const nMid = s.lessons.filter(l => inSc(l.id, 'mid')).length, nFin = s.lessons.filter(l => inSc(l.id, 'final')).length;
       body.innerHTML = '<div class="card mb scopecard"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>منهج الميدترم والفاينال</b><div class="note">' + (nMid ? 'الميدترم: ' + nMid + ' درس · الفاينال: ' + nFin + ' درس' : 'لسه ماحددتش الميدترم. كل الدروس محسوبة على الفاينال.') + '</div></div><button class="btn sm tint" id="scopeBtn">حدد</button></div>'
         + '</div>'
-        + '<div class="group">' + s.lessons.map((l, i) => { const lp = lessonProgress(l.id), v = D().scope[l.id]; return '<a class="row tap' + (l.locked ? ' locked' : '') + '" href="#lesson/' + l.id + '">' + (l.locked ? '<span class="ic bg-gray">' + icon('lock') + '</span>' : ring(lp, 34, 'var(--' + s.color + ')')) + '<span class="tx"><b>' + (i + 1) + '. ' + esc(l.title) + (s.paid && !s.unlocked && !l.locked ? ' <span class="pill green">🎁 مجاني</span>' : '') + (v === 'mid' || v === 'both' ? ' <span class="pill sc-mid">ميدترم</span>' : '') + '</b><small>' + esc(l.source) + (D().lessonsDone[l.id] ? ' · ✓ خلصته' : D().lessonsRead[l.id] ? ' · قريته' : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>'
+        + '<div class="group">' + s.lessons.map((l, i) => { const lp = lessonProgress(l.id), v = D().scope[l.id]; return '<a class="row tap' + (l.locked ? ' locked' : '') + '" href="#lesson/' + l.id + '">' + (l.locked ? '<span class="ic bg-gray">' + icon('lock') + '</span>' : ring(lp, 34, 'var(--' + s.color + ')')) + '<span class="tx"><b>' + (i + 1) + '. ' + esc(l.title) + (s.paid && !s.unlocked && !l.locked ? ' <span class="pill green">🎁 مجاني</span>' : '') + (s.final === l.id && self.Sub && !Sub.vip() ? ' <span class="pill star">⭐ VIP</span>' : '') + (v === 'mid' || v === 'both' ? ' <span class="pill sc-mid">ميدترم</span>' : '') + '</b><small>' + esc(l.source) + (D().lessonsDone[l.id] ? ' · ✓ خلصته' : D().lessonsRead[l.id] ? ' · قريته' : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>'
         + (s.only && App.modelCards ? '<div class="group-h">بعد الملخص: النموذج</div>' + App.modelCards(s) : '')
         + (s.custom ? (s.lessons.length ? '' : '<div class="empty" style="padding:18px 0">' + Char.html('', 70) + '<p>لسه مفيش محاضرات في المادة دي.</p></div>') + '<button class="btn block tint" id="addL">' + icon('plus') + 'ضيف محاضرة</button>' : '');
       $('#scopeBtn').onclick = () => scopeSheet(s);
@@ -283,6 +283,8 @@
       view.insertAdjacentHTML('beforeend', '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px"><span class="pill acc">' + esc(s.name) + '</span>' + (l.source ? '<span class="pill">' + esc(l.source) + '</span>' : '') + '</div>' + self.Sub.wallHTML('الدرس ده للمشتركين', 'الملخص الكامل، شرح البورد بالصوت، والأسئلة المتوقعة بالتفرعات. اشترك مرة واحدة للترم كله، والدروس اللي عليها 🎁 مجانية تجربها الأول.'));
       return;
     }
+    /* درس «المراجعة النهائية» جوه المادة: للـ VIP بس */
+    if (s.final === l.id && self.Sub && !Sub.vip()) { header(view, l.title, { back: { to: 'subject/' + s.id, label: s.short } }); view.insertAdjacentHTML('beforeend', Sub.vipWallHTML()); return; }
     d.lastLesson = l.id;
     if (!d.lessonsRead[l.id]) { d.lessonsRead[l.id] = now(); Store.save(); }
     header(view, l.title, { back: { to: 'subject/' + s.id, label: s.short }, right: (s.custom ? '<button class="btn-nav" id="editL" aria-label="تعديل المحاضرة">' + icon('edit') + '</button>' : '') + '<button class="btn-nav" id="noteBtn" aria-label="ملاحظة">' + icon('note') + '</button>' });

@@ -19,7 +19,7 @@
   }).join('');
 
   Router.on('model', (view, r) => {
-    const f = find(r.args[0], r.args[1]); if (!f || !(MODELS_OPEN || f.s.only)) return Router.go('finals', { replace: true });
+    const f = find(r.args[0], r.args[1]); if (!f || !(MODELS_OPEN || f.s.only) || (self.Sub && !Sub.vip())) return Router.go('finals', { replace: true });
     const { s, m } = f, all = m.n || m.qs.length, total = m.qs.length, locked = !m.full && total < all;
     const R = st(m.id), d = D();
     header(view, 'نموذج ' + s.short, { back: { to: 'subject/' + s.id, label: s.short } });
@@ -72,6 +72,8 @@
   /* قسم «المراجعات النهائية»: مراجعة كل مادة + النماذج النهائية (مقفولة: لسه بتجهز) */
   Router.on('finals', view => {
     header(view, 'المراجعات النهائية');
+    /* المراجعات النهائية للـ VIP بس */
+    if (self.Sub && !Sub.vip()) { view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('المراجعات النهائية للـ VIP بس', 'المراجعة الشاملة لكل مادة، وماراثون الأسئلة المتوقعة، والنماذج النهائية (100 سؤال لكل مادة) كلهم في باقة VIP ⭐')); return; }
     const subs = App.SUBJ.filter(s => s.final || (s.models || []).length);
     let h = '<div class="hero">' + Char.html('', 72) + '<div class="bubble">هنا <b>المراجعات النهائية</b> لكل المواد في مكان واحد. والنماذج النهائية لسه بتجهز، وهتفتح قرب الامتحانات للمشتركين 🔒</div></div>';
     subs.forEach(s => {

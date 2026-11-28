@@ -18,6 +18,9 @@
 
   /* ---------- (1) فتح المحتوى فورًا لو فيه اشتراك ---------- */
   const lic = LS.get('mz:lic', null);
+  /* ترقيات بالاسم: لو حد كان داخل بباقة قديمة واترقّى (آيه باشا ← VIP) */
+  const UPG = { ayab: 'vip' };
+  if (lic && lic.kind === 'vanity' && UPG[lic.who] && lic.plan !== UPG[lic.who]) { lic.plan = UPG[lic.who]; lic.label = 'آيه ⭐'; LS.set('mz:lic', lic); }
   const expired = l => !!(l && l.exp && Date.now() > l.exp + 864e5);
   let paidOn = false;
   function merge(paid) {
@@ -143,6 +146,8 @@
     info: () => LS.get('mz:lic', null),
     expired: () => expired(LS.get('mz:lic', null)),
     device, activate, check, merge,
+    /** VIP؟ (المراجعات النهائية للـ VIP بس) */
+    vip: () => { const l = LS.get('mz:lic', null); return !!(l && paidOn && l.plan === 'vip'); },
     who: () => { const l = LS.get('mz:lic', null); return l && paidOn ? l.who || (SPECIAL[l.serial] || {}).who || null : null; },
     wa: text => 'https://wa.me/' + WA_INTL + '?text=' + encodeURIComponent(text),
     /** المادة دي فيها جزء مقفول؟ */
@@ -181,8 +186,11 @@
     ['💬', 'سَنَد يفهمك في كل المنهج', 'اسأله أي سؤال في المادة بالعامية'],
     ['📴', 'شغال من غير نت', 'بعد التفعيل كل حاجة على موبايلك']
   ];
-  const featHTML = () => '<div class="group feat">' + FEATURES.map(f => '<div class="row noicon"><span class="fe">' + f[0] + '</span><span class="tx"><b>' + esc(f[1]) + '</b><small>' + esc(f[2]) + '</small></span></div>').join('') + '</div>';
+  const featHTML = () => '<div class="group feat">' + FEATURES.filter(f => !/المراجعة النهائية/.test(f[1]) || Sub.vip()).map(f => '<div class="row noicon"><span class="fe">' + f[0] + '</span><span class="tx"><b>' + esc(f[1]) + '</b><small>' + esc(f[2]) + '</small></span></div>').join('') + '</div>';
 
+  /** صفحة «للـ VIP بس» (المراجعات النهائية) */
+  Sub.vipWallHTML = (title, sub) => '<div class="card paywall vipwall">' + Char.html('', 64) + '<div class="pw-t"><b>⭐ ' + esc(title || 'المراجعات النهائية للـ VIP بس') + '</b><span>' + esc(sub || 'المراجعات النهائية والنماذج والماراثون جزء من باقة VIP.') + '</span></div>'
+    + (paidOn ? '<a class="btn block" href="' + Sub.wa('عايز أرقّي اشتراكي في مذاكِر لـ VIP ⭐') + '" target="_blank" rel="noopener">⭐ رقّي اشتراكك لـ VIP</a>' : '<a class="btn block" href="#subscribe">⭐ اشترك VIP</a><a class="btn block tint mt" href="#subscribe?have=1">معايا كود</a>') + '</div>';
   /** صفحة «الدرس ده للمشتركين» */
   Sub.wallHTML = (title, sub) => '<div class="card paywall">' + Char.html('', 64) + '<div class="pw-t"><b>🔒 ' + esc(title || 'الجزء ده للمشتركين') + '</b><span>' + esc(sub || 'اشترك مرة واحدة للترم كله وكل حاجة تتفتح، ومعاها المواد الجاية.') + '</span></div><a class="btn block" href="#subscribe">⭐ اشترك الترم كامل · ' + PRICE + ' ج</a><a class="btn block tint mt" href="#subscribe?have=1">معايا كود</a></div>';
 
@@ -202,12 +210,12 @@
     if (L0 && expired(L0)) h += '<div class="warn">' + icon('info') + ' اشتراكك خلص في ' + esc(fmtDate(L0.exp)) + '. جدّده من هنا.</div>';
     const pend = LS.get('mz:subreq', {});
     const rq = pend.req || ('R' + License.b32enc(License.rand(3)).slice(0, 5));
-    const PLUS = [['كل فصول المواد', 'التسويق والاقتصاد كاملين، وأي فصل جديد أول ما ينزل'], ['المواد الجاية من غير فلوس زيادة', 'الإنتاج والقانون والمحاسبة والإحصاء'], ['شرح البورد بالصوت و«ذاكر معايا»', ''], ['الأسئلة المتوقعة والامتحانات بالشرح', ''], ['المراجعة النهائية والماراثون', ''], ['شغال من غير نت', 'بعد التفعيل كل حاجة على موبايلك']];
+    const PLUS = [['كل فصول المواد', 'التسويق والاقتصاد كاملين، وأي فصل جديد أول ما ينزل'], ['المواد الجاية من غير فلوس زيادة', 'الإنتاج والقانون والمحاسبة والإحصاء'], ['شرح البورد بالصوت و«ذاكر معايا»', ''], ['الأسئلة المتوقعة والامتحانات بالشرح', ''], ['شغال من غير نت', 'بعد التفعيل كل حاجة على موبايلك']];
     const FREEL = [['الفصل الأول من الاقتصاد', 'بالفيديو والملخص والبورد والامتحان'], ['المقدمة والفصل الأول من التسويق', 'بالملخص والبورد والأسئلة'], ['الفصل الأول من القانون التجاري', 'بالملخص والبورد والامتحان'], ['رفع الأسايمنت والغلاف', 'صوّر صفحاتك وهو يعملها PDF واحد'], ['الجدول وتنظيم المذاكرة', '']];
     const li = a => '<ul class="plan-l">' + a.map(x => '<li><span class="plan-ck" aria-hidden="true">✓</span><span><b>' + esc(x[0]) + '</b>' + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</span></li>').join('') + '</ul>';
     const openSteps = !!(pend.name || r.args[0] || r.q.have);
     h += '<div class="plan-h"><h2>ذاكر أكتر مع مذاكِر</h2><p>اختار اللي يناسبك</p></div>';
-    const VIPL = [['ميزة أو إضافة على مقاسك', 'قولّنا عايز إيه يتضاف في البرنامج: لو مفيدة فعلًا وفي حدود قدراتنا، بنضيفها'], ['أولوية في الرد على واتساب', 'أي سؤال أو مشكلة ليك الأول'], ['شارة ⭐ VIP', 'جوه البرنامج']];
+    const VIPL = [['🏁 المراجعات النهائية', 'المراجعة الشاملة لكل مادة، والماراثون، والنماذج النهائية لما تنزل'], ['ميزة أو إضافة على مقاسك', 'قولّنا عايز إيه يتضاف في البرنامج: لو مفيدة فعلًا وفي حدود قدراتنا، بنضيفها'], ['أولوية في الرد على واتساب', 'أي سؤال أو مشكلة ليك الأول'], ['شارة ⭐ VIP', 'جوه البرنامج']];
     h += '<div class="plan vip"><div class="plan-glow" aria-hidden="true"></div><div class="plan-top"><span class="plan-tag">✨ الأقوى</span><b class="plan-n">VIP</b><span class="plan-s">كل حاجة، وميزة على مقاسك</span><div class="plan-p"><b>' + PRICE_VIP + '</b> ج.م</div><span class="plan-b">مرة واحدة · لحد آخر الترم</span>'
       + '<button class="plan-go vipbtn" id="planVip">اشترك VIP ✨</button></div>'
       + '<div class="plan-f"><div class="plan-fh">كل اللي في الترم كامل، وكمان:</div>' + li(VIPL) + '</div></div>';

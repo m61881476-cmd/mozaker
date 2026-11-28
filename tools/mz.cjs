@@ -81,6 +81,9 @@ async function makeVanities(Kb, vsalt) {
   for (const n of HB) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'heba', label: 'هبه ⭐', exp: '2027-02-28' }, vsalt));
   /* منه هاني (عربي أو إنجليزي): VIP لحد آخر الترم */
   const MH = ['منههاني', 'مناهاني', 'منههانى'].concat(combos(['menna', 'mena', 'mennah', 'menah', 'minna', 'menaa', 'mennaa'], ['hany', 'hani', 'hanny', 'hanie', 'haney', 'hanee', 'hanni', 'hanyy']));
+  /* يوأنا ممدوح (عربي أو إنجليزي): VIP (200) لحد آخر الترم */
+  const YO = ['يوانا', 'يواننا', 'يونا', 'يوحنا'.replace('حن', 'ان')].flatMap(a => ['ممدوح', 'ممدوع'].map(b => a + b)).concat(combos(['yoanna', 'yoana', 'youanna', 'youana', 'yuanna', 'yuana', 'yoannah', 'yoanah', 'joanna', 'joana', 'iouanna', 'yowanna', 'yowana', 'youanaa', 'yoannaa'], ['mamdouh', 'mamdoh', 'mamdooh', 'mamdouhh', 'mamdoouh', 'mamdoh', 'mamduh', 'mamdou7', 'mamdo7', 'mamdouuh', 'mamdoooh']));
+  for (const n of [...new Set(YO)]) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'yoanna', label: 'يوأنا ⭐', exp: '2027-02-28' }, vsalt));
   for (const n of MH) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'mennah', label: 'منه ⭐', exp: '2027-02-28' }, vsalt));
   /* نادية جمال (عربي أو إنجليزي): VIP لحد آخر الترم + مادة العلوم السياسية (زي هاجر) */
   const ND = ['ناديهجمال', 'ناديةجمال', 'نادياجمال'].concat(combos(['nadia', 'nadya', 'nadiaa', 'nadeia', 'nadiya', 'nadiah', 'nadyah', 'nadea'], ['gamal', 'jamal', 'gamall', 'gammal', 'gmal', 'gamel', 'jamall']));

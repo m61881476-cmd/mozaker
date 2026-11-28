@@ -11,7 +11,7 @@
    - كل دخول أو حظر بيتسجل في شيت محمد (js/track.js). */
 (function () {
   'use strict';
-  const VIP = ['owner', 'fatma', 'bff', 'karim', 'aya', 'menna', 'mennam', 'basmala', 'ayab', 'heba', 'mennah', 'nadiag', 'yoanna'], TERM = ['mennam', 'basmala'], PHRASE = 'mz-gate';
+  const VIP = ['owner', 'fatma', 'bff', 'karim', 'aya', 'menna', 'mennam', 'basmala', 'ayab', 'heba', 'mennah', 'nadiag', 'yoanna', 'habiba'], TERM = ['mennam', 'basmala', 'habiba'], PHRASE = 'mz-gate';
   /* المحظورين: أول اسم */
   const BAN_FIRST = ['يوسف', 'yousef', 'youssef', 'yosef', 'yousif', 'youssif', 'yusuf', 'yussuf', 'yusif', 'yossef', 'youssuf', 'yousuf',
     'بسنت', 'بسنط', 'باسنت', 'basant', 'bassant', 'basent', 'bassent', 'basnt', 'bsant', 'basnet', 'basanet',

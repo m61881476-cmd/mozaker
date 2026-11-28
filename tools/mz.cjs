@@ -79,6 +79,9 @@ async function makeVanities(Kb, vsalt) {
   /* هبه محمود (عربي أو إنجليزي): باقة 200 VIP لحد آخر الترم + فرقعة وجولة خاصة («وقعتي على كنز») */
   const HB = ['هبهمحمود'].concat(combos(['heba', 'hiba', 'hebaa', 'hebba', 'heeba', 'hebah', 'hibah', 'hba'], ['mahmoud', 'mahmood', 'mahmud', 'ma7moud', 'mahmod', 'mahmoued', 'mahmoud2', 'mhmoud']));
   for (const n of HB) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'heba', label: 'هبه ⭐', exp: '2027-02-28' }, vsalt));
+  /* منه هاني (عربي أو إنجليزي): VIP لحد آخر الترم */
+  const MH = ['منههاني', 'مناهاني', 'منههانى'].concat(combos(['menna', 'mena', 'mennah', 'menah', 'minna', 'menaa', 'mennaa'], ['hany', 'hani', 'hanny', 'hanie', 'haney', 'hanee', 'hanni', 'hanyy']));
+  for (const n of MH) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'mennah', label: 'منه ⭐', exp: '2027-02-28' }, vsalt));
   return vanity.sort(() => Math.random() - 0.5); // ترتيب عشوائي
 }
 async function vanityCmd() {

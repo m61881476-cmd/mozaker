@@ -59,12 +59,14 @@
   function newCards(sid, lid) { return cardsOf(sid, lid).filter(c => !D().srs[c.id]); }
   function lessonAcc(lid) { let n = 0, ok = 0; for (const a of D().attempts) if (a.l === lid) { n++; if (a.ok) ok++; } return { n, ok, score: (ok + 1) / (n + 2) }; }
   function lessonProgress(lid) {
+    const d0 = D(), read = !!d0.lessonsRead[lid], ran = !!(d0.examRuns || {})[lid];
+    /* خلص الدرس = قرا الملخص + خلّص امتحان الفصل (أو الدرس مالوش امتحان) ← 100% (البورد والبطاقات زيادة مش شرط) */
+    if (d0.lessonsDone[lid] || (read && (ran || !questionsOf(null, lid).length))) return 1;
     const cs = cardsOf(null, lid);
     const m = cs.length ? cs.reduce((s, c) => s + E.mastery(D().srs[c.id]), 0) / cs.length : 0;
     const a = lessonAcc(lid); const acc = a.n ? a.ok / a.n * Math.min(1, a.n / 4) : 0;
-    const read = D().lessonsRead[lid] ? 1 : 0;
-    let p = 0.2 * read + 0.45 * m + 0.35 * acc;
-    if (D().lessonsDone[lid]) p = Math.max(p, 0.8);
+    let p = 0.2 * (read ? 1 : 0) + 0.45 * m + 0.35 * acc;
+    if (ran) p = Math.max(p, 0.85); /* خلّص الامتحان من غير ما يفتح الملخص */
     return Math.min(1, p);
   }
   function subjectProgress(sid) { const ls = S(sid).lessons; return ls.length ? ls.reduce((s, l) => s + lessonProgress(l.id), 0) / ls.length : 0; }

@@ -12,8 +12,11 @@
   const isVip = () => !!(self.Sub && Sub.vip());
 
   /** بنود التسميع لمادة (ولدرس معين لو اتحدد): المقالي المكتوب + كروت الدروس */
+  /* «سمّعلي» للتخلفات بس (المواد الخاصة زي السياسة)، ومش لحساب صاحب المنصة */
+  const allowed = s => !!(s && s.only) && !(self.Sub && Sub.who && Sub.who() === 'owner');
+  App.reciteAllowed = allowed;
   function items(sid, lid) {
-    const s = App.S(sid); if (!s) return { open: [], locked: 0 };
+    const s = App.S(sid); if (!s || !allowed(s)) return { open: [], locked: 0 };
     const ess = (s.essays || []).filter(e => !lid || e.l === lid), withEss = new Set(ess.map(e => e.l));
     let locked = 0;
     const open = ess.filter(e => { const ok = !e.vip || isVip() || e.free; if (!ok) locked++; return ok; })
@@ -31,12 +34,13 @@
 
   /* كارت «سمّعلي» في صفحة المادة والدرس */
   App.reciteCard = (s, lid) => {
+    if (!allowed(s)) return '';
     const it = items(s.id, lid); if (!it.open.length && !it.locked) return '';
     const done = it.open.filter(x => ST()[x.id]).length, good = it.open.filter(x => (ST()[x.id] || {}).b >= 0.8).length;
     return '<a class="card tap modelcard mb" href="#recite/' + s.id + (lid ? '?l=' + lid : '') + '"><span class="mc-ic">🎤</span><span style="flex:1"><b>سمّعلي' + (lid ? ' الدرس ده' : '') + '</b><span class="note" style="display:block">'
       + (done ? 'سمّعت ' + done + ' من ' + it.open.length + ' · قفلت ' + good : it.open.length + ' سؤال مقالي · اكتب أو اتكلم وأنا أقولك نسيت إيه') + '</span></span>' + icon('chev', 'chev') + '</a>';
   };
-  App.reciteTools = s => '<div class="group">'
+  App.reciteTools = s => !allowed(s) ? '' : '<div class="group">'
     + '<a class="row tap" href="#recite/' + s.id + '"><span class="ic bg-' + s.color + '">🎤</span><span class="tx"><b>سمّعلي</b><small>سؤال سؤال: تكتب أو تتكلم، وأقولك جبت إيه ونسيت إيه</small></span>' + icon('chev', 'chev') + '</a>'
     + '<a class="row tap" href="#recite/' + s.id + '?mode=exam"><span class="ic bg-' + s.color + '">⏱️</span><span class="tx"><b>امتحان تجريبي</b><small>4 أسئلة عشوائية بوقت، والتصحيح في الآخر</small></span>' + icon('chev', 'chev') + '</a>'
     + '<a class="row tap" href="#recite/' + s.id + '?mode=night"><span class="ic bg-' + s.color + '">🌙</span><span class="tx"><b>ليلة الامتحان</b><small>هياكل كل الإجابات في صفحة واحدة</small></span>' + icon('chev', 'chev') + '</a></div>';
@@ -72,6 +76,7 @@
 
   Router.on('recite', (view, r) => {
     const s = App.S(r.args[0]); if (!s) return Router.go('subjects', { replace: true });
+    if (!allowed(s)) return Router.go('subject/' + s.id, { replace: true });
     const lid = r.q.l || '', mode = r.q.mode || '', it = items(s.id, lid);
     header(view, mode === 'exam' ? 'امتحان تجريبي' : mode === 'night' ? 'ليلة الامتحان' : 'سمّعلي 🎤', { back: { to: lid ? 'lesson/' + lid : 'subject/' + s.id, label: lid ? 'الدرس' : s.short } });
     if (!it.open.length) {

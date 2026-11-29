@@ -208,7 +208,8 @@
       body.innerHTML = '<div class="card mb scopecard"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>منهج الميدترم والفاينال</b><div class="note">' + (nMid ? 'الميدترم: ' + nMid + ' درس · الفاينال: ' + nFin + ' درس' : 'لسه ماحددتش الميدترم. كل الدروس محسوبة على الفاينال.') + '</div></div><button class="btn sm tint" id="scopeBtn">حدد</button></div>'
         + '</div>'
         + '<div class="group">' + s.lessons.map((l, i) => { const lp = lessonProgress(l.id), v = D().scope[l.id]; return '<a class="row tap' + (l.locked ? ' locked' : '') + '" href="#lesson/' + l.id + '">' + (l.locked ? '<span class="ic bg-gray">' + icon('lock') + '</span>' : ring(lp, 34, 'var(--' + s.color + ')')) + '<span class="tx"><b>' + (i + 1) + '. ' + esc(l.title) + (s.paid && !s.unlocked && !l.locked ? ' <span class="pill green">🎁 مجاني</span>' : '') + (s.final === l.id && self.Sub && !Sub.vip() ? ' <span class="pill star">⭐ VIP</span>' : '') + (v === 'mid' || v === 'both' ? ' <span class="pill sc-mid">ميدترم</span>' : '') + '</b><small>' + esc(l.source) + (D().lessonsDone[l.id] ? ' · ✓ خلصته' : D().lessonsRead[l.id] ? ' · قريته' : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>'
-        + (s.only && App.modelCards ? '<div class="group-h">بعد الملخص: النموذج</div>' + App.modelCards(s) : '')
+        + (s.only && App.reciteTools ? '<div class="group-h">✍️ الامتحان مقالي: سمّع لنفسك</div>' + App.reciteTools(s) : (!s.custom && App.reciteCard ? App.reciteCard(s) : ''))
+        + (s.only && App.modelCards ? '<div class="group-h">مراجعة سريعة (اختياري)</div>' + App.modelCards(s) : '')
         + (s.custom ? (s.lessons.length ? '' : '<div class="empty" style="padding:18px 0">' + Char.html('', 70) + '<p>لسه مفيش محاضرات في المادة دي.</p></div>') + '<button class="btn block tint" id="addL">' + icon('plus') + 'ضيف محاضرة</button>' : '');
       $('#scopeBtn').onclick = () => scopeSheet(s);
       const al = $('#addL'); if (al) al.onclick = () => App.lessonSheet({ s: s.id });
@@ -296,7 +297,8 @@
     else if (canTeach) html += '<a class="card tap teachcard mb" href="#teach/' + l.id + '">' + Char.html('', 46) + '<span style="flex:1"><b>🎓 ذاكر معايا الدرس ده</b><span class="note" style="display:block">' + esc(d.charName) + ' يشرحهولك حتة حتة ويسألك بعد كل جزء.</span></span>' + icon('chev', 'chev') + '</a>';
     html += l.summary && l.summary.trim() ? '<article class="card prose">' + md(l.summary, r.q.hl) + '</article>' : '<div class="empty" style="padding:16px 0">' + Char.html('', 70) + '<p>المحاضرة دي لسه فاضية. اضغط ✏️ فوق واكتب الشرح أو الملخص.</p></div>';
     if (App.Board && App.Board.has(l.id)) html += '<a class="boardbar tap" href="#board/' + l.id + '" id="boardBar"><span><b>🎬 عايز شرح على البورد؟</b><span class="s">' + esc(d.charName) + ' يكتب ويرسم ويشرح بصوته، خطوة خطوة (' + App.Board.count(l.id) + ' مشاهد)</span></span><span class="go">' + icon('play') + '</span></a>';
-    if (s.only && App.modelCards) html += '<div class="group-h">بعد ما تخلص الفصول</div>' + App.modelCards(s);
+    if (App.reciteCard && !s.custom && !l.locked) html += App.reciteCard(s, isFinal ? null : l.id);
+    if (s.only && App.modelCards) html += '<div class="group-h">مراجعة سريعة (اختياري)</div>' + App.modelCards(s);
     if (nq && !isFinal) html += '<a class="card tap quizcard mb" href="#exam/' + l.id + '" id="quizBar">' + Char.html('', 46) + '<span style="flex:1"><b>📝 اختبر نفسك في الفصل ده</b><span class="note" style="display:block">' + nq + ' سؤال اختيار من متعدد وصح وغلط، وكل إجابة بشرحها.</span></span><span class="go">' + icon('play') + '</span></a>';
     if (s.custom) html += '<div class="btns mt"><button class="btn sm tint" id="addLC">' + icon('plus') + 'بطاقة</button><button class="btn sm tint" id="addLQ">' + icon('plus') + 'سؤال</button></div>';
     const myNotes = d.notes.filter(n => n.l === l.id);

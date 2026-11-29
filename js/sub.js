@@ -28,6 +28,7 @@
       const P = paid && paid.subjects && paid.subjects[S.id]; if (!P) continue;
       S.lessons.forEach(l => { if (P.lessons[l.id] != null) { l.summary = P.lessons[l.id]; delete l.locked; } });
       S.questions.push(...(P.questions || [])); S.cards.push(...(P.cards || [])); S.concepts.push(...(P.concepts || []));
+      if (P.essays) S.essays = (S.essays || []).concat(P.essays);
       S.figs = Object.assign(S.figs || {}, P.figs); S.boards = Object.assign(S.boards || {}, P.boards);
       S.must = P.must; S.howto = P.howto; S.lockedConcepts = []; S.unlocked = true;
       if (P.models) (S.models || []).forEach(m => { if (P.models[m.id]) { m.qs = P.models[m.id]; m.full = true; } });

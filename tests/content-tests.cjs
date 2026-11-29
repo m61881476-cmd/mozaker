@@ -4,7 +4,7 @@ const E = require('../js/engine.js');
 const F = require('../js/figs.js');
 // المصادر الكاملة في content-src/ (مش على GitHub). لو مش موجودة: node tools/mz.cjs unpack
 if (!require('fs').existsSync(__dirname + '/../content-src/mkt.js')) { console.log('⚠️ content-src مش موجودة — اتخطّيت اختبارات المحتوى'); process.exit(0); }
-['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'stat', 'prod', 'prod-b', 'prod-c', 'extra30', 'pol', 'models', 'y1'].forEach(f => require('../content-src/' + f + '.js'));
+['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'stat', 'prod', 'prod-b', 'prod-c', 'extra30', 'pol', 'pol-essays', 'models', 'y1'].forEach(f => require('../content-src/' + f + '.js'));
 let pass = 0, fail = 0; const fails = [];
 const t = (n, c, x) => { if (c) pass++; else { fail++; fails.push(n + (x ? ' — ' + x : '')); } };
 const S = self.MZ_CONTENT.find(s => s.id === 'mkt');
@@ -150,6 +150,19 @@ for (const X of self.MZ_CONTENT) {
   for (const [q, kind, k] of Q) { const r = E.tutor(AC, q, {}); t('سَنَد فاهم: «' + q + '»', r && r.c && r.c.k === k && (kind !== 'diff' || r.kind === 'diff'), r && r.c && r.c.k); }
   const L = self.MZ_CONTENT.find(x => x.id === 'y1law').lessons[0], bs = E.bestSection(L.summary, 'صور الجزاء');
   t('أحسن قسم بيرد على السؤال', bs && /صور الجزاء/.test(bs.head) && bs.text.length > 80 && !/\*\*/.test(bs.text), bs && bs.head);
+}
+/* «سمّعلي»: مقالي السياسة (الامتحان مقالي) + مقالي القانون العشرة + مطابقة الكلمات المفتاحية */
+{
+  const P = self.MZ_CONTENT.find(s => s.id === 'pol'), Lw = self.MZ_CONTENT.find(s => s.id === 'law');
+  t('سياسة: 30 سؤال مقالي أو أكتر ولكل فصل 4 على الأقل', P.essays.length >= 30 && P.lessons.every(l => P.essays.filter(e => e.l === l.id).length >= 4), P.essays.length);
+  t('سياسة: كل مقالي ليه إجابة و5 كلمات مفتاحية وهيكل', P.essays.every(e => e.q && e.a.length > 150 && e.k.length >= 5 && e.sk));
+  t('سياسة: المقالي ظاهر في آخر كل فصل', P.lessons.every(l => l.summary.includes('## ✍️ أسئلة مقالي متوقعة')));
+  t('قانون: المقالي العشرة للـ VIP وأول سؤالين تجربة', Lw.essays.length === 10 && Lw.essays.every(e => e.vip && e.k.length >= 4 && e.a.length > 200) && Lw.essays.filter(e => e.free).length === 2);
+  const all = P.essays.concat(Lw.essays), self85 = all.filter(e => E.reciteMatch(e.a, e.k).ratio >= 0.7).length;
+  t('الإجابة النموذجية نفسها بتجيب الكلمات المفتاحية', self85 === all.length, self85 + '/' + all.length);
+  t('إجابة فاضية = صفر', E.reciteMatch('', P.essays[0].k).ok === 0);
+  const m = E.reciteMatch('وظايفه سن التشريعات والرقابه بالاستجواب وسحب الثقه', ['سن التشريعات', 'الاستجواب', 'طرح الثقة', 'تشكيل الرأي العام']);
+  t('المطابقة بتفهم العامية والتطبيع', m.ok === 3 && !m.hit[3], m.ok);
 }
 /* كل فصل في سنة تانية: 30 سؤال على الأقل (طلب صاحب المنصة) */
 for (const X of self.MZ_CONTENT.filter(s => String(s.year || 2) === '2' && !s.only)) for (const l of X.lessons) {

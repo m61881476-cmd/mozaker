@@ -1213,8 +1213,33 @@
     return s;
   }
 
+
+  /* ---------- «سمّعلي»: مقارنة إجابة الطالب بالكلمات المفتاحية ---------- */
+  const RC_STOP = new Set(['في', 'من', 'على', 'علي', 'عن', 'الى', 'الي', 'او', 'ثم', 'مع', 'كل', 'ان', 'لا', 'ما', 'هو', 'هي', 'التي', 'الذي', 'بين', 'بس', 'يعني', 'لو', 'حتي', 'غير', 'بقدر']);
+  function rcStem(w) {
+    w = w.replace(/^(وبال|فبال|وال|فال|بال|كال|لل|ال|و|ف)(?=\S{3,})/, '');
+    return w.replace(/(ات|ون|ين|ها|هم|يه|ه|ي)$/, m => w.length - m.length >= 3 ? '' : m);
+  }
+  function rcTokens(s) { return norm(s).split(' ').filter(w => w && !RC_STOP.has(w)).map(rcStem).filter(w => w.length >= 2 || /\d/.test(w)); }
+  /** كل كلمة مفتاحية: اتذكرت في الإجابة؟ (نص أو كلام متحوّل لنص) */
+  function reciteMatch(answer, keys) {
+    const at = rcTokens(answer), set = new Set(at), flat = ' ' + at.join(' ') + ' ';
+    const has = t => set.has(t) || (t.length >= 4 && at.some(a => a.length >= 4 && (a.startsWith(t.slice(0, Math.max(4, t.length - 1))) || t.startsWith(a.slice(0, Math.max(4, a.length - 1))))));
+    const hit = (keys || []).map(k => {
+      const kt = rcTokens(k); if (!kt.length) return false;
+      if (kt.length > 1 && flat.includes(' ' + kt.join(' ') + ' ')) return true;
+      const n = kt.filter(has).length;
+      return kt.length === 1 ? n === 1 : n / kt.length >= 0.5;
+    });
+    const ok = hit.filter(Boolean).length;
+    return { hit, ok, n: hit.length, ratio: hit.length ? ok / hit.length : 0 };
+  }
+  /** كلمات مفتاحية من إجابة كارت (سطور أو نقط · أو أرقام) */
+  function essayKeys(text) {
+    return String(text || '').split(/\n|·|•|؛|(?:^|\s)\d+\)\s*/).map(x => x.replace(/^\s*\d+[).]\s*/, '').replace(/^[\s\-–:،.]+|[\s\-–:،.]+$/g, '').replace(/[*_]/g, '')).filter(x => x && x.length >= 2 && x.length <= 70).slice(0, 10);
+  }
   return {
-    toLatinDigits, norm, round, sum, fmt, uid, hashStr, rng, shuffle, lev, parseNumber,
+    reciteMatch, essayKeys, toLatinDigits, norm, round, sum, fmt, uid, hashStr, rng, shuffle, lev, parseNumber,
     ymd, startOfDay, daysBetween, addDays, parseDate, parseTime, prettyDate, inDaysText, WEEKDAY_NAMES, MONTH_NAMES,
     srsNext, srsLabel, isDue, mastery,
     detectSubject, extractCount, parseIntent, setSubjects,

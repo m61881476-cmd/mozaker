@@ -4,7 +4,7 @@ const E = require('../js/engine.js');
 const F = require('../js/figs.js');
 // المصادر الكاملة في content-src/ (مش على GitHub). لو مش موجودة: node tools/mz.cjs unpack
 if (!require('fs').existsSync(__dirname + '/../content-src/mkt.js')) { console.log('⚠️ content-src مش موجودة — اتخطّيت اختبارات المحتوى'); process.exit(0); }
-['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'law', 'law-b1', 'law-q', 'law-b2', 'stat', 'prod', 'prod-b', 'prod-c', 'extra30', 'pol', 'models', 'y1'].forEach(f => require('../content-src/' + f + '.js'));
+['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'stat', 'prod', 'prod-b', 'prod-c', 'extra30', 'pol', 'models', 'y1'].forEach(f => require('../content-src/' + f + '.js'));
 let pass = 0, fail = 0; const fails = [];
 const t = (n, c, x) => { if (c) pass++; else { fail++; fails.push(n + (x ? ' — ' + x : '')); } };
 const S = self.MZ_CONTENT.find(s => s.id === 'mkt');
@@ -110,7 +110,8 @@ t('الكلام العادي مش أمر مذاكرة', [si('امتحني 10 ا�
 /* ---------- القانون التجاري ---------- */
 {
   const Lw = self.MZ_CONTENT.find(s => s.id === 'law');
-  t('قانون: الدروس lw1 و lw2 و lw3 بالترتيب', !!Lw && Lw.lessons.map(l => l.id).join() === 'lw1,lw2,lw3');
+  t('قانون: الدروس بالترتيب والمراجعة النهائية في الآخر', !!Lw && /^lw1,lw2,lw3(,lw[4-8])*,lw9$/.test(Lw.lessons.map(l => l.id).join()) && Lw.final === 'lw9');
+  { const F9 = Lw.lessons.find(l => l.id === 'lw9').summary; t('قانون: المراجعة النهائية فيها المقالي العشرة وشكل الامتحان', (F9.match(/^### س\d/gm) || []).length === 10 && ['505', 'حالات عملية', 'الاعتياد', 'الارتزاق', 'إذن المحكمة', 'وشركاه', 'موصين', 'ملغي'].every(w => F9.includes(w))); }
   const q = Lw.questions;
   t('قانون: الفصل الأول فيه أسئلة الامتحان الأصلي الـ 29 + تكملة لـ 30', q.filter(x => x.l === 'lw1').length >= 30);
   t('قانون: 35+ سؤال للمقاولات و35+ للشركات', q.filter(x => x.l === 'lw2').length >= 35 && q.filter(x => x.l === 'lw3').length >= 35, q.filter(x => x.l === 'lw2').length + '/' + q.filter(x => x.l === 'lw3').length);

@@ -1238,8 +1238,62 @@
   function essayKeys(text) {
     return String(text || '').split(/\n|·|•|؛|(?:^|\s)\d+\)\s*/).map(x => x.replace(/^\s*\d+[).]\s*/, '').replace(/^[\s\-–:،.]+|[\s\-–:،.]+$/g, '').replace(/[*_]/g, '')).filter(x => x && x.length >= 2 && x.length <= 70).slice(0, 10);
   }
+
+  /* ---------- خطة الترم كله (على المدار) ----------
+     1) مذاكرة كل الدروس لحد «آخر يوم مذاكرة» (أسبوع قبل أول امتحان من غير محتوى زي المحاسبة، أو قبل أول امتحان)
+     2) أسبوع المحاسبة (امتحانات «برّه البرنامج»)  3) بين كل امتحان والتاني: مراجعة نهائية · سمّعلي · امتحان تجريبي · ليلة الامتحان */
+  function spreadLessons(list, start, end) {
+    const out = {}, n = Math.max(1, daysBetween(start, end) + 1);
+    list.forEach((it, k) => {
+      let i = Math.floor(k * n / Math.max(1, list.length));
+      if (it.deadline) { const dl = daysBetween(start, it.deadline); if (dl >= 0 && i > dl) i = dl; if (dl < 0) i = 0; }
+      const day = ymd(addDays(start, i)); (out[day] || (out[day] = [])).push(it);
+    });
+    return out;
+  }
+  function buildTermPlan(o) {
+    const today = startOfDay(o.now ? new Date(o.now) : new Date()), days = {}, push = (d, it) => { const k = ymd(d); (days[k] || (days[k] = [])).push(it); };
+    const exams = (o.exams || []).filter(e => daysBetween(today, e.date) >= 0).sort((a, b) => new Date(a.date) - new Date(b.date));
+    const extra = (o.extra || []).filter(e => daysBetween(today, e.date) >= 0).sort((a, b) => new Date(a.date) - new Date(b.date));
+    if (!exams.length && !extra.length) return { days, studyEnd: null };
+    const first = [].concat(exams, extra).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+    let studyEnd = extra.length ? addDays(extra[0].date, -7) : addDays(first.date, -1);
+    if (daysBetween(today, studyEnd) < 0) studyEnd = today;
+    /* (1) المذاكرة: المواد بترتيب امتحاناتها، وكل درس قبل امتحان مادته */
+    const exOf = {}; exams.forEach(e => { if (!exOf[e.subject]) exOf[e.subject] = e; });
+    const queue = [];
+    Object.keys(exOf).sort((a, b) => new Date(exOf[a].date) - new Date(exOf[b].date)).forEach(sid => (o.lessons[sid] || []).forEach(l => {
+      if ((o.progress[l] || 0) >= 1) return;
+      const dl = addDays(exOf[sid].date, -1);
+      queue.push({ type: 'lesson', subject: sid, lesson: l, deadline: ymd(daysBetween(dl, studyEnd) < 0 ? dl : studyEnd) });
+    }));
+    const sp = spreadLessons(queue, today, studyEnd); Object.keys(sp).forEach(k => sp[k].forEach(it => push(k, it)));
+    /* (2) أسبوع الامتحان اللي برّه البرنامج (المحاسبة) */
+    for (const x of extra) {
+      const from = addDays(studyEnd, 1), n = daysBetween(from, x.date);
+      for (let i = 0; i < n; i++) push(addDays(from, i), { type: 'extra', id: x.id, name: x.name, n: i + 1, of: n, night: i === n - 1 });
+      push(x.date, { type: 'exam', id: x.id, name: x.name });
+    }
+    /* (3) المراجعات بين الامتحانات */
+    let prev = extra.length ? startOfDay(extra[extra.length - 1].date) : studyEnd;
+    for (const ex of exams) {
+      const steps = [], gap = daysBetween(prev, ex.date) - 1, h = o.has && o.has[ex.subject] || {};
+      const pool = [h.final ? 'final' : 'subject', h.recite ? 'recite' : null, 'mock'].filter(Boolean);
+      if (daysBetween(studyEnd, ex.date) <= 0 || gap <= 0) { push(daysBetween(today, addDays(ex.date, -1)) >= 0 ? addDays(ex.date, -1) : ex.date, { type: 'review', subject: ex.subject, step: 'night', exam: ex.id }); }
+      else {
+        const k = gap; let seq;
+        if (k === 1) seq = ['night'];
+        else if (k === 2) seq = [pool[0], 'night'];
+        else { seq = pool.slice(0, k - 1); while (seq.length < k - 1) seq.push('weak'); seq.push('night'); }
+        seq.forEach((st, i) => push(addDays(prev, i + 1), { type: 'review', subject: ex.subject, step: st, exam: ex.id }));
+      }
+      push(ex.date, { type: 'exam', subject: ex.subject, id: ex.id });
+      if (daysBetween(prev, ex.date) > 0) prev = startOfDay(ex.date);
+    }
+    return { days, studyEnd: ymd(studyEnd) };
+  }
   return {
-    reciteMatch, essayKeys, toLatinDigits, norm, round, sum, fmt, uid, hashStr, rng, shuffle, lev, parseNumber,
+    buildTermPlan, spreadLessons, reciteMatch, essayKeys, toLatinDigits, norm, round, sum, fmt, uid, hashStr, rng, shuffle, lev, parseNumber,
     ymd, startOfDay, daysBetween, addDays, parseDate, parseTime, prettyDate, inDaysText, WEEKDAY_NAMES, MONTH_NAMES,
     srsNext, srsLabel, isDue, mastery,
     detectSubject, extractCount, parseIntent, setSubjects,

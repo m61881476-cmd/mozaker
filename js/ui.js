@@ -150,6 +150,7 @@
 
   /* ---------- الورقة المنزلقة ---------- */
   const sheets = [];
+  let skipPop = 0;
   function sheet({ title = '', body = '', done = null, doneText = 'تم', cancelText = 'إلغاء', onOpen, onClose, wide } = {}) {
     const scrim = document.createElement('div'); scrim.className = 'scrim';
     const el = document.createElement('div'); el.className = 'sheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title);
@@ -160,7 +161,10 @@
     const prevFocus = document.activeElement;
     const api = {
       el, body: sb,
-      close(result) {
+      close(result, fromBack) {
+        if (api.closed) return; api.closed = true;
+        removeEventListener('popstate', onBack);
+        if (!fromBack && history.state && history.state.mzSheet === api.sid) { skipPop++; history.back(); }
         el.classList.remove('on'); scrim.classList.remove('on');
         setTimeout(() => { el.remove(); scrim.remove(); }, 420);
         const i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1);
@@ -169,6 +173,10 @@
       }
     };
     sheets.push(api);
+    /* زرار الرجوع في الموبايل (أو سحبة الرجوع) يقفل الشيت الأول */
+    api.sid = Date.now() + Math.random();
+    const onBack = () => { if (skipPop) { skipPop--; return; } api.close(false, true); };
+    try { history.pushState({ mzSheet: api.sid }, ''); addEventListener('popstate', onBack); } catch (e) {}
     el.querySelector('.x').onclick = () => api.close(false);
     scrim.onclick = () => api.close(false);
     const ok = el.querySelector('.ok');
@@ -304,6 +312,15 @@
   };
   function tabOf(n) { return ({ home: 'home', chat: 'home', notes: 'home', subjects: 'subjects', subject: 'subjects', lesson: 'subjects', tool: 'subjects', fig: 'subjects', board: 'subjects', exam: 'subjects', teach: 'subjects', final: 'finals', marathon: 'finals', finals: 'finals', model: 'finals', search: 'subjects', review: 'review', quiz: 'subjects', sent: 'home', take: 'home', res: 'home', plan: 'plan', stats: 'plan', settings: 'settings' })[n] || 'home'; }
   addEventListener('hashchange', () => Router.render());
+  /* سحبة الرجوع: من حافة الشاشة اليمين لجوه (زي الآيفون بس بالعربي) */
+  (function edgeBack() {
+    let x0 = null, y0 = 0, t0 = 0;
+    addEventListener('touchstart', e => { const t = e.touches[0]; x0 = (t.clientX > innerWidth - 26 && !document.querySelector('.sheet.on, .award-pop, .tour')) ? t.clientX : null; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
+    addEventListener('touchend', e => {
+      if (x0 == null) return; const t = e.changedTouches[0], dx = x0 - t.clientX, dy = Math.abs(t.clientY - y0); x0 = null;
+      if (dx > 70 && dy < 60 && Date.now() - t0 < 700 && Router.cur && Router.cur.name !== 'home') { haptic && haptic(); history.length > 1 ? history.back() : Router.go('home'); }
+    }, { passive: true });
+  })();
   function onScroll() { const n = $('.nav'); if (n) n.classList.toggle('scrolled', scrollY > 30); }
   addEventListener('scroll', onScroll, { passive: true });
 

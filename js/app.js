@@ -77,6 +77,31 @@
   }
   function streakNow() { return E.streak(new Set(Object.keys(D().days).filter(k => { const d = D().days[k]; return d.min || d.cards || d.q; }))); }
   function upcomingExams() { const t = E.startOfDay(new Date()); return (D().exams || []).filter(e => S(e.subject) && new Date(e.date) >= t).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''))); }
+  /* امتحانات برّه البرنامج بتدخل الخطة (المحاسبة: مالهاش محتوى، فأسبوع قبلها بيتساب ليها) */
+  const TERM_EXTRA = () => YEAR === '2' ? [{ id: 'acc', name: 'المحاسبة في شركات الأشخاص', date: '2026-12-19' }] : [];
+  function termPlan(force) {
+    const d = D(), exams = upcomingExams().map(e => ({ id: e.id, subject: e.subject, date: e.date })), extra = TERM_EXTRA();
+    const lessons = {}; SUBJ.forEach(s => { lessons[s.id] = s.lessons.filter(l => !l.locked).map(l => l.id); });
+    const key = E.hashStr(JSON.stringify([exams.map(e => e.subject + e.date), extra.map(x => x.date), SUBJ.map(s => s.id + ':' + lessons[s.id].join())]));
+    const prog = {}; Object.keys(LESSONS).forEach(l => { prog[l] = lessonProgress(l); });
+    const has = {}; SUBJ.forEach(s => { has[s.id] = { final: !!s.final, recite: !!(App.reciteItems && App.reciteItems(s.id).open.length) }; });
+    let tp = d.termPlan;
+    if (force || !tp || tp.key !== key) {
+      const r = E.buildTermPlan({ exams, extra, lessons, progress: prog, has });
+      tp = d.termPlan = { key, made: today(), studyEnd: r.studyEnd, days: r.days }; Store.save(); return tp;
+    }
+    /* اللي اتأخر: الدروس اللي يومها فات ولسه ماخلصتش بتتوزع تاني من النهارده لحد آخر يوم مذاكرة */
+    const t = today(); let late = false;
+    Object.keys(tp.days).forEach(k => { if (k < t && tp.days[k].some(it => it.type === 'lesson' && (prog[it.lesson] || 0) < 0.995 && LESSONS[it.lesson])) late = true; });
+    if (late) {
+      const undone = [];
+      Object.keys(tp.days).sort().forEach(k => { tp.days[k] = tp.days[k].filter(it => { if (it.type === 'lesson' && (prog[it.lesson] || 0) < 0.995 && LESSONS[it.lesson]) { undone.push(it); return false; } return true; }); if (!tp.days[k].length) delete tp.days[k]; });
+      const end = tp.studyEnd && tp.studyEnd >= t ? tp.studyEnd : t, sp = E.spreadLessons(undone, new Date(), new Date(end + 'T00:00:00'));
+      Object.keys(sp).forEach(k => { tp.days[k] = sp[k].concat(tp.days[k] || []); });
+      Store.save();
+    }
+    return tp;
+  }
   function plan() {
     const lessons = {}; SUBJ.forEach(s => { lessons[s.id] = s.lessons.filter(l => !l.locked).map(l => l.id); });
     const exams = upcomingExams().filter(e => S(e.subject)).map(e => { const sc = E.examScope(e.kind), ls = sc === 'all' || (sc === 'mid' && !hasMid(e.subject)) ? null : E.scopeLessons(D().scope, lessons[e.subject], sc); return { id: e.id, subject: e.subject, date: new Date(e.date), lessons: ls && ls.length ? ls : null }; });
@@ -85,7 +110,8 @@
   }
   function greeting() { const h = new Date().getHours(); return h < 5 ? 'سهران؟' : h < 12 ? 'صباح الخير' : h < 17 ? 'أهلًا' : 'مساء الخير'; }
   const subjIcon = (s, size = '') => '<span class="ic bg-' + s.color + '" ' + size + '>' + icon(s.icon) + '</span>';
-  const ring = (p, s = 44, c) => '<span class="ring" style="--p:' + Math.round(p * 100) + ';--s:' + s + 'px' + (c ? ';--c:' + c : '') + '"><span>' + Math.round(p * 100) + '</span></span>';
+  const ring = (p, s = 44, c) => p >= 0.995 ? '<span class="ring done" style="--p:100;--s:' + s + 'px;--c:#22c55e" title="100%"><span>✓</span></span>'
+    : '<span class="ring" style="--p:' + Math.round(p * 100) + ';--s:' + s + 'px' + (c ? ';--c:' + c : '') + '"><span>' + Math.round(p * 100) + '</span></span>';
 
   /* ---------- الرئيسية ---------- */
   function homeBubble() {
@@ -209,7 +235,7 @@
       const nMid = s.lessons.filter(l => inSc(l.id, 'mid')).length, nFin = s.lessons.filter(l => inSc(l.id, 'final')).length;
       body.innerHTML = '<div class="card mb scopecard"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>منهج الميدترم والفاينال</b><div class="note">' + (nMid ? 'الميدترم: ' + nMid + ' درس · الفاينال: ' + nFin + ' درس' : 'لسه ماحددتش الميدترم. كل الدروس محسوبة على الفاينال.') + '</div></div><button class="btn sm tint" id="scopeBtn">حدد</button></div>'
         + '</div>'
-        + '<div class="group">' + s.lessons.map((l, i) => { const lp = lessonProgress(l.id), v = D().scope[l.id]; return '<a class="row tap' + (l.locked ? ' locked' : '') + '" href="#lesson/' + l.id + '">' + (l.locked ? '<span class="ic bg-gray">' + icon('lock') + '</span>' : ring(lp, 34, 'var(--' + s.color + ')')) + '<span class="tx"><b>' + (i + 1) + '. ' + esc(l.title) + (s.paid && !s.unlocked && !l.locked ? ' <span class="pill green">🎁 مجاني</span>' : '') + (s.final === l.id && self.Sub && !Sub.vip() ? ' <span class="pill star">⭐ VIP</span>' : '') + (v === 'mid' || v === 'both' ? ' <span class="pill sc-mid">ميدترم</span>' : '') + '</b><small>' + esc(l.source) + (D().lessonsDone[l.id] ? ' · ✓ خلصته' : D().lessonsRead[l.id] ? ' · قريته' : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>'
+        + '<div class="group">' + s.lessons.map((l, i) => { const lp = lessonProgress(l.id), v = D().scope[l.id]; return '<a class="row tap' + (l.locked ? ' locked' : '') + (lp >= 0.995 ? ' is-done' : '') + '" href="#lesson/' + l.id + '">' + (l.locked ? '<span class="ic bg-gray">' + icon('lock') + '</span>' : ring(lp, 34, 'var(--' + s.color + ')')) + '<span class="tx"><b>' + (i + 1) + '. ' + esc(l.title) + (s.paid && !s.unlocked && !l.locked ? ' <span class="pill green">🎁 مجاني</span>' : '') + (s.final === l.id && self.Sub && !Sub.vip() ? ' <span class="pill star">⭐ VIP</span>' : '') + (v === 'mid' || v === 'both' ? ' <span class="pill sc-mid">ميدترم</span>' : '') + '</b><small>' + esc(l.source) + (D().lessonsDone[l.id] ? ' · ✓ خلصته' : D().lessonsRead[l.id] ? ' · قريته' : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>'
         + (s.only && App.reciteTools ? '<div class="group-h">✍️ الامتحان مقالي: سمّع لنفسك</div>' + App.reciteTools(s) : (!s.custom && App.reciteCard ? App.reciteCard(s) : ''))
         + (s.only && App.modelCards ? '<div class="group-h">مراجعة سريعة (اختياري)</div>' + App.modelCards(s) : '')
         + (s.custom ? (s.lessons.length ? '' : '<div class="empty" style="padding:18px 0">' + Char.html('', 70) + '<p>لسه مفيش محاضرات في المادة دي.</p></div>') + '<button class="btn block tint" id="addL">' + icon('plus') + 'ضيف محاضرة</button>' : '');
@@ -586,6 +612,11 @@
       const old = d0.examRuns[QZ.meta.chapter] || { best: 0, times: 0 };
       if (!QZ.saved) { QZ.saved = 1; d0.examRuns[QZ.meta.chapter] = { best: Math.max(old.best, p), last: p, lastOk: ok, n: tot, times: (old.times || 0) + 1, at: now() }; Store.save(); }
       html += '<div class="passbar ' + (p >= pass ? 'ok' : 'no') + '">' + (p >= pass ? '🎉 <b>ناجح!</b> جبت ' + Math.round(p * 100) + '% والنجاح من ' + Math.round(pass * 100) + '%' : '<b>لسه شوية</b> · النجاح من ' + Math.round(pass * 100) + '% (' + need + ' صح). فاضلك <b>' + (need - ok) + '</b> ' + ((need - ok) === 1 ? 'سؤال' : (need - ok) === 2 ? 'سؤالين' : (need - ok) <= 10 ? 'أسئلة' : 'سؤال') + ' صح كمان') + '</div>';
+    }
+    if (QZ.meta.chapter && LESSONS[QZ.meta.chapter]) {
+      const cl = LESSONS[QZ.meta.chapter], cs = S(cl.s), sib = cs.lessons.filter(x => !x.locked && x.id !== cs.final), nx = sib[sib.indexOf(cl) + 1], full = lessonProgress(cl.id) >= 0.995;
+      html += '<div class="card mb nextcard' + (full ? ' full' : '') + '">' + (full ? '<div class="bigcheck"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>الدرس ده بقى 100% ✅</b><div class="note">قريت الملخص وخلّصت الامتحان. اتعلّم عليه في الخطة.</div>' : '<b>خطوة كمان والدرس يبقى 100%</b><div class="note">افتح الملخص واقراه، وهيتقفل.</div>')
+        + '<div class="btns mt">' + (nx ? '<a class="btn sm" href="#lesson/' + nx.id + '">الدرس اللي بعده ←</a>' : '') + '<a class="btn sm tint" href="#lesson/' + cl.id + '">📖 ارجع للدرس</a><a class="btn sm gray" href="#plan">🗓️ الخطة</a></div></div>';
     }
     html += '<div class="hero">' + Char.html('', 70) + '<div class="bubble">' + esc(msg) + '</div></div>';
     if (QZ.meta.share) html += App.takeResultHTML(QZ);
@@ -1027,5 +1058,5 @@
   };
   App.Brain = Brain;
 
-  Object.assign(App, { BUILT, concepts: () => CONCEPTS, D, today, now, SUBJ, S, LESSONS, pickQuestions, startQuiz, inSc, SCN, allCards, allQuestions, cardsOf, questionsOf, dueCards, newCards, lessonProgress, subjectProgress, lessonAcc, logDay, streakNow, upcomingExams, plan, subjIcon, ring });
+  Object.assign(App, { termPlan, TERM_EXTRA, BUILT, concepts: () => CONCEPTS, D, today, now, SUBJ, S, LESSONS, pickQuestions, startQuiz, inSc, SCN, allCards, allQuestions, cardsOf, questionsOf, dueCards, newCards, lessonProgress, subjectProgress, lessonAcc, logDay, streakNow, upcomingExams, plan, subjIcon, ring });
 })();

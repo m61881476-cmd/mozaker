@@ -48,27 +48,65 @@
     } else if (tab === 'timer') {
       Pomo.render(pb, r.q);
     } else {
-      const P = App.plan(), days = Object.keys(P).sort(), due = App.dueCards().length;
-      if (!App.upcomingExams().length) {
-        pb.innerHTML = '<div class="empty">' + Char.html('', 86) + '<p style="color:var(--fg)"><b>سجل مواعيد امتحاناتك الأول</b></p><p>وأنا هوزع الدروس اللي لسه ماخلصتهاش على الأيام اللي قبل كل امتحان، وأسيب اليوم الأخير مراجعة شاملة.</p><button class="btn" id="go">' + icon('plus') + 'ضيف امتحان</button></div>';
+      const due = App.dueCards().length;
+      if (!App.upcomingExams().length && !App.TERM_EXTRA().length) {
+        pb.innerHTML = '<div class="empty">' + Char.html('', 86) + '<p style="color:var(--fg)"><b>سجل مواعيد امتحاناتك الأول</b></p><p>وأنا هعملك خطة للترم كله يوم بيوم.</p><button class="btn" id="go">' + icon('plus') + 'ضيف امتحان</button></div>';
         $('#go').onclick = () => App.examSheet();
-      } else {
-        let html = '<p class="note" style="margin:-4px 4px 10px">الخطة بتتحدث لوحدها كل ما تقفل درس أو تحل أسئلة. الدرس بيتشال من الخطة لما توصل فيه 80%.</p>';
-        if (due) html += '<div class="group"><a class="row tap" href="#review"><span class="ic bg-blue">' + icon('cards') + '</span><span class="tx"><b>كل يوم: البطاقات المستحقة</b><small>' + due + ' مستحقة النهارده</small></span>' + icon('chev', 'chev') + '</a></div>';
-        days.slice(0, 14).forEach(k => {
-          const d = new Date(k + 'T00:00:00'), items = P[k];
-          html += '<div class="day-h"><b>' + esc(E.prettyDate(d)) + '</b><small>' + items.length + ' مهمة</small></div><div class="group">' + items.map(it => {
-            const s = App.S(it.subject);
-            if (it.type === 'lesson') { const l = App.LESSONS[it.lesson]; return '<a class="row tap" href="#lesson/' + l.id + '">' + App.subjIcon(s) + '<span class="tx"><b>' + esc(l.title) + '</b><small>' + esc(s.short) + ' · ' + Math.round(App.lessonProgress(l.id) * 100) + '%</small></span>' + icon('chev', 'chev') + '</a>'; }
-            return '<a class="row tap" href="#quiz?s=' + s.id + '&n=20&mode=exam"><span class="ic bg-red">' + icon('target') + '</span><span class="tx"><b>مراجعة شاملة + امتحان تجريبي</b><small>' + esc(s.name) + '</small></span>' + icon('chev', 'chev') + '</a>';
-          }).join('') + '</div>';
-        });
-        html += '<div class="group-h">عدد الدروس في اليوم</div><div class="seg">' + [2, 3, 4, 5].map(n => '<button data-pd="' + n + '" class="' + (n === (D().settings.perDay || 3) ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
-        pb.innerHTML = html;
-        $$('[data-pd]', pb).forEach(b => b.onclick = () => { D().settings.perDay = +b.dataset.pd; Store.save(); Router.render(); });
-      }
+      } else renderTermPlan(pb, due);
     }
   });
+  /* ---------- خطة الترم على المدار: مذاكرة ← أسبوع المحاسبة ← مراجعات بين الامتحانات ---------- */
+  const STEP = {
+    final: ['🏁', 'المراجعة النهائية', 'الملخص الشامل والرسومات وحاجات حتمًا هتيجي', s => '#final/' + s.id],
+    subject: ['📚', 'مراجعة سريعة على كل الدروس', 'اقرا «ملخص الملخص» في آخر كل درس', s => '#subject/' + s.id],
+    recite: ['🎤', 'سمّعلي المقالي', 'قول الإجابات بصوتك وشوف نسيت إيه', s => '#recite/' + s.id],
+    mock: ['⏱️', 'امتحان تجريبي (30 سؤال)', 'بوقت، والتصحيح في الآخر', s => '#quiz?s=' + s.id + '&n=30&mode=exam&go=1'],
+    weak: ['🎯', 'الدروس اللي غلطت فيها', 'عيد امتحان الدروس الضعيفة', s => '#subject/' + s.id],
+    night: ['🌙', 'ليلة الامتحان', 'مراجعة خفيفة وبعدين نام بدري', s => s.final ? '#final/' + s.id : App.reciteItems && App.reciteItems(s.id).open.length ? '#recite/' + s.id + '?mode=night' : '#subject/' + s.id]
+  };
+  const pkey = (k, it) => k + '|' + it.type + '|' + (it.lesson || it.subject || it.id || '') + '|' + (it.step || it.n || '');
+  function renderTermPlan(pb, due) {
+    const d = D(), tp = App.termPlan(), t = E.ymd(new Date()), days = Object.keys(tp.days).sort();
+    d.planDone = d.planDone || {}; d.planSeen = d.planSeen || {};
+    const isDone = (k, it) => it.type === 'lesson' ? App.lessonProgress(it.lesson) >= 0.995 : it.type === 'exam' ? k < t : !!d.planDone[pkey(k, it)];
+    const all = []; days.forEach(k => tp.days[k].forEach(it => { if (it.type !== 'lesson' || App.LESSONS[it.lesson]) all.push([k, it]); }));
+    const ls = all.filter(([, it]) => it.type === 'lesson'), lsDone = ls.filter(([k, it]) => isDone(k, it)).length, pct = ls.length ? Math.round(lsDone / ls.length * 100) : 100;
+    const fresh = [];
+    const row = (k, it) => {
+      const done = isDone(k, it), key = pkey(k, it), pop = done && !d.planSeen[key]; if (pop) fresh.push(key);
+      const chk = '<span class="pchk' + (done ? ' on' : '') + (pop ? ' pop' : '') + '"' + (it.type === 'review' || it.type === 'extra' ? ' data-pk="' + esc(key) + '" role="checkbox" aria-checked="' + done + '"' : '') + '><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>';
+      if (it.type === 'lesson') { const l = App.LESSONS[it.lesson], s = App.S(it.subject), p = App.lessonProgress(l.id); return '<a class="row tap prow' + (done ? ' done' : '') + '" href="#lesson/' + l.id + '">' + chk + '<span class="tx"><b>' + esc(l.title) + '</b><small>' + esc(s.short) + ' · ' + (done ? 'خلص ✅' : Math.round(p * 100) + '%') + '</small></span>' + icon('chev', 'chev') + '</a>'; }
+      if (it.type === 'review') { const s = App.S(it.subject); if (!s) return ''; const [ic, ti, sub, href] = STEP[it.step] || STEP.subject; return '<div class="row prow' + (done ? ' done' : '') + '">' + chk + '<a class="tx tap" href="' + href(s) + '"><b>' + ic + ' ' + ti + ': ' + esc(s.short) + '</b><small>' + sub + '</small></a>' + icon('chev', 'chev') + '</div>'; }
+      if (it.type === 'extra') return '<div class="row prow' + (done ? ' done' : '') + '">' + chk + '<span class="tx"><b>🧮 ' + (it.night ? 'ليلة امتحان ' : '') + esc(it.name) + (it.night ? '' : ' · يوم ' + it.n + ' من ' + it.of) + '</b><small>' + (it.night ? 'مراجعة القوانين والمسائل وبعدين نام بدري' : 'من ملازمك وكتابك (المادة دي مش في البرنامج) · علّم ✓ لما تخلص') + '</small></span></div>';
+      if (it.type === 'exam') { const s = it.subject && App.S(it.subject); return '<div class="row prow pexam' + (done ? ' done' : '') + '"><span class="ic bg-red">📝</span><span class="tx"><b>امتحان ' + esc(s ? s.name : it.name) + '</b><small>بالتوفيق 🤍 ادخل وإنت واثق</small></span></div>'; }
+      return '';
+    };
+    const dayHTML = k => {
+      const items = tp.days[k].map(it => row(k, it)).filter(Boolean); if (!items.length) return '';
+      const n = tp.days[k].filter(it => it.type !== 'exam').length, dn = tp.days[k].filter(it => it.type !== 'exam' && isDone(k, it)).length;
+      return '<div class="day-h' + (k === t ? ' today' : '') + (n && dn === n ? ' alldone' : '') + '" id="d-' + k + '"><b>' + (k === t ? 'النهارده · ' : '') + esc(E.prettyDate(new Date(k + 'T00:00:00'))) + '</b><small>' + (n ? (dn === n ? '✅ اليوم ده خلص' : dn + ' من ' + n) : '') + '</small></div><div class="group">' + items.join('') + '</div>';
+    };
+    const past = days.filter(k => k < t), next = days.filter(k => k >= t), acc = App.TERM_EXTRA()[0];
+    let h = '<div class="card mb planhead"><div class="ph-top"><div><b>خطة الترم كله 🗓️</b><div class="note">الخطة بتتحدث لوحدها: اللي تخلّصه بياخد ✓، واللي يتأخر بيتوزّع تاني.</div></div>' + App.ring(pct / 100, 58) + '</div>'
+      + '<div class="pbar"><i style="width:' + pct + '%"></i></div><div class="note">خلّصت <b>' + lsDone + '</b> من <b>' + ls.length + '</b> درس</div>'
+      + '<div class="phases"><span>📚 المذاكرة لحد <b>' + esc(E.prettyDate(new Date((tp.studyEnd || t) + 'T00:00:00'))) + '</b></span>' + (acc ? '<span>🧮 أسبوع المحاسبة قبل <b>' + esc(E.prettyDate(new Date(acc.date + 'T00:00:00'))) + '</b></span>' : '') + '<span>🏁 مراجعة قبل كل امتحان</span></div></div>';
+    if (due) h += '<div class="group"><a class="row tap" href="#review"><span class="ic bg-blue">' + icon('cards') + '</span><span class="tx"><b>كل يوم: البطاقات المستحقة</b><small>' + due + ' مستحقة النهارده</small></span>' + icon('chev', 'chev') + '</a></div>';
+    if (past.length) h += '<details class="pastdays"><summary>أيام فاتت (' + past.length + ')</summary>' + past.map(dayHTML).join('') + '</details>';
+    h += next.map(dayHTML).join('');
+    h += '<button class="btn block tint mt" id="rePlan">↻ اعمل الخطة من جديد</button><p class="group-f mt">الخطة بتحسب امتحاناتك المسجلة في «الامتحانات». لو غيّرت ميعاد، الخطة هتتعمل تاني لوحدها.</p>';
+    pb.innerHTML = h;
+    $$('[data-pk]', pb).forEach(c => c.onclick = e => {
+      e.preventDefault(); e.stopPropagation(); const k = c.dataset.pk;
+      if (d.planDone[k]) d.planDone[k] = 0; else { d.planDone[k] = now(); d.planSeen[k] = 0; haptic('success'); if (beep) beep('ok'); }
+      Store.save(); renderTermPlan(pb, due);
+    });
+    $('#rePlan', pb).onclick = () => { App.termPlan(true); toast('اتعملت خطة جديدة من النهارده ✨', 'check'); renderTermPlan(pb, due); };
+    if (fresh.length) {
+      setTimeout(() => { fresh.forEach(k => { d.planSeen[k] = 1; }); Store.save(); }, 50); haptic('success');
+      if (App.confetti && fresh.some(k => k.includes('|lesson|'))) App.confetti(60);
+      setTimeout(() => { const f = $('.pchk.pop', pb); if (f) f.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 120);
+    } else { const td = $('#d-' + t, pb); if (td) setTimeout(() => td.scrollIntoView({ block: 'start', behavior: 'smooth' }), 120); }
+  }
   function examRow(e) {
     const s = App.S(e.subject), left = E.daysBetween(new Date(), new Date(e.date));
     return '<button class="row" data-ex="' + e.id + '"><span class="countdown"><span class="d" style="width:52px;height:52px"><b style="font-size:19px">' + (left < 0 ? '✓' : left) + '</b><small>' + (left < 0 ? 'فات' : left === 0 ? 'النهارده' : 'يوم') + '</small></span></span><span class="tx"><b>' + esc((e.kind || 'امتحان') + ' ' + (s ? s.name : '')) + '</b><small>' + esc(E.prettyDate(e.date)) + (e.time ? ' — ' + esc(e.time) : '') + (e.note ? '<br>' + esc(e.note) : '') + '</small></span>' + icon('edit', 'c-muted') + '</button>';
@@ -315,7 +353,7 @@
   App.Lock = Lock;
 
   /* ---------- التشغيل ---------- */
-  App.VERSION = '3.35.1';
+  App.VERSION = '3.36.0';
   App.after = (fresh) => {
     App.refreshSubjects(); App.migrate();
     document.removeEventListener('keydown', Lock.keyH);

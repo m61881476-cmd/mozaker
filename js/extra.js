@@ -841,7 +841,7 @@
     try {
       const cached = localStorage.getItem('mz:fmsg'); if (cached) return cached;
       const l = JSON.parse(localStorage.getItem('mz:lic') || 'null'); if (!l || !l.name || !self.License || !self.MZ_KEYS) return '';
-      for (const ph of ['mz-gate', 'I love you']) {
+      for (const ph of ['I love you']) {
         const v = await License.tryVanity(ph, l.name, MZ_KEYS.vanity, MZ_KEYS.vsalt);
         if (v && v.who === 'fatma' && v.msg) { localStorage.setItem('mz:fmsg', v.msg); return v.msg; }
       }
@@ -878,6 +878,7 @@
     if (isB() && Store.data && !sessionStorage.getItem('mz:bhi')) { sessionStorage.setItem('mz:bhi', 1); setTimeout(() => { if (self.Pal && Pal.on() && !Tour.on) { Props.pal('wave', 5000); Pal.say(BGREET(), 'happy', 5200, true); } }, 3500); }
     if (isF() && Store.data && !sessionStorage.getItem('mz:fhi')) { sessionStorage.setItem('mz:fhi', 1); setTimeout(() => { if (self.Pal && Pal.on() && !Tour.on) { Props.pal('heart', 5000); Pal.say(FGREET(), 'happy', 5200, true); } }, 3500); }
     if (isF()) setTimeout(() => fatmaLove(), 1800);
+    try { if (localStorage.getItem('mz:needcode')) { if (self.Sub && Sub.on()) localStorage.removeItem('mz:needcode'); else if (!sessionStorage.getItem('mz:nc')) setTimeout(() => { if (sessionStorage.getItem('mz:nc')) return; sessionStorage.setItem('mz:nc', 1); toast('حسابك الخاص بقى بيتفتح بكود الاشتراك بس 🔐 اكتبيه هنا في «معاك كود؟»'); const h = document.getElementById('have'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 1200); } } catch (e) {}
     if (!D().tourDone && !sessionStorage.getItem('mz:welcome')) setTimeout(() => { if (!Tour.on && !$('.award-pop') && !$('.lock') && Router.cur && Router.cur.name === 'home' && !D().tourDone) Tour.start(); }, 1400);
   }
   const prevAfter = App.after;

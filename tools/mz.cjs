@@ -54,8 +54,8 @@ async function makeVanities(Kb, vsalt) {
   const PRIV = fs.existsSync(path.join(SRC, 'private.json')) ? JSON.parse(fs.readFileSync(path.join(SRC, 'private.json'), 'utf8')) : {}, FM = PRIV.fatmaMsg ? { msg: PRIV.fatmaMsg } : {};
   for (const n of ['فاطمة', 'fatma', 'fatima', 'fatema', 'fatmah']) vanity.push(await L.makeVanity('I love you', n, Object.assign({ K: Kb, plan: 'vip', who: 'fatma', label: 'فاطمة 🤍' }, FM), vsalt));
   for (const n of ['كريم', 'karim', 'kareem', 'karem']) vanity.push(await L.makeVanity('Karim 5343', n, { K: Kb, plan: 'vip', who: 'karim', label: 'كريم ⭐' }, vsalt));
-  /* البوابة: الاسم لوحده بيفتح الموقع VIP للأربعة دول بس (العبارة عامة في js/gate.js) */
-  const G = 'mz-gate', GATE = [[owner, { who: 'owner', label: 'المخترع' }], [['فاطمة', 'fatma', 'fatima', 'fatema', 'fatmah'], Object.assign({ who: 'fatma', label: 'فاطمة 🤍' }, FM)],
+  /* البوابة: الاسم لوحده بيفتح الموقع VIP للتلاتة دول بس (العبارة عامة في js/gate.js) */
+  const G = 'mz-gate', GATE = [[owner, { who: 'owner', label: 'المخترع' }], /* فاطمة: بالكود «I love you» بس، مش بالاسم */
     [['كريم', 'karim', 'kareem', 'karem'], { who: 'karim', label: 'كريم ⭐' }], [['جني', 'jana', 'janna', 'jannah', 'jenny', 'gana', 'genny'], { who: 'bff', label: 'بيستو فريندو 💜' }]];
   for (const [names, p] of GATE) for (const n of names) vanity.push(await L.makeVanity(G, n, Object.assign({ K: Kb, plan: 'vip' }, p), vsalt));
   /* هاجر عادل (عربي أو إنجليزي): باقة VIP (200) لحد آخر الترم */

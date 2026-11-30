@@ -93,7 +93,7 @@
       }
       const v = await License.tryVanity(text, name, KEYS.vanity, KEYS.vsalt);
       if (!v) return { ok: false, msg: MSG.vanity };
-      await store(License.b64u.dec(v.K), { kind: 'vanity', name, plan: v.plan, exp: v.exp ? new Date(v.exp + 'T23:59:59Z').getTime() : null, who: v.who, label: v.label, at: Date.now() });
+      await store(License.b64u.dec(v.K), { kind: 'vanity', via: text === 'mz-gate' ? 'name' : 'code', name, plan: v.plan, exp: v.exp ? new Date(v.exp + 'T23:59:59Z').getTime() : null, who: v.who, label: v.label, at: Date.now() });
       return { ok: true, plan: v.plan, who: v.who };
     } catch (e) { return { ok: false, msg: MSG[e.message] || MSG.net }; }
   }
@@ -101,6 +101,7 @@
   async function check() {
     const L0 = LS.get('mz:lic', null); if (!L0) return;
     if ('ap' in L0 || 'admin' in L0) { delete L0.ap; delete L0.admin; LS.set('mz:lic', L0); } // نسخ قديمة كانت شايلة كلمة سر الأدمن: نمسحها
+    if (L0.kind === 'vanity' && L0.who === 'fatma' && L0.via !== 'code') { wipe(); LS.del('mz:fmsg'); LS.set('mz:needcode', 1); sessionStorage.removeItem('mz:nc'); location.hash = '#subscribe'; location.reload(); return; } // حساب فاطمة بالكود بس
     if (L0.kind === 'code' && ONLINE) { wipe(); location.reload(); return; } // الأكواد القديمة بطّلت
     if (L0.kind === 'online') {
       try { const s = await rpc('mz_status', { p_code: L0.code, p_device: dtok() }); if (s && s.ok === false) { wipe(); location.reload(); return; } } catch (e) { /* من غير نت: نكمّل */ }

@@ -980,3 +980,120 @@ select.input.sel{width:auto;min-width:96px;padding:8px 12px;font-size:15px}
 .fmsg .fm-t{font-size:17px;line-height:1.95;margin:10px 4px 12px;white-space:normal;text-align:center}
 .fmsg textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1.5px solid color-mix(in srgb,#e11d48 30%,var(--sep));background:var(--bg2);color:inherit;font:inherit;font-size:15px;padding:10px;resize:none;margin-bottom:10px}
 .fmsg .btns{justify-content:center}
+
+/* ===== سَنَد 2: الحركات (72) ===== */
+.pal.mv-hop .pal-c{animation:sn-hop 0.70s ease-in-out}@keyframes sn-hop{0%,100%{transform:none}30%{transform:scale(1.08,.9)}60%{transform:translateY(-30%) scale(.95,1.06)}}
+.pal.mv-spin .pal-c{animation:sn-spin 0.80s ease-in-out}@keyframes sn-spin{to{transform:rotate(360deg)}}
+.pal.mv-flip .pal-c{animation:sn-flip 0.90s ease-in-out}@keyframes sn-flip{0%{transform:none}50%{transform:translateY(-40%) rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.pal.mv-dance .pal-c{animation:sn-dance 1.60s ease-in-out}@keyframes sn-dance{0%,100%{transform:none}15%{transform:rotate(-12deg) translateX(-6px)}30%{transform:rotate(12deg) translateX(6px) translateY(-8px)}45%{transform:rotate(-12deg) translateX(-6px)}60%{transform:rotate(12deg) translateX(6px) translateY(-8px)}80%{transform:scale(1.1,.9)}}
+.pal.mv-moon .pal-c{animation:sn-moon 1.80s ease-in-out}@keyframes sn-moon{0%{transform:translateX(0) scaleX(-1)}25%{transform:translateX(-14px) scaleX(-1) rotate(4deg)}50%{transform:translateX(-28px) scaleX(-1)}75%{transform:translateX(-14px) scaleX(-1) rotate(-4deg)}100%{transform:translateX(0) scaleX(-1)}}
+.pal.mv-shake .pal-c{animation:sn-shake 0.60s ease-in-out}@keyframes sn-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.pal.mv-bow .pal-c{animation:sn-bow 1.10s ease-in-out}@keyframes sn-bow{0%,100%{transform:none}40%,60%{transform:rotate(-28deg) translateY(6%)}}
+.pal.mv-stretch .pal-c{animation:sn-stretch 1.30s ease-in-out}@keyframes sn-stretch{0%,100%{transform:none}35%,65%{transform:scale(.92,1.18)}}
+.pal.mv-yawn .pal-c{animation:sn-yawn 1.40s ease-in-out}@keyframes sn-yawn{0%,100%{transform:none}30%,70%{transform:scale(1.04,1.08) rotate(-5deg)}}
+.pal.mv-nod .pal-c{animation:sn-nod 0.60s ease-in-out}@keyframes sn-nod{30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}
+.pal.mv-cheer .pal-c{animation:sn-cheer 1.10s ease-in-out}@keyframes sn-cheer{0%,100%{transform:none}20%{transform:translateY(-25%) rotate(-8deg)}40%{transform:none}60%{transform:translateY(-25%) rotate(8deg)}80%{transform:none}}
+.pal.mv-bigjump .pal-c{animation:sn-bigjump 1.00s ease-in-out}@keyframes sn-bigjump{0%,100%{transform:none}20%{transform:scale(1.15,.8)}55%{transform:translateY(-70%) scale(.9,1.1)}85%{transform:scale(1.1,.9)}}
+.pal.mv-djump .pal-c{animation:sn-djump 1.20s ease-in-out}@keyframes sn-djump{0%,50%,100%{transform:none}20%,70%{transform:translateY(-32%)}}
+.pal.mv-wiggle .pal-c{animation:sn-wiggle 0.90s ease-in-out}@keyframes sn-wiggle{0%,100%{transform:none}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
+.pal.mv-squash .pal-c{animation:sn-squash 0.70s ease-in-out}@keyframes sn-squash{0%,100%{transform:none}50%{transform:scale(1.25,.7)}}
+.pal.mv-roll .pal-c{animation:sn-roll 1.30s ease-in-out}@keyframes sn-roll{0%{transform:none}50%{transform:translateX(-40px) rotate(-360deg)}100%{transform:translateX(0) rotate(-720deg)}}
+.pal.mv-cart .pal-c{animation:sn-cart 1.20s ease-in-out}@keyframes sn-cart{0%{transform:none}100%{transform:rotate(-360deg) translateX(0)}}
+.pal.mv-headbang .pal-c{animation:sn-headbang 1.00s ease-in-out}@keyframes sn-headbang{0%,100%{transform:none}25%,75%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+.pal.mv-tiptoe .pal-c{animation:sn-tiptoe 1.30s ease-in-out}@keyframes sn-tiptoe{0%,100%{transform:none}25%{transform:translate(-8px,-6%)}50%{transform:translate(-16px,0)}75%{transform:translate(-8px,-6%)}}
+.pal.mv-run .pal-c{animation:sn-run 1.10s ease-in-out}@keyframes sn-run{0%,100%{transform:none}25%{transform:translateY(-8%) rotate(-6deg)}50%{transform:none}75%{transform:translateY(-8%) rotate(6deg)}}
+.pal.mv-slide .pal-c{animation:sn-slide 1.00s ease-in-out}@keyframes sn-slide{0%,100%{transform:none}40%,60%{transform:translateX(-30px) skewX(14deg)}}
+.pal.mv-bounce .pal-c{animation:sn-bounce 1.30s ease-in-out}@keyframes sn-bounce{0%,40%,80%,100%{transform:none}20%,60%{transform:translateY(-18%)}90%{transform:translateY(-8%)}}
+.pal.mv-fist .pal-c{animation:sn-fist 0.90s ease-in-out}@keyframes sn-fist{0%,100%{transform:none}30%{transform:translateY(-14%) scale(1.08)}60%{transform:translateY(-6%) rotate(-8deg)}}
+.pal.mv-clap .pal-c{animation:sn-clap 1.00s ease-in-out}@keyframes sn-clap{0%,100%{transform:none}20%,60%{transform:scale(.94,1.04)}40%,80%{transform:scale(1.04,.96)}}
+.pal.mv-think .pal-c{animation:sn-think 1.60s ease-in-out}@keyframes sn-think{0%,100%{transform:none}30%,70%{transform:rotate(-9deg) translateY(2%)}}
+.pal.mv-facepalm .pal-c{animation:sn-facepalm 1.10s ease-in-out}@keyframes sn-facepalm{0%,100%{transform:none}30%,70%{transform:rotate(10deg) scale(.96)}}
+.pal.mv-salute .pal-c{animation:sn-salute 1.00s ease-in-out}@keyframes sn-salute{0%,100%{transform:none}30%,70%{transform:scale(1,1.06) rotate(-3deg)}}
+.pal.mv-shrug .pal-c{animation:sn-shrug 0.90s ease-in-out}@keyframes sn-shrug{0%,100%{transform:none}40%,60%{transform:scale(1.06,.94) translateY(-4%)}}
+.pal.mv-laugh .pal-c{animation:sn-laugh 1.20s ease-in-out}@keyframes sn-laugh{0%,100%{transform:none}10%,30%,50%,70%{transform:rotate(-5deg) translateY(-3%)}20%,40%,60%,80%{transform:rotate(5deg)}}
+.pal.mv-cry .pal-c{animation:sn-cry 1.40s ease-in-out}@keyframes sn-cry{0%,100%{transform:none}20%,40%,60%,80%{transform:translateY(3%) scale(1.02,.96)}}
+.pal.mv-love .pal-c{animation:sn-love 1.30s ease-in-out}@keyframes sn-love{0%,100%{transform:none}30%,70%{transform:scale(1.1) rotate(-4deg)}50%{transform:scale(1.15) rotate(4deg)}}
+.pal.mv-sneeze .pal-c{animation:sn-sneeze 1.10s ease-in-out}@keyframes sn-sneeze{0%,40%{transform:rotate(-10deg) scale(1.04,1)}55%{transform:rotate(14deg) translateX(8px) scale(.95)}100%{transform:none}}
+.pal.mv-hiccup .pal-c{animation:sn-hiccup 1.30s ease-in-out}@keyframes sn-hiccup{0%,30%,60%,100%{transform:none}15%,45%,75%{transform:translateY(-10%) scale(1.04)}}
+.pal.mv-shiver .pal-c{animation:sn-shiver 1.20s ease-in-out}@keyframes sn-shiver{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateX(-3px) scale(.97)}20%,40%,60%,80%{transform:translateX(3px) scale(.97)}}
+.pal.mv-sweat .pal-c{animation:sn-sweat 1.20s ease-in-out}@keyframes sn-sweat{0%,100%{transform:none}50%{transform:scale(1.03,.97) rotate(-3deg)}}
+.pal.mv-fire .pal-c{animation:sn-fire 1.10s ease-in-out}@keyframes sn-fire{0%,100%{transform:none}30%{transform:translateY(-20%) scale(1.1)}60%{transform:scale(1.05)}}
+.pal.mv-rocket .pal-c{animation:sn-rocket 1.60s ease-in-out}@keyframes sn-rocket{0%{transform:none}20%{transform:scale(1.1,.85)}50%{transform:translateY(-180%)}70%{transform:translateY(-180%) rotate(180deg)}100%{transform:none}}
+.pal.mv-float .pal-c{animation:sn-float 2.00s ease-in-out}@keyframes sn-float{0%,100%{transform:none}50%{transform:translateY(-40%) rotate(4deg)}}
+.pal.mv-magic .pal-c{animation:sn-magic 1.30s ease-in-out}@keyframes sn-magic{0%,100%{transform:none;filter:none}50%{transform:scale(1.15) rotate(10deg);filter:hue-rotate(160deg) brightness(1.3)}}
+.pal.mv-wobble .pal-c{animation:sn-wobble 1.00s ease-in-out}@keyframes sn-wobble{0%,100%{transform:none}15%{transform:translateX(-12%) rotate(-5deg)}30%{transform:translateX(10%) rotate(3deg)}45%{transform:translateX(-8%) rotate(-3deg)}60%{transform:translateX(5%) rotate(2deg)}}
+.pal.mv-jelly .pal-c{animation:sn-jelly 0.90s ease-in-out}@keyframes sn-jelly{0%,100%{transform:none}30%{transform:scale(1.25,.75)}40%{transform:scale(.75,1.25)}50%{transform:scale(1.15,.85)}65%{transform:scale(.95,1.05)}}
+.pal.mv-swing .pal-c{animation:sn-swing 1.40s ease-in-out}@keyframes sn-swing{0%,100%{transform:none}25%{transform:rotate(15deg)}50%{transform:rotate(-10deg)}75%{transform:rotate(5deg)}}
+.pal.mv-pend .pal-c{animation:sn-pend 1.60s ease-in-out}@keyframes sn-pend{0%,100%{transform:rotate(0)}25%{transform:rotate(20deg)}75%{transform:rotate(-20deg)}}
+.pal.mv-rubber .pal-c{animation:sn-rubber 0.90s ease-in-out}@keyframes sn-rubber{0%,100%{transform:none}30%{transform:scale(1.25,.75)}40%{transform:scale(.75,1.25)}60%{transform:scale(1.1,.9)}}
+.pal.mv-tada .pal-c{animation:sn-tada 1.00s ease-in-out}@keyframes sn-tada{0%,100%{transform:none}10%,20%{transform:scale(.9) rotate(-3deg)}30%,50%,70%,90%{transform:scale(1.1) rotate(3deg)}40%,60%,80%{transform:scale(1.1) rotate(-3deg)}}
+.pal.mv-heart .pal-c{animation:sn-heart 1.20s ease-in-out}@keyframes sn-heart{0%,100%{transform:none}15%,45%{transform:scale(1.15)}30%,60%{transform:scale(1)}}
+.pal.mv-flash .pal-c{animation:sn-flash 1.00s ease-in-out}@keyframes sn-flash{0%,50%,100%{opacity:1}25%,75%{opacity:.15}}
+.pal.mv-zoom .pal-c{animation:sn-zoom 0.90s ease-in-out}@keyframes sn-zoom{0%,100%{transform:none}50%{transform:scale(1.4)}}
+.pal.mv-shrink .pal-c{animation:sn-shrink 1.00s ease-in-out}@keyframes sn-shrink{0%,100%{transform:none}50%{transform:scale(.6)}}
+.pal.mv-lookL .pal-c{animation:sn-lookL 1.10s ease-in-out}@keyframes sn-lookL{0%,100%{transform:none}30%,70%{transform:translateX(-10px) rotate(-8deg)}}
+.pal.mv-lookR .pal-c{animation:sn-lookR 1.10s ease-in-out}@keyframes sn-lookR{0%,100%{transform:none}30%,70%{transform:translateX(10px) rotate(8deg)}}
+.pal.mv-hide .pal-c{animation:sn-hide 1.50s ease-in-out}@keyframes sn-hide{0%,100%{transform:none;opacity:1}30%,70%{transform:translateY(60%) scale(.8);opacity:.25}}
+.pal.mv-pop .pal-c{animation:sn-pop 0.70s ease-in-out}@keyframes sn-pop{0%{transform:scale(.3)}60%{transform:scale(1.2)}100%{transform:none}}
+.pal.mv-sit .pal-c{animation:sn-sit 1.50s ease-in-out}@keyframes sn-sit{0%,100%{transform:none}30%,70%{transform:scale(1.08,.78)}}
+.pal.mv-kick .pal-c{animation:sn-kick 1.00s ease-in-out}@keyframes sn-kick{0%,100%{transform:none}30%{transform:rotate(14deg)}50%{transform:rotate(-22deg) translateX(-8px)}}
+.pal.mv-pushup .pal-c{animation:sn-pushup 1.60s ease-in-out}@keyframes sn-pushup{0%,100%{transform:rotate(-90deg) translateX(-30%) scale(1,1)}25%,75%{transform:rotate(-90deg) translateX(-30%) scale(1,.8)}50%{transform:rotate(-90deg) translateX(-30%) scale(1,1)}}
+.pal.mv-karate .pal-c{animation:sn-karate 1.00s ease-in-out}@keyframes sn-karate{0%,100%{transform:none}25%{transform:translateX(-10px) rotate(-10deg)}50%{transform:translateX(14px) rotate(12deg) scale(1.08)}}
+.pal.mv-robot .pal-c{animation:sn-robot 1.60s ease-in-out}@keyframes sn-robot{0%,100%{transform:none}12%{transform:rotate(-8deg)}25%{transform:rotate(-8deg) translateY(-4%)}37%{transform:rotate(8deg) translateY(-4%)}50%{transform:rotate(8deg)}62%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pal.mv-twist .pal-c{animation:sn-twist 1.40s ease-in-out}@keyframes sn-twist{0%,100%{transform:none}25%,75%{transform:skewX(14deg) scale(1,.94)}50%{transform:skewX(-14deg) scale(1,.94)}}
+.pal.mv-bigspin .pal-c{animation:sn-bigspin 1.20s ease-in-out}@keyframes sn-bigspin{0%{transform:none}100%{transform:rotate(720deg)}}
+.pal.mv-surprise .pal-c{animation:sn-surprise 0.80s ease-in-out}@keyframes sn-surprise{0%,100%{transform:none}20%{transform:translateY(-22%) scale(1.15)}}
+.pal.mv-dizzy .pal-c{animation:sn-dizzy 1.60s ease-in-out}@keyframes sn-dizzy{0%,100%{transform:none}25%{transform:rotate(-14deg) translateX(-6px)}50%{transform:rotate(12deg) translateX(6px)}75%{transform:rotate(-8deg)}}
+.pal.mv-doze .pal-c{animation:sn-doze 1.80s ease-in-out}@keyframes sn-doze{0%,100%{transform:none}40%,60%{transform:rotate(14deg) translateY(4%)}}
+.pal.mv-victory .pal-c{animation:sn-victory 1.10s ease-in-out}@keyframes sn-victory{0%,100%{transform:none}30%{transform:translateY(-24%) rotate(-6deg) scale(1.08)}60%{transform:translateY(-10%) rotate(6deg)}}
+.pal.mv-drum .pal-c{animation:sn-drum 1.30s ease-in-out}@keyframes sn-drum{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateY(3%) scale(1.03,.97)}20%,40%,60%,80%{transform:translateY(-3%)}}
+.pal.mv-guitar .pal-c{animation:sn-guitar 1.50s ease-in-out}@keyframes sn-guitar{0%,100%{transform:none}25%,75%{transform:rotate(-10deg) translateY(-3%)}50%{transform:rotate(4deg)}}
+.pal.mv-juggle .pal-c{animation:sn-juggle 1.60s ease-in-out}@keyframes sn-juggle{0%,100%{transform:none}25%{transform:translateY(-6%) rotate(4deg)}50%{transform:none}75%{transform:translateY(-6%) rotate(-4deg)}}
+.pal.mv-wave .pal-c{animation:sn-wave 1.10s ease-in-out}@keyframes sn-wave{0%,100%{transform:none}20%,60%{transform:rotate(-10deg)}40%,80%{transform:rotate(8deg)}}
+.pal.mv-peekup .pal-c{animation:sn-peekup 1.20s ease-in-out}@keyframes sn-peekup{0%,100%{transform:none}30%,70%{transform:translateY(35%)}}
+.pal.mv-shuffle .pal-c{animation:sn-shuffle 1.60s ease-in-out}@keyframes sn-shuffle{0%,100%{transform:none}12%{transform:translateX(-10px)}25%{transform:translateX(10px) scaleX(-1)}37%{transform:translateX(-10px)}50%{transform:translateX(10px) scaleX(-1)}62%{transform:translateX(-6px) translateY(-6%)}}
+.pal.mv-bunny .pal-c{animation:sn-bunny 1.30s ease-in-out}@keyframes sn-bunny{0%,100%{transform:none}15%,45%,75%{transform:translateY(-22%) scale(.95,1.05)}30%,60%,90%{transform:scale(1.1,.9)}}
+.pal.mv-ninja .pal-c{animation:sn-ninja 1.10s ease-in-out}@keyframes sn-ninja{0%,100%{transform:none;opacity:1}30%{transform:translateX(-30px) scale(.9);opacity:.2}60%{transform:translateX(20px);opacity:.2}}
+/* الهدوم */
+.char .cos{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.char:has(.prop) .cos-acc{opacity:0}
+.char .cos{animation:cosIn .45s var(--spring)}@keyframes cosIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.pal.cos-chg .pal-c{animation:cosChg .95s cubic-bezier(.4,0,.2,1)}
+@keyframes cosChg{0%{transform:none}35%{transform:translateY(-18%) rotate(360deg) scale(.55)}55%{transform:translateY(-18%) rotate(540deg) scale(.55)}100%{transform:rotate(720deg) scale(1)}}
+.puff{position:absolute;left:50%;top:55%;width:0;height:0;pointer-events:none;z-index:3}
+.puff i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#d9dde3 70%);box-shadow:0 0 8px rgba(0,0,0,.08);animation:puffI 1s ease-out forwards;opacity:0}
+.puff i:nth-child(1){--x:-26px;--y:-10px}.puff i:nth-child(2){--x:24px;--y:-14px;animation-delay:.05s}.puff i:nth-child(3){--x:0px;--y:-30px;animation-delay:.1s}.puff i:nth-child(4){--x:-16px;--y:18px;animation-delay:.08s}.puff i:nth-child(5){--x:18px;--y:16px;animation-delay:.12s}
+.puff b{position:absolute;font-size:20px;margin:-14px;animation:puffI 1s ease-out .15s forwards;opacity:0;--x:0px;--y:-46px}
+@keyframes puffI{0%{opacity:0;transform:translate(0,0) scale(.3)}30%{opacity:1;transform:translate(calc(var(--x)*.6),calc(var(--y)*.6)) scale(1.25)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.6)}}
+/* العصاية: بتطلع بلفة، وهو بيشاور */
+.prop-stick.stick-in .pp-stick,.prop-stick .pp-stick{transform-origin:222px 290px}
+.char .prop-stick{animation:stickIn .5s var(--spring)}@keyframes stickIn{from{transform:rotate(-70deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+.pal.pointing .pal-c{animation:pointTap .65s ease-in-out 4}@keyframes pointTap{0%,100%{transform:none}50%{transform:rotate(-6deg) translate(5px,-4%)}}
+.pointed{position:relative;animation:pointed2 3.2s ease;border-radius:8px}
+@keyframes pointed2{0%,100%{box-shadow:0 0 0 0 transparent;background-color:transparent}15%,75%{box-shadow:0 0 0 4px color-mix(in srgb,var(--yellow) 75%,transparent);background-color:color-mix(in srgb,var(--yellow) 14%,transparent)}}
+/* «هتشترك ولا لأ؟» */
+.nag{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s;padding:18px}
+.nag.on{opacity:1}
+.nag-in{width:min(380px,100%);background:var(--bg2);border-radius:26px;padding:20px 18px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:scale(.8);transition:transform .45s var(--spring)}
+.nag.on .nag-in{transform:none}
+.nag-b{display:inline-block;background:#e53935;color:#fff;font-weight:800;font-size:21px;padding:10px 16px;border-radius:18px;position:relative;animation:nagB .5s var(--spring) .55s both}
+.nag-b::after{content:"";position:absolute;bottom:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-top-color:#e53935;border-bottom:0}
+.nag.no .nag-b{background:var(--fill);color:var(--fg)}.nag.no .nag-b::after{border-top-color:var(--fill)}
+.nag.yes .nag-b{background:var(--green)}.nag.yes .nag-b::after{border-top-color:var(--green)}
+@keyframes nagB{from{transform:scale(.2) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.nag-c{position:relative;height:210px;display:flex;align-items:flex-end;justify-content:center;margin-top:8px}
+.nag-c .char{width:150px;transform-origin:50% 100%;animation:nagGrow .7s var(--spring) both}
+@keyframes nagGrow{from{transform:scale(.35)}to{transform:scale(1)}}
+.nag-c .char.angry{animation:nagAngry .45s ease-in-out 3}
+.nag-c .char.angry img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18)) sepia(.35) saturate(1.8) hue-rotate(-18deg)}
+@keyframes nagAngry{0%,100%{transform:scale(1.06)}25%{transform:scale(1.1) rotate(-4deg) translateX(-4px)}75%{transform:scale(1.1) rotate(4deg) translateX(4px)}}
+.nag-c .char.sadbig{animation:nagShrink 1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes nagShrink{0%{transform:scale(1)}40%{transform:scale(.7,.62) translateY(4%)}100%{transform:scale(.48,.42) translateY(6%)}}
+.nag-c .char.sadbig img{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18)) grayscale(.55) brightness(.9)}
+.nag-s{color:var(--fg2);font-size:15px;margin:10px 4px 12px;min-height:20px}
+.nag .btns{display:flex;gap:10px;justify-content:center}.nag .btns .btn{flex:1;white-space:nowrap;padding-inline:10px}.nag .btns .nag-yes{flex:1.6}
+.nag-yes{background:var(--green)!important;color:#fff!important;font-weight:800;animation:nagPulse 1.4s ease-in-out infinite}
+@keyframes nagPulse{50%{transform:scale(1.05);box-shadow:0 0 0 6px color-mix(in srgb,var(--green) 25%,transparent)}}
+.nag-conf{position:absolute;left:50%;bottom:40%;font-size:22px;pointer-events:none;animation:nagConf 1.4s ease-out forwards}
+@keyframes nagConf{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),-170px) rotate(25deg) scale(1.2)}}
+html[data-motion=reduce] .nag *,html[data-motion=reduce] .pal .pal-c{animation:none!important}

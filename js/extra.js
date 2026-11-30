@@ -420,7 +420,7 @@
   let io = null;
   function watchImportant(view) {
     if (io) io.disconnect(); if (!('IntersectionObserver' in self) || !self.Pal) return;
-    const els = $$('.md blockquote, .md .warn, .callout, .md strong', view).filter(e => /⚠️|📝|⭐|مهم|بيجي في الامتحان|خد بالك/.test(e.textContent)).slice(0, 12);
+    const els = $$('.prose blockquote, .prose h2, .prose h3, .md blockquote, .callout', view).filter(e => /⚠️|📝|⭐|مهم|بيجي في الامتحان|خد بالك/.test(e.textContent)).slice(0, 12);
     if (!els.length) return;
     io = new IntersectionObserver(ents => { ents.forEach(en => { if (en.isIntersecting && en.intersectionRatio > 0.9) setTimeout(() => { const r = en.target.getBoundingClientRect(); if (r.top > 70 && r.bottom < innerHeight - 40) Pal.point(en.target); }, 1600); }); }, { threshold: [0.9] });
     els.forEach(e => io.observe(e));

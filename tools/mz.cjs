@@ -50,10 +50,12 @@ async function makeVanities(Kb, vsalt) {
   const owner = [];
   for (const f of ['محمد', 'muhammad', 'mohamed', 'mohammed', 'mohammad', 'mohamad']) for (const l of ['الشيخ', 'elsheikh', 'alsheikh', 'elshaikh', 'alshaikh', 'sheikh', 'elshiekh']) owner.push(f + l);
   for (const n of owner) vanity.push(await L.makeVanity('Muhammad 2007', n, { K: Kb, plan: 'vip', who: 'owner', label: 'المخترع' }, vsalt));
-  for (const n of ['فاطمة', 'fatma', 'fatima', 'fatema', 'fatmah']) vanity.push(await L.makeVanity('I love you', n, { K: Kb, plan: 'vip', who: 'fatma', label: 'فاطمة 🤍' }, vsalt));
+  /* رسالة خاصة لفاطمة: متشفّرة جوه كودها هي بس (النص في content-src/private.json، ومابيترفعش مكشوف) */
+  const PRIV = fs.existsSync(path.join(SRC, 'private.json')) ? JSON.parse(fs.readFileSync(path.join(SRC, 'private.json'), 'utf8')) : {}, FM = PRIV.fatmaMsg ? { msg: PRIV.fatmaMsg } : {};
+  for (const n of ['فاطمة', 'fatma', 'fatima', 'fatema', 'fatmah']) vanity.push(await L.makeVanity('I love you', n, Object.assign({ K: Kb, plan: 'vip', who: 'fatma', label: 'فاطمة 🤍' }, FM), vsalt));
   for (const n of ['كريم', 'karim', 'kareem', 'karem']) vanity.push(await L.makeVanity('Karim 5343', n, { K: Kb, plan: 'vip', who: 'karim', label: 'كريم ⭐' }, vsalt));
   /* البوابة: الاسم لوحده بيفتح الموقع VIP للأربعة دول بس (العبارة عامة في js/gate.js) */
-  const G = 'mz-gate', GATE = [[owner, { who: 'owner', label: 'المخترع' }], [['فاطمة', 'fatma', 'fatima', 'fatema', 'fatmah'], { who: 'fatma', label: 'فاطمة 🤍' }],
+  const G = 'mz-gate', GATE = [[owner, { who: 'owner', label: 'المخترع' }], [['فاطمة', 'fatma', 'fatima', 'fatema', 'fatmah'], Object.assign({ who: 'fatma', label: 'فاطمة 🤍' }, FM)],
     [['كريم', 'karim', 'kareem', 'karem'], { who: 'karim', label: 'كريم ⭐' }], [['جني', 'jana', 'janna', 'jannah', 'jenny', 'gana', 'genny'], { who: 'bff', label: 'بيستو فريندو 💜' }]];
   for (const [names, p] of GATE) for (const n of names) vanity.push(await L.makeVanity(G, n, Object.assign({ K: Kb, plan: 'vip' }, p), vsalt));
   /* هاجر عادل (عربي أو إنجليزي): باقة VIP (200) لحد آخر الترم */
@@ -143,6 +145,7 @@ async function build() {
   fs.writeFileSync(path.join(ROOT, 'content/paid.mz'), Buffer.from(await L.encryptJSON(K, { ver, subjects: paid })));
   const files = Object.fromEntries(SRC_ORDER.map(f => [f, fs.readFileSync(path.join(SRC, f), 'utf8')]));
   // مولّدات حلول الأسايمنت (content-src/sol) بتتحفظ متشفّرة برضه
+  if (fs.existsSync(path.join(SRC, 'private.json'))) files['private.json'] = fs.readFileSync(path.join(SRC, 'private.json'), 'utf8');
   const solDir = path.join(SRC, 'sol'); if (fs.existsSync(solDir)) for (const f of fs.readdirSync(solDir).filter(x => /\.(py|js|cjs)$/.test(x))) files['sol/' + f] = fs.readFileSync(path.join(solDir, f), 'utf8');
   fs.writeFileSync(path.join(ROOT, 'content/src.mz'), Buffer.from(await L.encryptJSON(K, { files })));
   fs.writeFileSync(path.join(ROOT, 'js/content/free.js'), '/* المحتوى المجاني (اتولّد بـ tools/mz.cjs build — ماتعدّلش هنا، عدّل في content-src) */\nself.MZ_PAID_VER = ' + JSON.stringify(ver) + ';\n(self.MZ_CONTENT = self.MZ_CONTENT || []).push(...' + JSON.stringify(free) + ');\n');

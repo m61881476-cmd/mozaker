@@ -814,7 +814,7 @@
     const P = self.Pal, s0 = P.sync.bind(P);
     P.sync = function () { s0(); if (Tour.on && this.el) { this.off = true; this.el.classList.add('off'); this.hush(); } };
     const t0 = P.tap.bind(P);
-    P.tap = function () { t0(); const m = this.el && this.el.querySelector('.pal-menu'); if (!m || m.hidden) return; m.insertAdjacentHTML('beforeend', '<button data-tour>🧭 عرّفني على البرنامج</button>'); $('[data-tour]', m).onclick = e => { e.stopPropagation(); this.hideMenu(); Tour.start(); }; };
+    P.tap = function () { t0(); const m = this.el && this.el.querySelector('.pal-menu'); if (!m || m.hidden) return; m.insertAdjacentHTML('beforeend', '<button data-tour>🧭 عرّفني على البرنامج</button>'); if (isF() && !m.querySelector('[data-fm]')) { m.insertAdjacentHTML('beforeend', '<button data-fm>💌 رسالة محمد</button>'); $('[data-fm]', m).onclick = e => { e.stopPropagation(); this.hideMenu(); fatmaLove(true); }; } $('[data-tour]', m).onclick = e => { e.stopPropagation(); this.hideMenu(); Tour.start(); }; };
   }
 
   /* ================= تشغيل ================= */
@@ -836,6 +836,36 @@
     }
     d.finalsV = FINALS.v; Store.save();
   }
+  /* رسالة محمد لفاطمة 🤍: النص متشفّر جوه كودها هي بس، وبيظهر لحسابها لحد ما تدوس «❤ شفتها» (وتقدر تفتحها تاني من قايمة الشخصية) */
+  async function fatmaMsg() {
+    try {
+      const cached = localStorage.getItem('mz:fmsg'); if (cached) return cached;
+      const l = JSON.parse(localStorage.getItem('mz:lic') || 'null'); if (!l || !l.name || !self.License || !self.MZ_KEYS) return '';
+      for (const ph of ['mz-gate', 'I love you']) {
+        const v = await License.tryVanity(ph, l.name, MZ_KEYS.vanity, MZ_KEYS.vsalt);
+        if (v && v.who === 'fatma' && v.msg) { localStorage.setItem('mz:fmsg', v.msg); return v.msg; }
+      }
+    } catch (e) { /* مفيش */ }
+    return '';
+  }
+  async function fatmaLove(force) {
+    if (!isF() || !Store.data) return;
+    const d = D(); if (!force && d.fmsgSeen) return;
+    if (document.querySelector('.award-pop.on') || (Tour && Tour.on)) { setTimeout(() => fatmaLove(force), 1500); return; }
+    const m = await fatmaMsg(); if (!m) return;
+    const el = document.createElement('div'); el.className = 'award-pop welcome fmsg';
+    el.innerHTML = '<div class="ap-in">' + Char.html('', 96) + '<div class="fm-from">💌 من محمد</div><div class="fm-t">' + esc(m).replace(/\n/g, '<br>') + '</div>'
+      + '<textarea id="fmR" rows="3" placeholder="اكتبيله هنا أي حاجة… وتتبعتله على الواتس 🤍"></textarea>'
+      + '<div class="btns"><a class="btn" id="fmSend" target="_blank" rel="noopener">💬 ردّي على محمد</a><button class="btn gray" data-x>❤️ شفتها</button></div></div>';
+    document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+    const c = el.querySelector('.char'); Props.put(c, 'heart'); setTimeout(() => Char.act(c, 'happy'), 300); haptic('success');
+    const ta = el.querySelector('#fmR'), send = el.querySelector('#fmSend');
+    const upd = () => { send.href = Sub.wa((ta.value.trim() || 'شفت رسالتك') + ' ❤️'); }; upd(); ta.oninput = upd;
+    const close = () => { d.fmsgSeen = Date.now(); Store.save(); el.classList.remove('on'); setTimeout(() => el.parentNode && el.parentNode.removeChild(el), 300); };
+    send.onclick = () => setTimeout(close, 400);
+    el.onclick = e => { if (e.target === el || e.target.closest('[data-x]')) close(); };
+  }
+  App.fatmaLove = fatmaLove;
   function start() {
     if (!Store.data) return;
     officialFinals();
@@ -847,6 +877,7 @@
     if ((isF() || isB()) && D().charName === 'سَنَد') { D().charName = 'محمد'; Store.save(); }
     if (isB() && Store.data && !sessionStorage.getItem('mz:bhi')) { sessionStorage.setItem('mz:bhi', 1); setTimeout(() => { if (self.Pal && Pal.on() && !Tour.on) { Props.pal('wave', 5000); Pal.say(BGREET(), 'happy', 5200, true); } }, 3500); }
     if (isF() && Store.data && !sessionStorage.getItem('mz:fhi')) { sessionStorage.setItem('mz:fhi', 1); setTimeout(() => { if (self.Pal && Pal.on() && !Tour.on) { Props.pal('heart', 5000); Pal.say(FGREET(), 'happy', 5200, true); } }, 3500); }
+    if (isF()) setTimeout(() => fatmaLove(), 1800);
     if (!D().tourDone && !sessionStorage.getItem('mz:welcome')) setTimeout(() => { if (!Tour.on && !$('.award-pop') && !$('.lock') && Router.cur && Router.cur.name === 'home' && !D().tourDone) Tour.start(); }, 1400);
   }
   const prevAfter = App.after;

@@ -101,7 +101,7 @@
   async function check() {
     const L0 = LS.get('mz:lic', null); if (!L0) return;
     if ('ap' in L0 || 'admin' in L0) { delete L0.ap; delete L0.admin; LS.set('mz:lic', L0); } // نسخ قديمة كانت شايلة كلمة سر الأدمن: نمسحها
-    if (L0.kind === 'vanity' && L0.who === 'fatma' && L0.via !== 'code') { wipe(); LS.del('mz:fmsg'); LS.set('mz:needcode', 1); sessionStorage.removeItem('mz:nc'); location.hash = '#subscribe'; location.reload(); return; } // حساب فاطمة بالكود بس
+    if (L0.kind === 'vanity' && L0.who === 'fatma' && L0.via !== 'code') { L0.via = 'code'; LS.set('mz:lic', L0); } // فاطمة اللي كانت داخلة قبل كده: حسابها بيفضل زي ما هو
     if (L0.kind === 'code' && ONLINE) { wipe(); location.reload(); return; } // الأكواد القديمة بطّلت
     if (L0.kind === 'online') {
       try { const s = await rpc('mz_status', { p_code: L0.code, p_device: dtok() }); if (s && s.ok === false) { wipe(); location.reload(); return; } } catch (e) { /* من غير نت: نكمّل */ }
@@ -166,6 +166,15 @@
     try {
       const q = (new URLSearchParams(location.search).get('vip') || '').trim();
       if (q) history.replaceState(null, '', location.pathname + (location.hash || '#home'));
+      /* فاطمة: لو حسابها كان اتقفل في نسخة 3.37.1، يرجعلها لوحده بكودها الخاص */
+      if (LS.get('mz:needcode', null) && !LS.get('mz:lic', null)) {
+        LS.del('mz:needcode');
+        for (const n of (LS.get('mz:profiles', []) || []).map(p => String(p.name || '').trim()).filter(Boolean)) {
+          const v = await License.tryVanity('I love you', n, KEYS.vanity, KEYS.vsalt); if (!v || v.who !== 'fatma') continue;
+          const r = await activate('I love you', n);
+          if (r && r.ok) { sessionStorage.setItem('mz:welcome', 'fatma'); location.hash = '#home'; location.reload(); return; }
+        }
+      }
       const cur = LS.get('mz:lic', null), tag = (KEYS.vsalt || '') + ':' + (KEYS.vanity || []).length;
       if (cur && !expired(cur) && (!q || cur.plan === 'vip')) return;
       let names = q ? [q] : [];

@@ -27,9 +27,12 @@
   function refreshSubjects() {
     SUBJ.length = 0; Object.keys(LESSONS).forEach(k => delete LESSONS[k]);
     const mine = ((Store.data && Store.data.subjects) || []).map(x => Object.assign(x, { lessons: x.lessons || [], kind: x.kind || 'نظري', short: x.short || x.name, color: x.color || 'blue', icon: x.kind === 'عملي' || x.kind === 'عملي + نظري' ? 'calc' : 'book' }));
+    /* دروس الانتساب (track: 'ext') مابتظهرش لطالب الانتظام، واللي ماحددش بيشوف الكل */
+    const tr = Store.data && Store.data.track;
+    BUILT.forEach(s => { if (!s._all) s._all = s.lessons; s.lessons = s._all.filter(l => !l.track || !tr || l.track === tr); });
     SUBJ.push(...BUILT, ...mine.map(x => Object.assign({}, x, { tools: [], cards: [], questions: [], concepts: [], custom: true })));
     SUBJ.forEach(x => x.lessons.forEach((l, i) => { l.s = x.id; l.i = i; LESSONS[l.id] = l; }));
-    const hand = [].concat(...SUBJ.map(x => x.concepts || [])), hk = new Set(hand.map(c => E.bare(c.k).trim()));
+    const hand = [].concat(...SUBJ.map(x => (x.concepts || []).filter(c => !c.l || LESSONS[c.l]))), hk = new Set(hand.map(c => E.bare(c.k).trim()));
     /* سَنَد بيتعلّم لوحده من كل ملخص مفتوح؛ المفاهيم المكتوبة بإيدي ليها الأولوية */
     const auto = [].concat(...SUBJ.filter(x => !x.custom).map(x => E.autoConcepts(x))).filter(c => !hk.has(E.bare(c.k).trim()));
     CONCEPTS = hand.concat(auto); App.CONCEPTS_N = { hand: hand.length, auto: auto.length };
@@ -49,10 +52,10 @@
     return out;
   }
   const BUILT_CARDS = builtinCards();
-  function allCards() { return BUILT_CARDS.concat((D().custom.cards || []).filter(c => S(c.s)).map(c => Object.assign({ custom: true }, c))); }
+  function allCards() { return BUILT_CARDS.filter(c => !c.l || LESSONS[c.l]).concat((D().custom.cards || []).filter(c => S(c.s)).map(c => Object.assign({ custom: true }, c))); }
   const TYPE = { mcq: 'mcq', tf: 'tf', fill: 'fill', num: 'num' };
   const BUILT_Q = []; BUILT.forEach(s => s.questions.forEach((q, i) => BUILT_Q.push({ id: s.id + ':' + (q.k || 'q' + i), s: s.id, l: q.l, type: TYPE[q.t], q: q.q, options: q.o, answer: q.a, accept: q.accept, tol: q.tol, explain: q.e, star: !!q.x, why: q.w || '', on: q.on, vars: q.v, keys: q.kw, fix: q.fix, ext: !!q.ext })));
-  function allQuestions() { return BUILT_Q.concat((D().custom.questions || []).filter(q => S(q.s)).map(q => Object.assign({ custom: true }, q))); }
+  function allQuestions() { return BUILT_Q.filter(q => !q.l || LESSONS[q.l]).concat((D().custom.questions || []).filter(q => S(q.s)).map(q => Object.assign({ custom: true }, q))); }
   const cardsOf = (sid, lid) => allCards().filter(c => (!sid || c.s === sid) && (!lid || c.l === lid));
   const questionsOf = (sid, lid) => allQuestions().filter(q => (!sid || q.s === sid) && (!lid || q.l === lid));
   function dueCards(sid, lid) { const t = now(); return cardsOf(sid, lid).filter(c => D().srs[c.id] && D().srs[c.id].due <= t); }

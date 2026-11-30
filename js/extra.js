@@ -151,7 +151,7 @@
   }
   function bindTrack(root) {
     $$('[data-tr]', root).forEach(b => b.onclick = () => {
-      const d = D(); d.track = b.dataset.tr; Store.save(); haptic('success');
+      const d = D(); d.track = b.dataset.tr; Store.save(); App.refreshSubjects(); haptic('success');
       toast('تمام، ' + (isF() ? 'إنتي' : 'إنت') + ' ' + TR[d.track] + ' ✓ هوريك الأخبار اللي تخصّك', 'check');
       Router.render();
       const nw = News.unseen()[0];
@@ -435,7 +435,7 @@
     row.parentNode.querySelector('#sTalk').closest('.row').insertAdjacentHTML('afterend', '<button class="row tap noicon" id="sTour" style="width:100%;text-align:start"><span class="tx"><b>🧭 خلّي ' + cname() + ' يعرّفك على البرنامج</b><small>جولة سريعة بيشاورلك فيها على كل حاجة</small></span></button>');
     $('#sTour', view).onclick = () => Tour.start();
     $('#sTour', view).insertAdjacentHTML('afterend', '<div class="row noicon"><span class="tx"><b>انتظام ولا انتساب؟</b><small>عشان الأخبار والأسايمنتات اللي تخصّك</small></span><select id="sTrack" class="input sel"><option value="">مش محدد</option><option value="reg"' + (track() === 'reg' ? ' selected' : '') + '>انتظام</option><option value="ext"' + (track() === 'ext' ? ' selected' : '') + '>انتساب</option></select></div>');
-    $('#sTrack', view).onchange = e => { D().track = e.target.value || null; Store.save(); toast(e.target.value ? 'تمام ✓ ' + TR[e.target.value] : 'هوريك كل الأخبار', 'check'); };
+    $('#sTrack', view).onchange = e => { D().track = e.target.value || null; Store.save(); App.refreshSubjects(); toast(e.target.value ? 'تمام ✓ ' + TR[e.target.value] : 'هوريك كل الأخبار', 'check'); };
     $('#sTalk', view).onchange = e => { D().settings.palTalk = e.target.value; Store.save(); toast(e.target.value === 'quiet' ? 'تمام، هسكت ومش هتكلم غير لما تكلمني 🤐' : e.target.value === 'more' ? 'هشجعك أكتر 💪' : 'تمام 👌', 'check'); };
   }
 

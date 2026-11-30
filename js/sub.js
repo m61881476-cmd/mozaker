@@ -178,7 +178,7 @@
       const cur = LS.get('mz:lic', null), tag = (KEYS.vsalt || '') + ':' + (KEYS.vanity || []).length;
       if (cur && !expired(cur) && (!q || cur.plan === 'vip')) return;
       let names = q ? [q] : [];
-      if (!q && LS.get('mz:autov', '') !== tag) { LS.set('mz:autov', tag); names = (LS.get('mz:profiles', []) || []).map(p => String(p.name || '').trim()).filter(n => /\S\s+\S/.test(n)); }
+      if (!q && LS.get('mz:autov', '') !== tag) { LS.set('mz:autov', tag); names = (LS.get('mz:profiles', []) || []).map(p => String(p.name || '').trim()).filter(n => /\S\s+\S/.test(n) || /^(sally|سال[يى])$/i.test(n)); }
       for (const n of names) {
         const v = await License.tryVanity('mz-gate', n, KEYS.vanity, KEYS.vsalt); if (!v) continue;
         const r = await activate('mz-gate', n);

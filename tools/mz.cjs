@@ -89,6 +89,11 @@ async function makeVanities(Kb, vsalt) {
   /* يوأنا ممدوح (عربي أو إنجليزي): VIP (200) لحد آخر الترم */
   const YO = ['يوانا', 'يواننا', 'يونا', 'يوحنا'.replace('حن', 'ان')].flatMap(a => ['ممدوح', 'ممدوع'].map(b => a + b)).concat(combos(['yoanna', 'yoana', 'youanna', 'youana', 'yuanna', 'yuana', 'yoannah', 'yoanah', 'joanna', 'joana', 'iouanna', 'yowanna', 'yowana', 'youanaa', 'yoannaa'], ['mamdouh', 'mamdoh', 'mamdooh', 'mamdouhh', 'mamdoouh', 'mamdoh', 'mamduh', 'mamdou7', 'mamdo7', 'mamdouuh', 'mamdoooh']));
   for (const n of [...new Set(YO)]) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'yoanna', label: 'يوأنا ⭐', exp: '2027-02-28' }, vsalt));
+  /* سالي أحمد محمد (عربي أو إنجليزي، باسمين أو تلاتة): VIP (200) لحد آخر الترم */
+  const SA_F = ['سالي', 'ساللي', 'صالي'], SA_A = ['احمد', 'أحمد'], SA_M = ['', 'محمد', 'محمّد'];
+  const SAe_F = ['sally', 'sali', 'salli', 'saly', 'sallie', 'sallyy', 'salie', 'sallii'], SAe_A = ['ahmed', 'ahmad', 'ahmd', 'a7med', 'ahmeed', 'ahamed'], SAe_M = ['', 'mohamed', 'mohammed', 'muhammad', 'mohamad', 'mohammad', 'muhamed', 'mohmed', 'mo7amed', 'mhmd', 'muhammed'];
+  const SA = [...new Set(combos(combos(SA_F, SA_A), SA_M).concat(combos(combos(SAe_F, SAe_A), SAe_M)).concat(['sally', 'سالي']))]; /* مسجّلة نفسها في البرنامج «Sally» بس */
+  for (const n of SA) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'sally', label: 'سالي ⭐', exp: '2027-02-28' }, vsalt));
   for (const n of MH) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'mennah', label: 'منه ⭐', exp: '2027-02-28' }, vsalt));
   /* نادية جمال (عربي أو إنجليزي): VIP لحد آخر الترم + مادة العلوم السياسية (زي هاجر) */
   const ND = ['ناديهجمال', 'ناديةجمال', 'نادياجمال'].concat(combos(['nadia', 'nadya', 'nadiaa', 'nadeia', 'nadiya', 'nadiah', 'nadyah', 'nadea'], ['gamal', 'jamal', 'gamall', 'gammal', 'gmal', 'gamel', 'jamall']));

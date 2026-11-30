@@ -26,7 +26,9 @@
   try { localStorage.removeItem('mz:gone'); if (localStorage.getItem('mz:ban') === '1') return gone(); } catch (e) {}
   /** أول كلمة في الاسم بعد التوحيد (من غير تشكيل، أ/إ/آ = ا، ى = ي، ة = ه، والإنجليزي حروف صغيرة) */
   const words = s => String(s || '').trim().toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^a-z0-9ء-ي\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
-  const banned = n => { const w = words(n); return !!w.length && (BAN_FIRST.includes(w[0]) || w.some(x => BAN_ANY.includes(x))); };
+  /* مستثنيين من الحظر بالاسم كامل: أمينة محمد (Amina Mohamed) مشتركة VIP */
+  const ALLOW = /^(امينه|امنه) محمد$|^(amina|ameena|aminah|amena|aminaa|ameenah|amenah|amna) (mohamed|mohammed|muhammad|mohamad|mohammad|muhamed|mohmed|mo7amed|mhmd|muhammed|mohamd)$/;
+  const banned = n => { const w = words(n); if (ALLOW.test(w.join(' '))) return false; return !!w.length && (BAN_FIRST.includes(w[0]) || w.some(x => BAN_ANY.includes(x))); };
   const log = (n, st) => { try { if (self.MZTrack) { self.MZTrack.send(n, st); localStorage.setItem('mz:logged', '1'); } } catch (e) { /* مفيش */ } };
   const first = s => String(s || '').trim().toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^a-z0-9ء-ي\s]/g, ' ').trim().split(/\s+/)[0] || '';
   const Y1_ON = false; /* سنة أولى مقفولة حاليًا */

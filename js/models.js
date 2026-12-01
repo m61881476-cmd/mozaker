@@ -28,7 +28,7 @@
       + '<div class="mdl-how">اختار الإجابة الصح لكل سؤال: <b>(أ) (ب) (ج) (د)</b>. ماحدش هيقولك صح ولا غلط غير لما تدوس <b>«صحّح النموذج»</b> في الآخر، زي الامتحان بالظبط.</div></div>';
     if (R.done) {
       const pct = Math.round(R.last / total * 100), msg = pct >= 90 ? 'إيه ده! إنت جاهز للامتحان 🔥' : pct >= 75 ? 'حلو أوي 👏 راجع الغلط وهتقفلها' : pct >= 50 ? 'كويس، بس محتاج تراجع الغلط تحت كويس 💪' : 'ولا يهمك، ذاكر الفصول تاني وارجع حل النموذج 🤍';
-      h += '<div class="card mb mdl-score"><div class="mdl-big">' + R.last + ' <small>من ' + total + '</small></div><div class="mdl-pct">' + pct + '%</div><div class="note">' + msg + (R.best > R.last ? ' · أحسن نتيجة ليك ' + R.best : '') + '</div>'
+      h += '<div class="card mb mdl-score">' + (pct >= 50 ? '<div class="medal m' + (pct >= 90 ? 1 : pct >= 75 ? 2 : 3) + '"><span>' + (pct >= 90 ? '🥇' : pct >= 75 ? '🥈' : '🥉') + '</span><small>' + (pct >= 90 ? 'ميدالية دهب' : pct >= 75 ? 'ميدالية فضة' : 'ميدالية برونز') + '</small></div>' : '') + '<div class="mdl-big">' + R.last + ' <small>من ' + total + '</small></div><div class="mdl-pct">' + pct + '%</div><div class="note">' + msg + (R.best > R.last ? ' · أحسن نتيجة ليك ' + R.best : '') + '</div>'
         + '<div class="btns mt"><a class="btn sm' + (only ? ' tint' : '') + '" href="#model/' + s.id + '/' + m.id + (only ? '' : '?wrong=1') + '">' + (only ? 'كل الأسئلة' : '❌ الغلط بس (' + (total - R.last) + ')') + '</a><button class="btn sm gray" id="mdlAgain">↻ حله من الأول</button></div></div>';
     }
     h += '<div class="mdl-list">';
@@ -41,15 +41,29 @@
     });
     h += '</div>';
     if (locked) h += Sub.wallHTML('باقي النموذج للمشتركين (' + (all - total) + ' سؤال)', 'دي أول ' + m.qs.length + ' أسئلة بس كتجربة. اشترك ويتفتحلك النموذج كامل بالتصحيح والشرح، ومعاه كل نماذج المواد التانية.');
-    if (!R.done) h += '<div class="mdl-bar"><span id="mdlCnt"></span><button class="btn" id="mdlGo">صحّح النموذج</button></div>';
+    if (!R.done) h += '<div class="mdl-bar"><div class="mtrack" aria-hidden="true"><i id="mFill"></i><span class="mrun" id="mRun">' + Char.html('', 30) + '</span><b class="mflag">🏁</b></div><span id="mdlCnt"></span><button class="btn" id="mdlGo">صحّح النموذج</button></div>';
     view.insertAdjacentHTML('beforeend', h);
 
-    const cnt = () => { const n = Object.keys(R.a).length, el = $('#mdlCnt'); if (el) el.innerHTML = 'جاوبت <b>' + n + '</b> من ' + m.qs.length; };
+    const cnt = () => {
+      const n = Object.keys(R.a).length, el = $('#mdlCnt'); if (el) el.innerHTML = 'جاوبت <b>' + n + '</b> من ' + m.qs.length;
+      const p = n / m.qs.length * 100, f = $('#mFill'), rn = $('#mRun'); if (f) f.style.width = p + '%'; if (rn) rn.style.insetInlineStart = 'calc(' + p + '% - 15px)';
+    };
+    /* محطات على التراك: ربع ونص وتلت تربع وخط النهاية */
+    const MS = { 25: ['🏃 ربع الماراثون! 25 سؤال خلصوا', 'كمّل كده، النفس طويل 💪'], 50: ['🔥 نص الماراثون! 50 سؤال', 'إنت في النص… مفيش رجوع 😤'], 75: ['⚡ فاضل ربع بس! 75 سؤال', 'شايف خط النهاية؟ 🏁'] };
+    const milestone = n => {
+      const t = m.qs.length, key = n === t ? 'end' : Math.round(n / t * 100); R.ms = R.ms || {};
+      if (R.ms[key] || !(MS[key] || key === 'end')) return; R.ms[key] = 1; Store.save();
+      const L = key === 'end' ? ['🏁 جاوبت كل الأسئلة!', 'دوس «صحّح النموذج» وشوف ميداليتك 🏅'] : MS[key];
+      toast(L[0], 'star'); App.confetti && App.confetti(key === 'end' ? 120 : 50); beep('done');
+      const rn = $('#mRun .char'); if (rn) { Char.act(rn, 'cheer'); }
+      if (self.Pal && Pal.on && Pal.on()) { App.sanadMove && App.sanadMove(key === 'end' ? 'victory' : ['rocket', 'fire', 'bigjump'][[25, 50, 75].indexOf(key)] || 'cheer'); Pal.say(L[1], 'cheer', 3200, true); }
+    };
     cnt();
+    setTimeout(() => { const c = $('#mRun .char'); if (c && App.sanadDress) App.sanadDress(c, 'run'); }, 0);
     if (!R.done) $$('.mdl-q', view).forEach(box => box.addEventListener('click', e => {
       const b = e.target.closest('.opt'); if (!b) return;
       const i = +box.dataset.i, k = +b.dataset.k;
-      R.a[i] = k; Store.save(); haptic();
+      const was = R.a[i] != null; R.a[i] = k; Store.save(); haptic(); if (!was) milestone(Object.keys(R.a).length);
       $$('.opt', box).forEach(x => x.classList.toggle('sel', x === b));
       cnt();
     }));
@@ -81,6 +95,7 @@
     let h = '<div class="hero">' + Char.html('', 72) + '<div class="bubble">هنا <b>المراجعات النهائية</b> لكل المواد في مكان واحد. والنماذج النهائية لسه بتجهز، وهتفتح قرب الامتحانات للمشتركين 🔒</div></div>';
     subs.forEach(s => {
       h += '<div class="group-h">' + esc(s.name) + '</div><div class="group">';
+      if (App.journeyOf && App.journeyOf(s.id)) h += '<a class="row tap" href="#journey/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>رحلة المراجعة النهائية</b><small>🎬 فيديو ← 📄 ملخص ← 🔥 تسخين ← 🏃 ماراثون الـ100</small></span>' + icon('chev', 'chev') + '</a>';
       if (s.final) h += '<a class="row tap" href="#final/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>المراجعة النهائية</b><small>ملخص شامل، الرسومات، وحاجات حتمًا هتيجي</small></span>' + icon('chev', 'chev') + '</a>';
       (s.models || []).forEach(m => {
         const n = m.n || m.qs.length;

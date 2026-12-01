@@ -982,78 +982,78 @@ select.input.sel{width:auto;min-width:96px;padding:8px 12px;font-size:15px}
 .fmsg .btns{justify-content:center}
 
 /* ===== سَنَد 2: الحركات (72) ===== */
-.pal.mv-hop .pal-c{animation:sn-hop 0.70s ease-in-out}@keyframes sn-hop{0%,100%{transform:none}30%{transform:scale(1.08,.9)}60%{transform:translateY(-30%) scale(.95,1.06)}}
-.pal.mv-spin .pal-c{animation:sn-spin 0.80s ease-in-out}@keyframes sn-spin{to{transform:rotate(360deg)}}
-.pal.mv-flip .pal-c{animation:sn-flip 0.90s ease-in-out}@keyframes sn-flip{0%{transform:none}50%{transform:translateY(-40%) rotateY(180deg)}100%{transform:rotateY(360deg)}}
-.pal.mv-dance .pal-c{animation:sn-dance 1.60s ease-in-out}@keyframes sn-dance{0%,100%{transform:none}15%{transform:rotate(-12deg) translateX(-6px)}30%{transform:rotate(12deg) translateX(6px) translateY(-8px)}45%{transform:rotate(-12deg) translateX(-6px)}60%{transform:rotate(12deg) translateX(6px) translateY(-8px)}80%{transform:scale(1.1,.9)}}
-.pal.mv-moon .pal-c{animation:sn-moon 1.80s ease-in-out}@keyframes sn-moon{0%{transform:translateX(0) scaleX(-1)}25%{transform:translateX(-14px) scaleX(-1) rotate(4deg)}50%{transform:translateX(-28px) scaleX(-1)}75%{transform:translateX(-14px) scaleX(-1) rotate(-4deg)}100%{transform:translateX(0) scaleX(-1)}}
-.pal.mv-shake .pal-c{animation:sn-shake 0.60s ease-in-out}@keyframes sn-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-.pal.mv-bow .pal-c{animation:sn-bow 1.10s ease-in-out}@keyframes sn-bow{0%,100%{transform:none}40%,60%{transform:rotate(-28deg) translateY(6%)}}
-.pal.mv-stretch .pal-c{animation:sn-stretch 1.30s ease-in-out}@keyframes sn-stretch{0%,100%{transform:none}35%,65%{transform:scale(.92,1.18)}}
-.pal.mv-yawn .pal-c{animation:sn-yawn 1.40s ease-in-out}@keyframes sn-yawn{0%,100%{transform:none}30%,70%{transform:scale(1.04,1.08) rotate(-5deg)}}
-.pal.mv-nod .pal-c{animation:sn-nod 0.60s ease-in-out}@keyframes sn-nod{30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}
-.pal.mv-cheer .pal-c{animation:sn-cheer 1.10s ease-in-out}@keyframes sn-cheer{0%,100%{transform:none}20%{transform:translateY(-25%) rotate(-8deg)}40%{transform:none}60%{transform:translateY(-25%) rotate(8deg)}80%{transform:none}}
-.pal.mv-bigjump .pal-c{animation:sn-bigjump 1.00s ease-in-out}@keyframes sn-bigjump{0%,100%{transform:none}20%{transform:scale(1.15,.8)}55%{transform:translateY(-70%) scale(.9,1.1)}85%{transform:scale(1.1,.9)}}
-.pal.mv-djump .pal-c{animation:sn-djump 1.20s ease-in-out}@keyframes sn-djump{0%,50%,100%{transform:none}20%,70%{transform:translateY(-32%)}}
-.pal.mv-wiggle .pal-c{animation:sn-wiggle 0.90s ease-in-out}@keyframes sn-wiggle{0%,100%{transform:none}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
-.pal.mv-squash .pal-c{animation:sn-squash 0.70s ease-in-out}@keyframes sn-squash{0%,100%{transform:none}50%{transform:scale(1.25,.7)}}
-.pal.mv-roll .pal-c{animation:sn-roll 1.30s ease-in-out}@keyframes sn-roll{0%{transform:none}50%{transform:translateX(-40px) rotate(-360deg)}100%{transform:translateX(0) rotate(-720deg)}}
-.pal.mv-cart .pal-c{animation:sn-cart 1.20s ease-in-out}@keyframes sn-cart{0%{transform:none}100%{transform:rotate(-360deg) translateX(0)}}
-.pal.mv-headbang .pal-c{animation:sn-headbang 1.00s ease-in-out}@keyframes sn-headbang{0%,100%{transform:none}25%,75%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
-.pal.mv-tiptoe .pal-c{animation:sn-tiptoe 1.30s ease-in-out}@keyframes sn-tiptoe{0%,100%{transform:none}25%{transform:translate(-8px,-6%)}50%{transform:translate(-16px,0)}75%{transform:translate(-8px,-6%)}}
-.pal.mv-run .pal-c{animation:sn-run 1.10s ease-in-out}@keyframes sn-run{0%,100%{transform:none}25%{transform:translateY(-8%) rotate(-6deg)}50%{transform:none}75%{transform:translateY(-8%) rotate(6deg)}}
-.pal.mv-slide .pal-c{animation:sn-slide 1.00s ease-in-out}@keyframes sn-slide{0%,100%{transform:none}40%,60%{transform:translateX(-30px) skewX(14deg)}}
-.pal.mv-bounce .pal-c{animation:sn-bounce 1.30s ease-in-out}@keyframes sn-bounce{0%,40%,80%,100%{transform:none}20%,60%{transform:translateY(-18%)}90%{transform:translateY(-8%)}}
-.pal.mv-fist .pal-c{animation:sn-fist 0.90s ease-in-out}@keyframes sn-fist{0%,100%{transform:none}30%{transform:translateY(-14%) scale(1.08)}60%{transform:translateY(-6%) rotate(-8deg)}}
-.pal.mv-clap .pal-c{animation:sn-clap 1.00s ease-in-out}@keyframes sn-clap{0%,100%{transform:none}20%,60%{transform:scale(.94,1.04)}40%,80%{transform:scale(1.04,.96)}}
-.pal.mv-think .pal-c{animation:sn-think 1.60s ease-in-out}@keyframes sn-think{0%,100%{transform:none}30%,70%{transform:rotate(-9deg) translateY(2%)}}
-.pal.mv-facepalm .pal-c{animation:sn-facepalm 1.10s ease-in-out}@keyframes sn-facepalm{0%,100%{transform:none}30%,70%{transform:rotate(10deg) scale(.96)}}
-.pal.mv-salute .pal-c{animation:sn-salute 1.00s ease-in-out}@keyframes sn-salute{0%,100%{transform:none}30%,70%{transform:scale(1,1.06) rotate(-3deg)}}
-.pal.mv-shrug .pal-c{animation:sn-shrug 0.90s ease-in-out}@keyframes sn-shrug{0%,100%{transform:none}40%,60%{transform:scale(1.06,.94) translateY(-4%)}}
-.pal.mv-laugh .pal-c{animation:sn-laugh 1.20s ease-in-out}@keyframes sn-laugh{0%,100%{transform:none}10%,30%,50%,70%{transform:rotate(-5deg) translateY(-3%)}20%,40%,60%,80%{transform:rotate(5deg)}}
-.pal.mv-cry .pal-c{animation:sn-cry 1.40s ease-in-out}@keyframes sn-cry{0%,100%{transform:none}20%,40%,60%,80%{transform:translateY(3%) scale(1.02,.96)}}
-.pal.mv-love .pal-c{animation:sn-love 1.30s ease-in-out}@keyframes sn-love{0%,100%{transform:none}30%,70%{transform:scale(1.1) rotate(-4deg)}50%{transform:scale(1.15) rotate(4deg)}}
-.pal.mv-sneeze .pal-c{animation:sn-sneeze 1.10s ease-in-out}@keyframes sn-sneeze{0%,40%{transform:rotate(-10deg) scale(1.04,1)}55%{transform:rotate(14deg) translateX(8px) scale(.95)}100%{transform:none}}
-.pal.mv-hiccup .pal-c{animation:sn-hiccup 1.30s ease-in-out}@keyframes sn-hiccup{0%,30%,60%,100%{transform:none}15%,45%,75%{transform:translateY(-10%) scale(1.04)}}
-.pal.mv-shiver .pal-c{animation:sn-shiver 1.20s ease-in-out}@keyframes sn-shiver{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateX(-3px) scale(.97)}20%,40%,60%,80%{transform:translateX(3px) scale(.97)}}
-.pal.mv-sweat .pal-c{animation:sn-sweat 1.20s ease-in-out}@keyframes sn-sweat{0%,100%{transform:none}50%{transform:scale(1.03,.97) rotate(-3deg)}}
-.pal.mv-fire .pal-c{animation:sn-fire 1.10s ease-in-out}@keyframes sn-fire{0%,100%{transform:none}30%{transform:translateY(-20%) scale(1.1)}60%{transform:scale(1.05)}}
-.pal.mv-rocket .pal-c{animation:sn-rocket 1.60s ease-in-out}@keyframes sn-rocket{0%{transform:none}20%{transform:scale(1.1,.85)}50%{transform:translateY(-180%)}70%{transform:translateY(-180%) rotate(180deg)}100%{transform:none}}
-.pal.mv-float .pal-c{animation:sn-float 2.00s ease-in-out}@keyframes sn-float{0%,100%{transform:none}50%{transform:translateY(-40%) rotate(4deg)}}
-.pal.mv-magic .pal-c{animation:sn-magic 1.30s ease-in-out}@keyframes sn-magic{0%,100%{transform:none;filter:none}50%{transform:scale(1.15) rotate(10deg);filter:hue-rotate(160deg) brightness(1.3)}}
-.pal.mv-wobble .pal-c{animation:sn-wobble 1.00s ease-in-out}@keyframes sn-wobble{0%,100%{transform:none}15%{transform:translateX(-12%) rotate(-5deg)}30%{transform:translateX(10%) rotate(3deg)}45%{transform:translateX(-8%) rotate(-3deg)}60%{transform:translateX(5%) rotate(2deg)}}
-.pal.mv-jelly .pal-c{animation:sn-jelly 0.90s ease-in-out}@keyframes sn-jelly{0%,100%{transform:none}30%{transform:scale(1.25,.75)}40%{transform:scale(.75,1.25)}50%{transform:scale(1.15,.85)}65%{transform:scale(.95,1.05)}}
-.pal.mv-swing .pal-c{animation:sn-swing 1.40s ease-in-out}@keyframes sn-swing{0%,100%{transform:none}25%{transform:rotate(15deg)}50%{transform:rotate(-10deg)}75%{transform:rotate(5deg)}}
-.pal.mv-pend .pal-c{animation:sn-pend 1.60s ease-in-out}@keyframes sn-pend{0%,100%{transform:rotate(0)}25%{transform:rotate(20deg)}75%{transform:rotate(-20deg)}}
-.pal.mv-rubber .pal-c{animation:sn-rubber 0.90s ease-in-out}@keyframes sn-rubber{0%,100%{transform:none}30%{transform:scale(1.25,.75)}40%{transform:scale(.75,1.25)}60%{transform:scale(1.1,.9)}}
-.pal.mv-tada .pal-c{animation:sn-tada 1.00s ease-in-out}@keyframes sn-tada{0%,100%{transform:none}10%,20%{transform:scale(.9) rotate(-3deg)}30%,50%,70%,90%{transform:scale(1.1) rotate(3deg)}40%,60%,80%{transform:scale(1.1) rotate(-3deg)}}
-.pal.mv-heart .pal-c{animation:sn-heart 1.20s ease-in-out}@keyframes sn-heart{0%,100%{transform:none}15%,45%{transform:scale(1.15)}30%,60%{transform:scale(1)}}
-.pal.mv-flash .pal-c{animation:sn-flash 1.00s ease-in-out}@keyframes sn-flash{0%,50%,100%{opacity:1}25%,75%{opacity:.15}}
-.pal.mv-zoom .pal-c{animation:sn-zoom 0.90s ease-in-out}@keyframes sn-zoom{0%,100%{transform:none}50%{transform:scale(1.4)}}
-.pal.mv-shrink .pal-c{animation:sn-shrink 1.00s ease-in-out}@keyframes sn-shrink{0%,100%{transform:none}50%{transform:scale(.6)}}
-.pal.mv-lookL .pal-c{animation:sn-lookL 1.10s ease-in-out}@keyframes sn-lookL{0%,100%{transform:none}30%,70%{transform:translateX(-10px) rotate(-8deg)}}
-.pal.mv-lookR .pal-c{animation:sn-lookR 1.10s ease-in-out}@keyframes sn-lookR{0%,100%{transform:none}30%,70%{transform:translateX(10px) rotate(8deg)}}
-.pal.mv-hide .pal-c{animation:sn-hide 1.50s ease-in-out}@keyframes sn-hide{0%,100%{transform:none;opacity:1}30%,70%{transform:translateY(60%) scale(.8);opacity:.25}}
-.pal.mv-pop .pal-c{animation:sn-pop 0.70s ease-in-out}@keyframes sn-pop{0%{transform:scale(.3)}60%{transform:scale(1.2)}100%{transform:none}}
-.pal.mv-sit .pal-c{animation:sn-sit 1.50s ease-in-out}@keyframes sn-sit{0%,100%{transform:none}30%,70%{transform:scale(1.08,.78)}}
-.pal.mv-kick .pal-c{animation:sn-kick 1.00s ease-in-out}@keyframes sn-kick{0%,100%{transform:none}30%{transform:rotate(14deg)}50%{transform:rotate(-22deg) translateX(-8px)}}
-.pal.mv-pushup .pal-c{animation:sn-pushup 1.60s ease-in-out}@keyframes sn-pushup{0%,100%{transform:rotate(-90deg) translateX(-30%) scale(1,1)}25%,75%{transform:rotate(-90deg) translateX(-30%) scale(1,.8)}50%{transform:rotate(-90deg) translateX(-30%) scale(1,1)}}
-.pal.mv-karate .pal-c{animation:sn-karate 1.00s ease-in-out}@keyframes sn-karate{0%,100%{transform:none}25%{transform:translateX(-10px) rotate(-10deg)}50%{transform:translateX(14px) rotate(12deg) scale(1.08)}}
-.pal.mv-robot .pal-c{animation:sn-robot 1.60s ease-in-out}@keyframes sn-robot{0%,100%{transform:none}12%{transform:rotate(-8deg)}25%{transform:rotate(-8deg) translateY(-4%)}37%{transform:rotate(8deg) translateY(-4%)}50%{transform:rotate(8deg)}62%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.pal.mv-twist .pal-c{animation:sn-twist 1.40s ease-in-out}@keyframes sn-twist{0%,100%{transform:none}25%,75%{transform:skewX(14deg) scale(1,.94)}50%{transform:skewX(-14deg) scale(1,.94)}}
-.pal.mv-bigspin .pal-c{animation:sn-bigspin 1.20s ease-in-out}@keyframes sn-bigspin{0%{transform:none}100%{transform:rotate(720deg)}}
-.pal.mv-surprise .pal-c{animation:sn-surprise 0.80s ease-in-out}@keyframes sn-surprise{0%,100%{transform:none}20%{transform:translateY(-22%) scale(1.15)}}
-.pal.mv-dizzy .pal-c{animation:sn-dizzy 1.60s ease-in-out}@keyframes sn-dizzy{0%,100%{transform:none}25%{transform:rotate(-14deg) translateX(-6px)}50%{transform:rotate(12deg) translateX(6px)}75%{transform:rotate(-8deg)}}
-.pal.mv-doze .pal-c{animation:sn-doze 1.80s ease-in-out}@keyframes sn-doze{0%,100%{transform:none}40%,60%{transform:rotate(14deg) translateY(4%)}}
-.pal.mv-victory .pal-c{animation:sn-victory 1.10s ease-in-out}@keyframes sn-victory{0%,100%{transform:none}30%{transform:translateY(-24%) rotate(-6deg) scale(1.08)}60%{transform:translateY(-10%) rotate(6deg)}}
-.pal.mv-drum .pal-c{animation:sn-drum 1.30s ease-in-out}@keyframes sn-drum{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateY(3%) scale(1.03,.97)}20%,40%,60%,80%{transform:translateY(-3%)}}
-.pal.mv-guitar .pal-c{animation:sn-guitar 1.50s ease-in-out}@keyframes sn-guitar{0%,100%{transform:none}25%,75%{transform:rotate(-10deg) translateY(-3%)}50%{transform:rotate(4deg)}}
-.pal.mv-juggle .pal-c{animation:sn-juggle 1.60s ease-in-out}@keyframes sn-juggle{0%,100%{transform:none}25%{transform:translateY(-6%) rotate(4deg)}50%{transform:none}75%{transform:translateY(-6%) rotate(-4deg)}}
-.pal.mv-wave .pal-c{animation:sn-wave 1.10s ease-in-out}@keyframes sn-wave{0%,100%{transform:none}20%,60%{transform:rotate(-10deg)}40%,80%{transform:rotate(8deg)}}
-.pal.mv-peekup .pal-c{animation:sn-peekup 1.20s ease-in-out}@keyframes sn-peekup{0%,100%{transform:none}30%,70%{transform:translateY(35%)}}
-.pal.mv-shuffle .pal-c{animation:sn-shuffle 1.60s ease-in-out}@keyframes sn-shuffle{0%,100%{transform:none}12%{transform:translateX(-10px)}25%{transform:translateX(10px) scaleX(-1)}37%{transform:translateX(-10px)}50%{transform:translateX(10px) scaleX(-1)}62%{transform:translateX(-6px) translateY(-6%)}}
-.pal.mv-bunny .pal-c{animation:sn-bunny 1.30s ease-in-out}@keyframes sn-bunny{0%,100%{transform:none}15%,45%,75%{transform:translateY(-22%) scale(.95,1.05)}30%,60%,90%{transform:scale(1.1,.9)}}
-.pal.mv-ninja .pal-c{animation:sn-ninja 1.10s ease-in-out}@keyframes sn-ninja{0%,100%{transform:none;opacity:1}30%{transform:translateX(-30px) scale(.9);opacity:.2}60%{transform:translateX(20px);opacity:.2}}
+.pal.mv-hop .pal-c,.stg.mv-hop .stg-c{animation:sn-hop 0.70s ease-in-out}@keyframes sn-hop{0%,100%{transform:none}30%{transform:scale(1.08,.9)}60%{transform:translateY(-30%) scale(.95,1.06)}}
+.pal.mv-spin .pal-c,.stg.mv-spin .stg-c{animation:sn-spin 0.80s ease-in-out}@keyframes sn-spin{to{transform:rotate(360deg)}}
+.pal.mv-flip .pal-c,.stg.mv-flip .stg-c{animation:sn-flip 0.90s ease-in-out}@keyframes sn-flip{0%{transform:none}50%{transform:translateY(-40%) rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.pal.mv-dance .pal-c,.stg.mv-dance .stg-c{animation:sn-dance 1.60s ease-in-out}@keyframes sn-dance{0%,100%{transform:none}15%{transform:rotate(-12deg) translateX(-6px)}30%{transform:rotate(12deg) translateX(6px) translateY(-8px)}45%{transform:rotate(-12deg) translateX(-6px)}60%{transform:rotate(12deg) translateX(6px) translateY(-8px)}80%{transform:scale(1.1,.9)}}
+.pal.mv-moon .pal-c,.stg.mv-moon .stg-c{animation:sn-moon 1.80s ease-in-out}@keyframes sn-moon{0%{transform:translateX(0) scaleX(-1)}25%{transform:translateX(-14px) scaleX(-1) rotate(4deg)}50%{transform:translateX(-28px) scaleX(-1)}75%{transform:translateX(-14px) scaleX(-1) rotate(-4deg)}100%{transform:translateX(0) scaleX(-1)}}
+.pal.mv-shake .pal-c,.stg.mv-shake .stg-c{animation:sn-shake 0.60s ease-in-out}@keyframes sn-shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.pal.mv-bow .pal-c,.stg.mv-bow .stg-c{animation:sn-bow 1.10s ease-in-out}@keyframes sn-bow{0%,100%{transform:none}40%,60%{transform:rotate(-28deg) translateY(6%)}}
+.pal.mv-stretch .pal-c,.stg.mv-stretch .stg-c{animation:sn-stretch 1.30s ease-in-out}@keyframes sn-stretch{0%,100%{transform:none}35%,65%{transform:scale(.92,1.18)}}
+.pal.mv-yawn .pal-c,.stg.mv-yawn .stg-c{animation:sn-yawn 1.40s ease-in-out}@keyframes sn-yawn{0%,100%{transform:none}30%,70%{transform:scale(1.04,1.08) rotate(-5deg)}}
+.pal.mv-nod .pal-c,.stg.mv-nod .stg-c{animation:sn-nod 0.60s ease-in-out}@keyframes sn-nod{30%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}
+.pal.mv-cheer .pal-c,.stg.mv-cheer .stg-c{animation:sn-cheer 1.10s ease-in-out}@keyframes sn-cheer{0%,100%{transform:none}20%{transform:translateY(-25%) rotate(-8deg)}40%{transform:none}60%{transform:translateY(-25%) rotate(8deg)}80%{transform:none}}
+.pal.mv-bigjump .pal-c,.stg.mv-bigjump .stg-c{animation:sn-bigjump 1.00s ease-in-out}@keyframes sn-bigjump{0%,100%{transform:none}20%{transform:scale(1.15,.8)}55%{transform:translateY(-70%) scale(.9,1.1)}85%{transform:scale(1.1,.9)}}
+.pal.mv-djump .pal-c,.stg.mv-djump .stg-c{animation:sn-djump 1.20s ease-in-out}@keyframes sn-djump{0%,50%,100%{transform:none}20%,70%{transform:translateY(-32%)}}
+.pal.mv-wiggle .pal-c,.stg.mv-wiggle .stg-c{animation:sn-wiggle 0.90s ease-in-out}@keyframes sn-wiggle{0%,100%{transform:none}20%{transform:rotate(-10deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
+.pal.mv-squash .pal-c,.stg.mv-squash .stg-c{animation:sn-squash 0.70s ease-in-out}@keyframes sn-squash{0%,100%{transform:none}50%{transform:scale(1.25,.7)}}
+.pal.mv-roll .pal-c,.stg.mv-roll .stg-c{animation:sn-roll 1.30s ease-in-out}@keyframes sn-roll{0%{transform:none}50%{transform:translateX(-40px) rotate(-360deg)}100%{transform:translateX(0) rotate(-720deg)}}
+.pal.mv-cart .pal-c,.stg.mv-cart .stg-c{animation:sn-cart 1.20s ease-in-out}@keyframes sn-cart{0%{transform:none}100%{transform:rotate(-360deg) translateX(0)}}
+.pal.mv-headbang .pal-c,.stg.mv-headbang .stg-c{animation:sn-headbang 1.00s ease-in-out}@keyframes sn-headbang{0%,100%{transform:none}25%,75%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+.pal.mv-tiptoe .pal-c,.stg.mv-tiptoe .stg-c{animation:sn-tiptoe 1.30s ease-in-out}@keyframes sn-tiptoe{0%,100%{transform:none}25%{transform:translate(-8px,-6%)}50%{transform:translate(-16px,0)}75%{transform:translate(-8px,-6%)}}
+.pal.mv-run .pal-c,.stg.mv-run .stg-c{animation:sn-run 1.10s ease-in-out}@keyframes sn-run{0%,100%{transform:none}25%{transform:translateY(-8%) rotate(-6deg)}50%{transform:none}75%{transform:translateY(-8%) rotate(6deg)}}
+.pal.mv-slide .pal-c,.stg.mv-slide .stg-c{animation:sn-slide 1.00s ease-in-out}@keyframes sn-slide{0%,100%{transform:none}40%,60%{transform:translateX(-30px) skewX(14deg)}}
+.pal.mv-bounce .pal-c,.stg.mv-bounce .stg-c{animation:sn-bounce 1.30s ease-in-out}@keyframes sn-bounce{0%,40%,80%,100%{transform:none}20%,60%{transform:translateY(-18%)}90%{transform:translateY(-8%)}}
+.pal.mv-fist .pal-c,.stg.mv-fist .stg-c{animation:sn-fist 0.90s ease-in-out}@keyframes sn-fist{0%,100%{transform:none}30%{transform:translateY(-14%) scale(1.08)}60%{transform:translateY(-6%) rotate(-8deg)}}
+.pal.mv-clap .pal-c,.stg.mv-clap .stg-c{animation:sn-clap 1.00s ease-in-out}@keyframes sn-clap{0%,100%{transform:none}20%,60%{transform:scale(.94,1.04)}40%,80%{transform:scale(1.04,.96)}}
+.pal.mv-think .pal-c,.stg.mv-think .stg-c{animation:sn-think 1.60s ease-in-out}@keyframes sn-think{0%,100%{transform:none}30%,70%{transform:rotate(-9deg) translateY(2%)}}
+.pal.mv-facepalm .pal-c,.stg.mv-facepalm .stg-c{animation:sn-facepalm 1.10s ease-in-out}@keyframes sn-facepalm{0%,100%{transform:none}30%,70%{transform:rotate(10deg) scale(.96)}}
+.pal.mv-salute .pal-c,.stg.mv-salute .stg-c{animation:sn-salute 1.00s ease-in-out}@keyframes sn-salute{0%,100%{transform:none}30%,70%{transform:scale(1,1.06) rotate(-3deg)}}
+.pal.mv-shrug .pal-c,.stg.mv-shrug .stg-c{animation:sn-shrug 0.90s ease-in-out}@keyframes sn-shrug{0%,100%{transform:none}40%,60%{transform:scale(1.06,.94) translateY(-4%)}}
+.pal.mv-laugh .pal-c,.stg.mv-laugh .stg-c{animation:sn-laugh 1.20s ease-in-out}@keyframes sn-laugh{0%,100%{transform:none}10%,30%,50%,70%{transform:rotate(-5deg) translateY(-3%)}20%,40%,60%,80%{transform:rotate(5deg)}}
+.pal.mv-cry .pal-c,.stg.mv-cry .stg-c{animation:sn-cry 1.40s ease-in-out}@keyframes sn-cry{0%,100%{transform:none}20%,40%,60%,80%{transform:translateY(3%) scale(1.02,.96)}}
+.pal.mv-love .pal-c,.stg.mv-love .stg-c{animation:sn-love 1.30s ease-in-out}@keyframes sn-love{0%,100%{transform:none}30%,70%{transform:scale(1.1) rotate(-4deg)}50%{transform:scale(1.15) rotate(4deg)}}
+.pal.mv-sneeze .pal-c,.stg.mv-sneeze .stg-c{animation:sn-sneeze 1.10s ease-in-out}@keyframes sn-sneeze{0%,40%{transform:rotate(-10deg) scale(1.04,1)}55%{transform:rotate(14deg) translateX(8px) scale(.95)}100%{transform:none}}
+.pal.mv-hiccup .pal-c,.stg.mv-hiccup .stg-c{animation:sn-hiccup 1.30s ease-in-out}@keyframes sn-hiccup{0%,30%,60%,100%{transform:none}15%,45%,75%{transform:translateY(-10%) scale(1.04)}}
+.pal.mv-shiver .pal-c,.stg.mv-shiver .stg-c{animation:sn-shiver 1.20s ease-in-out}@keyframes sn-shiver{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateX(-3px) scale(.97)}20%,40%,60%,80%{transform:translateX(3px) scale(.97)}}
+.pal.mv-sweat .pal-c,.stg.mv-sweat .stg-c{animation:sn-sweat 1.20s ease-in-out}@keyframes sn-sweat{0%,100%{transform:none}50%{transform:scale(1.03,.97) rotate(-3deg)}}
+.pal.mv-fire .pal-c,.stg.mv-fire .stg-c{animation:sn-fire 1.10s ease-in-out}@keyframes sn-fire{0%,100%{transform:none}30%{transform:translateY(-20%) scale(1.1)}60%{transform:scale(1.05)}}
+.pal.mv-rocket .pal-c,.stg.mv-rocket .stg-c{animation:sn-rocket 1.60s ease-in-out}@keyframes sn-rocket{0%{transform:none}20%{transform:scale(1.1,.85)}50%{transform:translateY(-180%)}70%{transform:translateY(-180%) rotate(180deg)}100%{transform:none}}
+.pal.mv-float .pal-c,.stg.mv-float .stg-c{animation:sn-float 2.00s ease-in-out}@keyframes sn-float{0%,100%{transform:none}50%{transform:translateY(-40%) rotate(4deg)}}
+.pal.mv-magic .pal-c,.stg.mv-magic .stg-c{animation:sn-magic 1.30s ease-in-out}@keyframes sn-magic{0%,100%{transform:none;filter:none}50%{transform:scale(1.15) rotate(10deg);filter:hue-rotate(160deg) brightness(1.3)}}
+.pal.mv-wobble .pal-c,.stg.mv-wobble .stg-c{animation:sn-wobble 1.00s ease-in-out}@keyframes sn-wobble{0%,100%{transform:none}15%{transform:translateX(-12%) rotate(-5deg)}30%{transform:translateX(10%) rotate(3deg)}45%{transform:translateX(-8%) rotate(-3deg)}60%{transform:translateX(5%) rotate(2deg)}}
+.pal.mv-jelly .pal-c,.stg.mv-jelly .stg-c{animation:sn-jelly 0.90s ease-in-out}@keyframes sn-jelly{0%,100%{transform:none}30%{transform:scale(1.25,.75)}40%{transform:scale(.75,1.25)}50%{transform:scale(1.15,.85)}65%{transform:scale(.95,1.05)}}
+.pal.mv-swing .pal-c,.stg.mv-swing .stg-c{animation:sn-swing 1.40s ease-in-out}@keyframes sn-swing{0%,100%{transform:none}25%{transform:rotate(15deg)}50%{transform:rotate(-10deg)}75%{transform:rotate(5deg)}}
+.pal.mv-pend .pal-c,.stg.mv-pend .stg-c{animation:sn-pend 1.60s ease-in-out}@keyframes sn-pend{0%,100%{transform:rotate(0)}25%{transform:rotate(20deg)}75%{transform:rotate(-20deg)}}
+.pal.mv-rubber .pal-c,.stg.mv-rubber .stg-c{animation:sn-rubber 0.90s ease-in-out}@keyframes sn-rubber{0%,100%{transform:none}30%{transform:scale(1.25,.75)}40%{transform:scale(.75,1.25)}60%{transform:scale(1.1,.9)}}
+.pal.mv-tada .pal-c,.stg.mv-tada .stg-c{animation:sn-tada 1.00s ease-in-out}@keyframes sn-tada{0%,100%{transform:none}10%,20%{transform:scale(.9) rotate(-3deg)}30%,50%,70%,90%{transform:scale(1.1) rotate(3deg)}40%,60%,80%{transform:scale(1.1) rotate(-3deg)}}
+.pal.mv-heart .pal-c,.stg.mv-heart .stg-c{animation:sn-heart 1.20s ease-in-out}@keyframes sn-heart{0%,100%{transform:none}15%,45%{transform:scale(1.15)}30%,60%{transform:scale(1)}}
+.pal.mv-flash .pal-c,.stg.mv-flash .stg-c{animation:sn-flash 1.00s ease-in-out}@keyframes sn-flash{0%,50%,100%{opacity:1}25%,75%{opacity:.15}}
+.pal.mv-zoom .pal-c,.stg.mv-zoom .stg-c{animation:sn-zoom 0.90s ease-in-out}@keyframes sn-zoom{0%,100%{transform:none}50%{transform:scale(1.4)}}
+.pal.mv-shrink .pal-c,.stg.mv-shrink .stg-c{animation:sn-shrink 1.00s ease-in-out}@keyframes sn-shrink{0%,100%{transform:none}50%{transform:scale(.6)}}
+.pal.mv-lookL .pal-c,.stg.mv-lookL .stg-c{animation:sn-lookL 1.10s ease-in-out}@keyframes sn-lookL{0%,100%{transform:none}30%,70%{transform:translateX(-10px) rotate(-8deg)}}
+.pal.mv-lookR .pal-c,.stg.mv-lookR .stg-c{animation:sn-lookR 1.10s ease-in-out}@keyframes sn-lookR{0%,100%{transform:none}30%,70%{transform:translateX(10px) rotate(8deg)}}
+.pal.mv-hide .pal-c,.stg.mv-hide .stg-c{animation:sn-hide 1.50s ease-in-out}@keyframes sn-hide{0%,100%{transform:none;opacity:1}30%,70%{transform:translateY(60%) scale(.8);opacity:.25}}
+.pal.mv-pop .pal-c,.stg.mv-pop .stg-c{animation:sn-pop 0.70s ease-in-out}@keyframes sn-pop{0%{transform:scale(.3)}60%{transform:scale(1.2)}100%{transform:none}}
+.pal.mv-sit .pal-c,.stg.mv-sit .stg-c{animation:sn-sit 1.50s ease-in-out}@keyframes sn-sit{0%,100%{transform:none}30%,70%{transform:scale(1.08,.78)}}
+.pal.mv-kick .pal-c,.stg.mv-kick .stg-c{animation:sn-kick 1.00s ease-in-out}@keyframes sn-kick{0%,100%{transform:none}30%{transform:rotate(14deg)}50%{transform:rotate(-22deg) translateX(-8px)}}
+.pal.mv-pushup .pal-c,.stg.mv-pushup .stg-c{animation:sn-pushup 1.60s ease-in-out}@keyframes sn-pushup{0%,100%{transform:rotate(-90deg) translateX(-30%) scale(1,1)}25%,75%{transform:rotate(-90deg) translateX(-30%) scale(1,.8)}50%{transform:rotate(-90deg) translateX(-30%) scale(1,1)}}
+.pal.mv-karate .pal-c,.stg.mv-karate .stg-c{animation:sn-karate 1.00s ease-in-out}@keyframes sn-karate{0%,100%{transform:none}25%{transform:translateX(-10px) rotate(-10deg)}50%{transform:translateX(14px) rotate(12deg) scale(1.08)}}
+.pal.mv-robot .pal-c,.stg.mv-robot .stg-c{animation:sn-robot 1.60s ease-in-out}@keyframes sn-robot{0%,100%{transform:none}12%{transform:rotate(-8deg)}25%{transform:rotate(-8deg) translateY(-4%)}37%{transform:rotate(8deg) translateY(-4%)}50%{transform:rotate(8deg)}62%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pal.mv-twist .pal-c,.stg.mv-twist .stg-c{animation:sn-twist 1.40s ease-in-out}@keyframes sn-twist{0%,100%{transform:none}25%,75%{transform:skewX(14deg) scale(1,.94)}50%{transform:skewX(-14deg) scale(1,.94)}}
+.pal.mv-bigspin .pal-c,.stg.mv-bigspin .stg-c{animation:sn-bigspin 1.20s ease-in-out}@keyframes sn-bigspin{0%{transform:none}100%{transform:rotate(720deg)}}
+.pal.mv-surprise .pal-c,.stg.mv-surprise .stg-c{animation:sn-surprise 0.80s ease-in-out}@keyframes sn-surprise{0%,100%{transform:none}20%{transform:translateY(-22%) scale(1.15)}}
+.pal.mv-dizzy .pal-c,.stg.mv-dizzy .stg-c{animation:sn-dizzy 1.60s ease-in-out}@keyframes sn-dizzy{0%,100%{transform:none}25%{transform:rotate(-14deg) translateX(-6px)}50%{transform:rotate(12deg) translateX(6px)}75%{transform:rotate(-8deg)}}
+.pal.mv-doze .pal-c,.stg.mv-doze .stg-c{animation:sn-doze 1.80s ease-in-out}@keyframes sn-doze{0%,100%{transform:none}40%,60%{transform:rotate(14deg) translateY(4%)}}
+.pal.mv-victory .pal-c,.stg.mv-victory .stg-c{animation:sn-victory 1.10s ease-in-out}@keyframes sn-victory{0%,100%{transform:none}30%{transform:translateY(-24%) rotate(-6deg) scale(1.08)}60%{transform:translateY(-10%) rotate(6deg)}}
+.pal.mv-drum .pal-c,.stg.mv-drum .stg-c{animation:sn-drum 1.30s ease-in-out}@keyframes sn-drum{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateY(3%) scale(1.03,.97)}20%,40%,60%,80%{transform:translateY(-3%)}}
+.pal.mv-guitar .pal-c,.stg.mv-guitar .stg-c{animation:sn-guitar 1.50s ease-in-out}@keyframes sn-guitar{0%,100%{transform:none}25%,75%{transform:rotate(-10deg) translateY(-3%)}50%{transform:rotate(4deg)}}
+.pal.mv-juggle .pal-c,.stg.mv-juggle .stg-c{animation:sn-juggle 1.60s ease-in-out}@keyframes sn-juggle{0%,100%{transform:none}25%{transform:translateY(-6%) rotate(4deg)}50%{transform:none}75%{transform:translateY(-6%) rotate(-4deg)}}
+.pal.mv-wave .pal-c,.stg.mv-wave .stg-c{animation:sn-wave 1.10s ease-in-out}@keyframes sn-wave{0%,100%{transform:none}20%,60%{transform:rotate(-10deg)}40%,80%{transform:rotate(8deg)}}
+.pal.mv-peekup .pal-c,.stg.mv-peekup .stg-c{animation:sn-peekup 1.20s ease-in-out}@keyframes sn-peekup{0%,100%{transform:none}30%,70%{transform:translateY(35%)}}
+.pal.mv-shuffle .pal-c,.stg.mv-shuffle .stg-c{animation:sn-shuffle 1.60s ease-in-out}@keyframes sn-shuffle{0%,100%{transform:none}12%{transform:translateX(-10px)}25%{transform:translateX(10px) scaleX(-1)}37%{transform:translateX(-10px)}50%{transform:translateX(10px) scaleX(-1)}62%{transform:translateX(-6px) translateY(-6%)}}
+.pal.mv-bunny .pal-c,.stg.mv-bunny .stg-c{animation:sn-bunny 1.30s ease-in-out}@keyframes sn-bunny{0%,100%{transform:none}15%,45%,75%{transform:translateY(-22%) scale(.95,1.05)}30%,60%,90%{transform:scale(1.1,.9)}}
+.pal.mv-ninja .pal-c,.stg.mv-ninja .stg-c{animation:sn-ninja 1.10s ease-in-out}@keyframes sn-ninja{0%,100%{transform:none;opacity:1}30%{transform:translateX(-30px) scale(.9);opacity:.2}60%{transform:translateX(20px);opacity:.2}}
 /* الهدوم */
 .char .cos{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .char:has(.prop) .cos-acc{opacity:0}
@@ -1121,3 +1121,91 @@ html.qb-open,html.qb-open body{overflow:hidden}
 .qb-ov .bd-t{width:100%}
 .bd-l.c-b.nt{border-color:rgba(169,218,255,.75);background:rgba(169,218,255,.1)}
 .bd-l.c-y.nt{color:#ffe27a;font-weight:700}
+/* ===== رحلة المراجعة النهائية ===== */
+.jcard{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(255,149,0,.14),rgba(255,45,85,.1));border:1.5px solid rgba(255,149,0,.35)}
+.jdots{display:flex;gap:5px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.jdots i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--fill);color:var(--fg)}
+.jdots i.on{background:var(--green);color:#fff;font-weight:700}
+.jdots small{font-size:12.5px;color:var(--fg2,#888);margin-inline-start:4px}
+.jsteps{position:relative;display:flex;justify-content:space-between;margin:2px 4px 16px}
+.jsteps::before,.jsteps::after{content:"";position:absolute;top:21px;inset-inline:22px;height:4px;border-radius:2px;background:var(--fill)}
+.jsteps::after{inset-inline-end:auto;width:calc((100% - 44px) * var(--p) / 100);background:linear-gradient(90deg,var(--green),var(--accent));transition:width .6s var(--ease)}
+.jst{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:5px;background:none;border:0;color:var(--fg);font:inherit;min-width:64px}
+.jst .jb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--bg2);box-shadow:var(--shadow);transition:transform .3s var(--spring)}
+.jst small{font-size:12.5px;font-weight:600}
+.jst.done .jb{background:var(--green);color:#fff;font-weight:800}
+.jst.cur .jb{background:var(--accent);color:#fff;transform:scale(1.14);box-shadow:0 0 0 5px rgba(10,132,255,.22),var(--shadow);animation:jcur 1.8s ease-in-out infinite}
+.jst.lock{opacity:.45}.jst.lock .jb{filter:grayscale(1)}
+@keyframes jcur{50%{box-shadow:0 0 0 9px rgba(10,132,255,.08),var(--shadow)}}
+.jhead{display:flex;flex-direction:column;gap:2px;margin:0 2px 12px}.jhead b{font-size:18px}
+.jvid{position:relative;border-radius:16px;overflow:hidden;background:#000;box-shadow:var(--shadow);margin-bottom:14px}
+.jvid video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.jvbar{height:5px;background:rgba(255,255,255,.15)}.jvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9500,#ff2d55);transition:width .4s linear}
+.jtip{display:flex;gap:10px;align-items:flex-end;margin:6px 0 4px}.jtip .bubble{margin-bottom:10px;font-size:15px}
+.jnext{margin-top:6px}.jnext[disabled]{opacity:.5}
+.jnext.pulse{animation:jpulse 1.6s ease-in-out infinite}
+@keyframes jpulse{0%,100%{box-shadow:0 0 0 0 rgba(52,199,89,.5)}50%{box-shadow:0 0 0 10px rgba(52,199,89,0)}}
+.jwarm{display:flex;gap:12px;align-items:center;margin-bottom:12px}.jscore{margin-top:8px;font-size:14.5px}
+.jresult{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,rgba(255,149,0,.16),rgba(52,199,89,.12));border:1.5px solid rgba(255,149,0,.4);animation:pop .5s var(--spring) both}
+/* مسرح سند */
+.jstage{position:relative;height:330px;border-radius:22px;overflow:hidden;background:linear-gradient(180deg,#7fd3ff 0%,#bfe9ff 52%,#7cc36b 52%,#5aa84a 100%);box-shadow:var(--shadow);margin-bottom:10px}
+:root[data-theme="dark"] .jstage,.dark .jstage{background:linear-gradient(180deg,#0f2747 0%,#1f4a7a 52%,#2f6b3a 52%,#244f2c 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .jstage{background:linear-gradient(180deg,#0f2747 0%,#1f4a7a 52%,#2f6b3a 52%,#244f2c 100%)}}
+.jsun{position:absolute;top:18px;inset-inline-start:22px;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle,#fff6a8,#ffd54f 60%,rgba(255,213,79,0) 72%);animation:jsun 6s ease-in-out infinite}
+@keyframes jsun{50%{transform:scale(1.12)}}
+.jcloud{position:absolute;width:90px;height:26px;border-radius:20px;background:rgba(255,255,255,.85);animation:jcloud 26s linear infinite}
+.jcloud::before{content:"";position:absolute;width:40px;height:34px;border-radius:50%;background:inherit;top:-16px;left:18px}
+.jcloud.c1{top:40px;left:-100px}.jcloud.c2{top:86px;left:-100px;transform:scale(.7);animation-duration:38s;animation-delay:-14s}
+@keyframes jcloud{to{left:110%}}
+.jlane{position:absolute;left:0;right:0;bottom:44px;height:46px;background:#c75b39;box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(255,255,255,.4);display:flex;justify-content:space-around;align-items:center;overflow:hidden}
+.jlane i{width:40px;height:5px;background:rgba(255,255,255,.85);border-radius:3px}
+.jstage.go .jlane i{animation:jlane .45s linear infinite}
+@keyframes jlane{to{transform:translateX(56px)}}
+.jfinish{position:absolute;bottom:58px;inset-inline-end:14px;font-size:34px;animation:jflag 1.2s ease-in-out infinite;transform-origin:20% 100%}
+@keyframes jflag{50%{transform:rotate(-8deg)}}
+.stg{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);z-index:2}
+.stg-c{display:block;background:none;border:0;padding:0;transform-origin:50% 100%;cursor:pointer}
+.stg .char{display:block}
+.stg .char.talk{animation:talk .42s ease-in-out infinite}
+.stg.chg .stg-c{animation:stgchg 1s ease-in-out}
+@keyframes stgchg{0%{transform:none}35%{transform:rotateY(540deg) scale(.6)}65%{transform:rotateY(900deg) scale(1.15)}100%{transform:rotateY(1080deg)}}
+.stg.ready .stg-c{animation:stgbob 2.4s ease-in-out infinite}
+@keyframes stgbob{50%{transform:translateY(-6px)}}
+.puff.big{top:45%}.puff.big i{width:60px;height:60px;margin:-30px}
+.jbub{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(92%,520px);background:var(--bg2);color:var(--fg);border-radius:18px;padding:11px 15px;font-size:15.5px;line-height:1.65;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:3;min-height:52px}
+.jbub:empty{display:none}
+.jbub::after{content:"";position:absolute;bottom:-7px;left:50%;width:16px;height:16px;margin-left:-8px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.jbub.in{animation:jbub .4s var(--spring) both}
+@keyframes jbub{from{transform:translateX(-50%) scale(.85);opacity:0}}
+.jbub b{color:var(--accent)}
+.jcount{position:absolute;inset:0;display:grid;place-items:center;font-size:84px;font-weight:900;color:#fff;text-shadow:0 4px 0 #ff6d00,0 8px 20px rgba(0,0,0,.35);pointer-events:none;z-index:4}
+.jcount.pop{animation:jcnt .8s var(--spring)}
+@keyframes jcnt{0%{transform:scale(2.4);opacity:0}40%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:.9}}
+.jctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 14px}
+.jplan.in{animation:pop .5s var(--spring) both}
+.jplan-h{font-weight:800;font-size:17px;margin:14px 2px 8px}
+.jpts{display:grid;gap:8px}.jpts>div{display:flex;gap:10px;align-items:center;background:var(--bg2);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.55}.jpts b:first-child{font-size:22px}
+.mstations{display:grid;gap:10px;position:relative}
+.mstation{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:16px;padding:12px 14px;box-shadow:var(--shadow);color:var(--fg);text-decoration:none;animation:pop .45s var(--spring) both}
+.mstation:nth-child(2){animation-delay:.08s}.mstation:nth-child(3){animation-delay:.16s}.mstation:nth-child(4){animation-delay:.24s}
+.ms-n{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#ff9500,#ff2d55);color:#fff;flex:none}
+.ms-t{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.ms-t small{color:var(--fg2,#888);font-size:12.5px}
+.ms-bar{height:5px;border-radius:3px;background:var(--fill);overflow:hidden}.ms-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--accent))}
+.ms-m{font-size:24px}
+.mstation.done .ms-n{background:var(--green)}
+.mstation.soon{border:2px dashed var(--fill);box-shadow:none;background:transparent;opacity:.75}.mstation.soon .ms-n{background:var(--fill);color:var(--fg)}
+/* تراك الجري في النموذج */
+.mdl-bar{flex-wrap:wrap}
+.mtrack{position:relative;flex-basis:100%;height:34px;border-radius:10px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 14px,transparent 14px 28px) center/100% 3px no-repeat,#c75b39;margin-bottom:2px}
+.mtrack #mFill{position:absolute;inset-block:0;inset-inline-start:0;width:0;border-radius:10px;background:rgba(52,199,89,.45);transition:width .5s var(--ease)}
+.mtrack .mrun{position:absolute;bottom:2px;inset-inline-start:-15px;transition:inset-inline-start .6s var(--spring);flex:none}
+.mtrack .mrun .char{animation:mrun .5s ease-in-out infinite}
+@keyframes mrun{50%{transform:translateY(-3px) rotate(-4deg)}}
+.mtrack .mflag{position:absolute;inset-inline-end:4px;top:3px;font-size:20px}
+.medal{display:inline-flex;flex-direction:column;align-items:center;margin:-4px auto 6px;animation:medal 1s var(--spring) both}
+.medal span{font-size:58px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25));animation:medalS 3s ease-in-out 1s infinite}
+.medal small{font-weight:700;font-size:13px}
+@keyframes medal{0%{transform:translateY(-60px) rotate(-30deg) scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@keyframes medalS{50%{transform:rotate(8deg) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.jst.cur .jb,.jnext.pulse,.jsun,.jcloud,.jstage.go .jlane i,.jfinish,.stg.ready .stg-c,.mtrack .mrun .char,.medal,.medal span{animation:none}}
+.jsteps{align-items:flex-start}.jst{justify-content:flex-start;padding:0;min-height:0;height:auto;line-height:1.3}.jst small{display:block;white-space:nowrap}

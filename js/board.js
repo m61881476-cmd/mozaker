@@ -191,14 +191,16 @@
       $('#bdTest').onclick = () => { this.pause(); Voice.ok = null; Voice.fails = 1; Voice.stop(); Voice.unlock(); this.caption('ده اختبار للصوت. لو سامعني يبقى كله تمام.'); setTimeout(() => Voice.say('ده اختبار للصوت. لو سامعني يبقى كله تمام.', P.rate).then(() => this.ui()), 120); };
       $('#bdHelp').onclick = () => { this.pause(); U.sheet({ title: 'تشغيل الصوت العربي', body: '<div class="prose" style="font-size:15.5px"><p>الشرح بيتنطق بالصوت العربي اللي في موبايلك نفسه. لو مش سامع حاجة جرّب بالترتيب:</p><h3>في الأول (أي موبايل)</h3><ol><li>علّي صوت <b>الميديا</b> وشيل الوضع الصامت (في الآيفون زرار الجنب).</li><li>دوس <b>«🔈 جرّب الصوت»</b> تحت البورد.</li></ol><h3>أندرويد</h3><ol><li>الإعدادات ← النظام ← اللغات والإدخال ← <b>تحويل النص إلى كلام</b> (أو دوّر في الإعدادات على «تحويل النص»).</li><li>اختار المحرك <b>Speech Services by Google</b> (خدمات النطق من Google). لو مش موجود نزّله من Google Play.</li><li>دوس ⚙️ ← <b>تثبيت بيانات الصوت</b> ← <b>العربية</b> ونزّلها.</li><li>اقفل مذاكِر وافتحه تاني من <b>Chrome</b>.</li></ol><h3>آيفون</h3><ol><li>الإعدادات ← تسهيلات الاستخدام ← <b>المحتوى المنطوق</b> ← الأصوات ← <b>العربية</b> ونزّل صوت (ماجد مثلًا).</li><li>افتح مذاكِر من <b>Safari</b> أو من الأيقونة اللي على الشاشة الرئيسية.</li></ol><p class="note">ولو الصوت ماشتغلش برضه، الشرح كله مكتوب تحت البورد وماشي بنفس السرعة.</p></div>' }); };
     },
-    open(view, lid) {
+    open(view, lid, jsid) {
       const scenes = scenesOf(lid), l = App.LESSONS[lid]; if (!scenes || !l) return Router.go(l ? 'lesson/' + lid : 'subjects', { replace: true });
       const d = D(); d.board = d.board || {}; const saved = d.board[lid] || {};
       const P = this.P = { lid, scenes: scenes.map(s => ({ t: s.t, s: s.s.map(norm) })), si: Math.min(saved.si || 0, scenes.length - 1), ki: 0, drawn: 0, playing: false, tok: 0, rate: (d.settings.boardRate || 1), mute: !!d.settings.boardMute, t0: Date.now(), ended: false };
-      header(view, 'شرح على البورد', { back: { to: 'lesson/' + lid, label: 'الملخص' } });
+      header(view, 'شرح على البورد', { back: jsid ? { to: 'journey/' + jsid + '?s=0', label: 'الرحلة' } : { to: 'lesson/' + lid, label: 'الملخص' } });
+      P.j = jsid || null;
       view.classList.add('boardview');
       view.insertAdjacentHTML('beforeend', this.html());
       this.bind(view, P);
+      { const c = view.querySelector('.bd-cap .char'); if (c) { try { App.sanadDress && App.sanadDress(c, App.sanadKind ? App.sanadKind(l.s) : l.s); } catch (e) {} App.Props && App.Props.put(c, 'stick'); } }
       this.clear(); this.ui();
       $('#bdCap').innerHTML = 'دوس ▶ وأنا أشرحلك <b>«' + esc(l.title) + '»</b> على البورد: هكتب وأرسم وأتكلم، وإنت تقدر توقفني أو ترجّع في أي وقت.';
       App.keys = e => { if (e.target.matches('input,textarea')) return; if (e.key === ' ') { e.preventDefault(); this.toggle(); } else if (e.key === 'ArrowLeft') this.step(1); else if (e.key === 'ArrowRight') this.step(-1); };
@@ -278,6 +280,7 @@
       const nq = App.questionsOf(l.s, P.lid).length;
       this.caption('خلصنا شرح «' + l.title + '» على البورد 🎉 دلوقتي جرّب نفسك في أسئلة الفصل.');
       $('#bdEnd').innerHTML = '<div class="card bd-end"><b>🎉 خلصنا الشرح</b><div class="note">قريت الملخص وشفت الشرح على البورد، فاضل تثبّت بالأسئلة.</div><div class="btns mt">' + (nq ? '<a class="btn" href="#exam/' + P.lid + '">' + icon('quiz') + 'امتحني في الفصل (' + nq + ' سؤال)</a>' : '') + '<button class="btn tint" id="bdAgain">' + icon('reset') + 'عيد الشرح</button><a class="btn gray" href="#lesson/' + P.lid + '">الملخص</a></div></div>';
+      if (P.j) $('#bdEnd .btns').insertAdjacentHTML('afterbegin', '<a class="btn green" href="#journey/' + P.j + '?s=0">🏁 ارجع للرحلة وكمّل</a>');
       $('#bdAgain').onclick = () => { this.scene(0, true); };
       const c = $('.bd-cap .char'); if (c) Char.act(c, 'cheer'); U.beep('done'); this.ui();
       $('#bdEnd').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -415,7 +418,7 @@
     this.bind(ov, P);
     ov.querySelector('.qb-x').onclick = () => this.closeQ();
     const c = ov.querySelector('.bd-cap .char');
-    if (c) { try { App.sanadDress && App.sanadDress(c, sp.sid); } catch (e) {} App.Props && App.Props.put(c, 'stick'); c.classList.add('qb-c'); }
+    if (c) { try { App.sanadDress && App.sanadDress(c, App.sanadKind ? App.sanadKind(sp.sid) : sp.sid); } catch (e) {} App.Props && App.Props.put(c, 'stick'); c.classList.add('qb-c'); }
     this.clear(); this.ui();
     $('#bdCap').innerHTML = 'أنا ماسك العصاية وجاهز 🧑‍🏫 دوس ▶ وأشرحلك السؤال ده على البورد سطر سطر.';
     App.keys = e => { if (e.key === 'Escape') return this.closeQ(); if (e.target.matches('input,textarea')) return; if (e.key === ' ') { e.preventDefault(); this.toggle(); } else if (e.key === 'ArrowLeft') this.step(1); else if (e.key === 'ArrowRight') this.step(-1); };
@@ -435,7 +438,7 @@
   App.Board = Board; App.Board.render = render; App.Board.speakable = speakable; App.Board.Voice = Voice;
   Voice.init();
 
-  Router.on('board', (view, r) => Board.open(view, r.args[0]));
+  Router.on('board', (view, r) => Board.open(view, r.args[0], r.q && r.q.j));
   const oldLeave = App.beforeLeave;
   App.beforeLeave = (prev, next) => { if (prev && prev.name === 'board') Board.leave(); if (oldLeave) oldLeave(prev, next); };
   document.addEventListener('visibilitychange', () => { if (document.hidden && Board.P && Board.P.playing) Board.pause(); });

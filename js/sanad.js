@@ -144,7 +144,7 @@
       if (intro && k && PER[k]) { const o = COS[k]; P.say('<b>' + o.ic + ' ' + cname() + ' ' + o.n + '</b><br>' + esc(pick(PER[k].hi())), 'happy', 4200, true); }
     }, 950);
   }
-  App.sanadDress = dress;
+  App.sanadDress = dress; App.sanadKind = kindOf;
 
   if (self.Pal) {
     const P = self.Pal;

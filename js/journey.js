@@ -179,6 +179,7 @@
     }
     function showPlan() {
       done(3); const P = $('#jPlan'); P.hidden = false; P.innerHTML = planHTML(s); P.classList.add('in');
+      $$('[data-soon]', P).forEach(b => b.onclick = () => { haptic(); toast('النموذج ده لسه مانزلش 🔒 هيوصلك في الأخبار أول ما ينزل', 'lock'); });
       bub.innerHTML = 'محطات الماراثون تحت 👇 اختار نموذج وابدأ!'; S.classList.add('ready');
     }
     $('.stg-c', body).onclick = () => { haptic(); const k = IDLE[Math.floor(Math.random() * IDLE.length)]; move(k); Char.fx(C, ['⭐', '💪', '🔥', '✨', '🎉'][Math.floor(Math.random() * 5)]); bub.classList.remove('in'); void bub.offsetWidth; bub.textContent = TAPS[Math.floor(Math.random() * TAPS.length)]; bub.classList.add('in'); };
@@ -194,13 +195,17 @@
       + '<div><b>🎬</b><span>بعد التصحيح: <b>«اشرحلي على البورد»</b> لأي سؤال</span></div>'
       + '<div><b>🏅</b><span>90% فأكتر = ميدالية دهب 🥇، 75% فضة 🥈، 50% برونز 🥉</span></div></div>'
       + '<div class="jplan-h">🏁 محطات الماراثون</div><div class="mstations">';
-    ms.forEach((m, i) => {
+    const locked = ms.filter(m => App.modelOpen && !App.modelOpen(s, m));
+    ms.filter(m => !locked.includes(m)).forEach((m, i) => {
       const r = dm[m.id], n = m.n || m.qs.length, a = r ? Object.keys(r.a || {}).length : 0, pct = r && r.done ? Math.round(r.best / n * 100) : 0;
       const medal = r && r.done ? (pct >= 90 ? '🥇' : pct >= 75 ? '🥈' : pct >= 50 ? '🥉' : '🎽') : '';
       const sub = r && r.done ? 'أحسن نتيجة ' + r.best + ' من ' + n + ' · ' + pct + '%' : a ? 'جاوبت ' + a + ' من ' + n + ' · كمّل من مكانك' : n + ' سؤال · ابدأ';
       h += '<a class="mstation' + (r && r.done ? ' done' : a ? ' going' : '') + '" href="#model/' + s.id + '/' + m.id + '"><span class="ms-n">' + (i + 1) + '</span><span class="ms-t"><b>' + esc(m.title.replace(/\s*\(.*\)$/, '')) + '</b><small>' + esc(sub) + '</small><span class="ms-bar"><i style="width:' + (r && r.done ? 100 : a / n * 100) + '%"></i></span></span><span class="ms-m">' + (medal || '▶') + '</span></a>';
     });
-    h += '<div class="mstation soon"><span class="ms-n">' + (ms.length + 1) + '</span><span class="ms-t"><b>النموذج الجاي 🔒</b><small>بينزل أول بأول… هقولك أول ما ينزل 🔔</small></span><span class="ms-m">⏳</span></div></div>';
+    const open = ms.length - locked.length;
+    locked.forEach((m, i) => { h += '<button class="mstation soon" data-soon="1"><span class="ms-n">' + (open + i + 1) + '</span><span class="ms-t"><b>' + esc(m.title.replace(/\s*\(.*\)$/, '')) + ' 🔒</b><small>بينزل أول بأول… هقولك أول ما ينزل 🔔</small></span><span class="ms-m">⏳</span></button>'; });
+    if (!locked.length) h += '<div class="mstation soon"><span class="ms-n">' + (ms.length + 1) + '</span><span class="ms-t"><b>النموذج الجاي 🔒</b><small>بينزل أول بأول… هقولك أول ما ينزل 🔔</small></span><span class="ms-m">⏳</span></div>';
+    h += '</div>';
     return h;
   }
   function tip(html) { return '<div class="jtip">' + Char.html('', 44) + '<div class="bubble" id="jTip">' + html + '</div></div>'; }

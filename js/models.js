@@ -10,6 +10,9 @@
   /* النماذج النهائية مقفولة لحد ما صاحب المنصة يفتحها (لسه بتجهز)، ولما تتفتح محتاجة اشتراك */
   const MODELS_OPEN = false;
   App.modelsOf = sid => { const s = App.S(sid); return (s && s.models) || []; };
+  const isOwner = () => !!(self.Sub && Sub.who && Sub.who() === 'owner');
+  const modelOpen = (s, m) => MODELS_OPEN || s.only || m.open || isOwner();
+  App.modelOpen = modelOpen;
 
   /* كارت النموذج في صفحة المادة */
   App.modelCards = s => (s.models || []).map(m => {
@@ -19,7 +22,7 @@
   }).join('');
 
   Router.on('model', (view, r) => {
-    const f = find(r.args[0], r.args[1]); if (!f || !(MODELS_OPEN || f.s.only || f.m.open) || (self.Sub && !Sub.vip())) return Router.go('finals', { replace: true });
+    const f = find(r.args[0], r.args[1]); if (!f || !modelOpen(f.s, f.m) || (self.Sub && !Sub.vip())) return Router.go('finals', { replace: true });
     const { s, m } = f, all = m.n || m.qs.length, total = m.qs.length, locked = !m.full && total < all;
     const R = st(m.id), d = D();
     header(view, 'نموذج ' + s.short, { back: { to: 'subject/' + s.id, label: s.short } });
@@ -99,13 +102,13 @@
       if (s.final) h += '<a class="row tap" href="#final/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>المراجعة النهائية</b><small>ملخص شامل، الرسومات، وحاجات حتمًا هتيجي</small></span>' + icon('chev', 'chev') + '</a>';
       (s.models || []).forEach(m => {
         const n = m.n || m.qs.length;
-        h += MODELS_OPEN || s.only || m.open ? '<a class="row tap" href="#model/' + s.id + '/' + m.id + '"><span class="ic bg-' + s.color + '">📝</span><span class="tx"><b>النموذج النهائي (' + n + ' سؤال)</b><small>(أ) (ب) (ج) (د) والتصحيح في الآخر</small></span>' + icon('chev', 'chev') + '</a>'
-          : '<button class="row tap locked" data-soon="1"><span class="ic bg-gray">' + icon('lock') + '</span><span class="tx"><b>النموذج النهائي (' + n + ' سؤال)</b><small>ميعاده مش دلوقتي · لسه بيتجهز · للمشتركين</small></span><span class="pill">قريبًا</span></button>';
+        h += modelOpen(s, m) ? '<a class="row tap" href="#model/' + s.id + '/' + m.id + '"><span class="ic bg-' + s.color + '">📝</span><span class="tx"><b>النموذج النهائي (' + n + ' سؤال)</b><small>(أ) (ب) (ج) (د) والتصحيح في الآخر</small></span>' + icon('chev', 'chev') + '</a>'
+          : '<button class="row tap locked" data-soon="1"><span class="ic bg-gray">' + icon('lock') + '</span><span class="tx"><b>' + esc(m.title.replace(/\s*\(.*\)$/, '')) + '</b><small>🔒 بينزل أول بأول · هيوصلك في الأخبار أول ما ينزل</small></span><span class="pill">قريبًا</span></button>';
       });
       h += '</div>';
     });
     if (!subs.length) h += '<div class="empty">' + Char.html('', 80) + '<p>لسه مفيش مراجعات نهائية.</p></div>';
     view.insertAdjacentHTML('beforeend', h);
-    $$('[data-soon]', view).forEach(b => b.onclick = () => { haptic(); toast('النموذج ده لسه بيتجهز، وهيفتح قرب الامتحانات للمشتركين 🔒', 'lock'); });
+    $$('[data-soon]', view).forEach(b => b.onclick = () => { haptic(); toast('النموذج ده لسه مانزلش 🔒 النماذج بتنزل أول بأول، وهيوصلك في الأخبار أول ما ينزل', 'lock'); });
   });
 })();

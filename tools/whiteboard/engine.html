@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Plex;font-weight:500;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2) format('woff2')}
+@font-face{font-family:Plex;font-weight:500;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Plex;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+html,body{margin:0;width:720px;height:1280px;overflow:hidden;background:#fff}
+#stage{position:relative;width:720px;height:1280px;overflow:hidden;font-family:Plex,"Noto Sans Arabic","Noto Color Emoji",sans-serif;color:#23233a;
+  background:radial-gradient(120% 70% at 30% 10%,#ffffff 0%,#f7f8fc 60%,#eef1f8 100%)}
+#stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#d9deea 1.1px,transparent 1.2px);background-size:26px 26px;opacity:.55}
+#top{position:absolute;top:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-weight:700;font-size:22px;color:#5b4bd6;z-index:5}
+#top small{color:#8a8fa8;font-weight:500;font-size:18px}
+#bar{position:absolute;left:26px;right:26px;top:62px;height:5px;border-radius:3px;background:#e6e8f2;z-index:5}
+#bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#5b4bd6,#8f7cff);width:0}
+#board{position:absolute;inset:0}
+.el{position:absolute;white-space:nowrap;line-height:1.35;will-change:clip-path}
+.t{font-weight:500}
+.b{font-weight:700}
+.hl{position:absolute;background:#ffe45c;border-radius:6px;opacity:.85}
+svg#ink{position:absolute;inset:0;width:720px;height:1280px;overflow:visible;z-index:2}
+svg#ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#pen{position:absolute;width:74px;height:74px;z-index:6;pointer-events:none;transform-origin:0 100%}
+#sanad{position:absolute;left:18px;bottom:24px;width:110px;z-index:4;transform-origin:50% 100%}
+#sanad img{width:100%;display:block;image-rendering:pixelated}
+#wipe{position:absolute;inset:0;background:#fbfbfe;z-index:4;transform:translateX(100%)}
+#cap{display:none}
+.big{font-size:52px}.h1{font-size:46px}.h2{font-size:38px}.t1{font-size:33px}.t2{font-size:28px}.t3{font-size:25px}
+.c-p{color:#5b4bd6}.c-g{color:#1f9d55}.c-r{color:#d93a3a}.c-o{color:#e07b00}.c-b{color:#2563eb}.c-k{color:#23233a}.c-m{color:#7a7f99}
+.emo{font-family:"Noto Color Emoji";line-height:1}
+</style></head>
+<body><div id="stage">
+  <div id="top"><span>مذاكِر ✍️</span><small id="ttl"></small></div><div id="bar"><i id="barI"></i></div>
+  <div id="board"></div>
+  <svg id="ink" viewBox="0 0 720 1280"></svg>
+  <div id="sanad"><img src="char.png" alt=""></div>
+  <div id="wipe"></div>
+  <svg id="pen" viewBox="0 0 74 74"><g transform="rotate(-38 10 64)">
+    <rect x="10" y="20" width="16" height="46" rx="5" fill="#6d5df0"/><rect x="10" y="20" width="16" height="10" rx="4" fill="#4a3cc4"/>
+    <path d="M11 66 L18 78 L25 66 Z" fill="#f2d9b6"/><path d="M16 74 L18 78 L20 74 Z" fill="#3b2fa3"/><rect x="12" y="34" width="4" height="26" rx="2" fill="#fff" opacity=".35"/></g></svg>
+</div>
+<script>
+/* ===== whiteboard engine: deterministic frame renderer (R(t)) ===== */
+const W = 720, H = 1280, NS = 'http://www.w3.org/2000/svg';
+const board = document.getElementById('board'), ink = document.getElementById('ink'), pen = document.getElementById('pen'), sanad = document.getElementById('sanad');
+let TL = null;        // timeline built from SCRIPT + durations
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+
+/* element factories: every op becomes {kind, start, dur, node, ...} */
+function mkText(o) {
+  const d = document.createElement('div'); d.className = 'el ' + (o.b ? 'b ' : 't ') + (o.cls || 't1') + ' c-' + (o.c || 'k');
+  d.innerHTML = o.html || o.text; board.appendChild(d);
+  const w = d.offsetWidth, h = d.offsetHeight;
+  let x = o.x; if (o.align === 'center' || o.align == null) x = o.x - w / 2; else if (o.align === 'right') x = o.x - w; /* x = right edge */
+  d.style.left = x + 'px'; d.style.top = o.y + 'px';
+  return { node: d, box: { x, y: o.y, w, h } };
+}
+function path(dAttr, color, width, dash) {
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', dAttr); p.setAttribute('stroke', color || '#5b4bd6'); p.setAttribute('stroke-width', width || 4);
+  ink.appendChild(p); const L = p.getTotalLength(); p.dataset.L = L; p.style.strokeDasharray = L; p.style.strokeDashoffset = L; return p;
+}
+const COL = { p: '#5b4bd6', g: '#1f9d55', r: '#d93a3a', o: '#e07b00', b: '#2563eb', k: '#23233a', m: '#9aa0b8', y: '#f3c623' };
+function rr(x, y, w, h, r) { r = Math.min(r, h / 2); return `M${x + w - r},${y} H${x + r} Q${x},${y} ${x},${y + r} V${y + h - r} Q${x},${y + h} ${x + r},${y + h} H${x + w - r} Q${x + w},${y + h} ${x + w},${y + h - r} V${y + r} Q${x + w},${y} ${x + w - r},${y} Z`; }
+
+/* build all elements of a scene (hidden) and their draw windows */
+function buildScene(sc, t0, beatTimes) {
+  const items = [], ids = {};
+  sc.beats.forEach((bt, bi) => {
+    const bs = beatTimes[bi].s, bd = beatTimes[bi].d;
+    (bt.ops || []).forEach(op => {
+      const start = bs + (op.at || 0) * bd, base = { start, op };
+      if (op.k === 'text' || op.k === 'title') {
+        const o = Object.assign({ cls: op.k === 'title' ? 'h1' : 't1', b: op.k === 'title', c: op.k === 'title' ? 'p' : 'k' }, op);
+        const m = mkText(o); const dur = op.d || Math.min(2.4, 0.35 + (o.text || '').length * 0.045);
+        const it = Object.assign(base, { kind: 'text', node: m.node, box: m.box, dur }); items.push(it); if (op.id) ids[op.id] = it;
+        if (op.k === 'title' && op.ul !== false) { const y = m.box.y + m.box.h + 2; const p = path(`M${m.box.x + m.box.w + 6},${y} C${m.box.x + m.box.w * .66},${y + 5} ${m.box.x + m.box.w * .33},${y - 3} ${m.box.x - 6},${y + 2}`, COL.p, 4); items.push({ kind: 'path', node: p, start: start + dur, dur: .45, op }); }
+      } else if (op.k === 'box') {
+        const p = path(rr(op.x - op.w / 2, op.y, op.w, op.h, op.r || 14), COL[op.c || 'p'], op.sw || 3.5);
+        if (op.fill) p.style.fill = op.fill, p.style.fillOpacity = 0;
+        const it = Object.assign(base, { kind: 'path', node: p, dur: op.d || .7, fill: op.fill }); items.push(it); if (op.id) ids[op.id] = it;
+        if (op.text) { const m = mkText({ text: op.text, html: op.html, x: op.x, y: op.y + op.h / 2 - (op.fs || 30) * .68, cls: op.cls || 't2', b: op.b, c: op.tc || 'k' }); items.push({ kind: 'text', node: m.node, box: m.box, start: start + (op.d || .7), dur: Math.min(1.6, .3 + op.text.length * .04), op }); }
+      } else if (op.k === 'arrow') {
+        const [x1, y1, x2, y2] = op.p, a = Math.atan2(y2 - y1, x2 - x1), hx = 14;
+        const p = path(`M${x1},${y1} L${x2},${y2} M${x2 - hx * Math.cos(a - .5)},${y2 - hx * Math.sin(a - .5)} L${x2},${y2} L${x2 - hx * Math.cos(a + .5)},${y2 - hx * Math.sin(a + .5)}`, COL[op.c || 'p'], op.sw || 3.5);
+        items.push(Object.assign(base, { kind: 'path', node: p, dur: op.d || .5 }));
+      } else if (op.k === 'line') {
+        const p = path(op.dd, COL[op.c || 'p'], op.sw || 3.5); items.push(Object.assign(base, { kind: 'path', node: p, dur: op.d || .5 }));
+      } else if (op.k === 'hl' || op.k === 'ring' || op.k === 'strike' || op.k === 'ul') {
+        items.push(Object.assign(base, { kind: op.k, ref: op.ref, dur: op.d || .6 }));
+      } else if (op.k === 'emoji' || op.k === 'pop') {
+        const d = document.createElement('div'); d.className = 'el emo'; d.style.fontSize = (op.s || 48) + 'px'; d.textContent = op.e; board.appendChild(d);
+        d.style.left = (op.x - d.offsetWidth / 2) + 'px'; d.style.top = op.y + 'px';
+        items.push(Object.assign(base, { kind: 'pop', node: d, dur: op.d || .45 }));
+      } else if (op.k === 'bar') { /* bar chart column: grows up */
+        const d = document.createElement('div'); d.className = 'el'; Object.assign(d.style, { left: (op.x - op.w / 2) + 'px', top: (op.y - op.h) + 'px', width: op.w + 'px', height: op.h + 'px', background: op.fill || '#f3c623', border: '3px solid #23233a', borderRadius: '6px 6px 0 0', transformOrigin: '50% 100%' });
+        board.appendChild(d); items.push(Object.assign(base, { kind: 'grow', node: d, dur: op.d || .7 }));
+      }
+    });
+  });
+  /* resolve refs (hl/ring/strike/ul over earlier elements) */
+  items.forEach(it => {
+    if (!it.ref) return; const tg = ids[it.ref]; if (!tg || !tg.box) return; const b = tg.box;
+    if (it.kind === 'hl') { const d = document.createElement('div'); d.className = 'hl'; Object.assign(d.style, { left: (b.x - 8) + 'px', top: (b.y + b.h * .18) + 'px', width: (b.w + 16) + 'px', height: (b.h * .72) + 'px' }); board.insertBefore(d, board.firstChild); it.node = d; it.box = { x: b.x - 8, y: b.y, w: b.w + 16, h: b.h }; it.kind = 'text'; }
+    else if (it.kind === 'ring') { const cx = b.x + b.w / 2, cy = b.y + b.h / 2, rx = b.w / 2 + 22, ry = b.h / 2 + 14; it.node = path(`M${cx + rx},${cy} A${rx},${ry} 0 1,1 ${cx + rx - 1},${cy - 6}`, COL[it.op.c || 'r'], 4); it.kind = 'path'; }
+    else if (it.kind === 'strike') { const y = b.y + b.h * .55; it.node = path(`M${b.x + b.w + 6},${y} L${b.x - 6},${y - 3}`, COL.r, 4.5); it.kind = 'path'; }
+    else if (it.kind === 'ul') { const y = b.y + b.h + 1; it.node = path(`M${b.x + b.w},${y} L${b.x},${y + 1}`, COL[it.op.c || 'o'], 4); it.kind = 'path'; }
+  });
+  return items;
+}
+
+/* timeline: SCRIPT scenes → absolute times. durations[i] = seconds of narration for beat i (flat) */
+function build(SCRIPT, durations, pad) {
+  pad = pad == null ? .35 : pad;
+  let t = 0, k = 0; const scenes = [];
+  SCRIPT.scenes.forEach((sc, si) => {
+    const bts = sc.beats.map(b => { const d = (durations[k++] || 3) + pad; const r = { s: t + .5, d }; t += d; return r; });
+    const s0 = scenes.length ? t - bts.reduce((a, b) => a + b.d, 0) : 0;
+    scenes.push({ sc, start: bts[0].s - .5, end: t + .8, bts }); t += .8 + (si < SCRIPT.scenes.length - 1 ? .9 : 1.5);
+  });
+  TL = { scenes, total: t, script: SCRIPT, built: -1, items: [] };
+  document.getElementById('ttl').textContent = SCRIPT.title || '';
+  return t;
+}
+function ensureScene(i) {
+  if (TL.built === i) return; board.innerHTML = ''; ink.innerHTML = ''; TL.built = i;
+  if (i < 0) { TL.items = []; return; }
+  TL.items = buildScene(TL.scenes[i].sc, TL.scenes[i].start, TL.scenes[i].bts);
+}
+function penAt(x, y, wob, t) { pen.style.display = 'block'; pen.style.left = (x - 6) + 'px'; pen.style.top = (y - 70 + Math.sin(t * 38) * wob) + 'px'; }
+function R(t) {
+  const sc = TL.scenes; let i = sc.findIndex((s, j) => t < (sc[j + 1] ? sc[j + 1].start : 1e9)); if (i < 0) i = sc.length - 1;
+  ensureScene(i);
+  document.getElementById('barI').style.width = clamp(t / TL.total) * 100 + '%';
+  /* eraser wipe between scenes: slides in before the next scene, slides out after it starts */
+  const S = sc[i], wipe = document.getElementById('wipe'), nxt = sc[i + 1];
+  let tx = 100;
+  if (nxt && t > nxt.start - .55) tx = 100 - clamp((t - (nxt.start - .55)) / .5) * 100;
+  else if (i > 0 && t < S.start + .5) tx = -clamp((t - S.start) / .5) * 100;
+  wipe.style.transform = `translateX(${tx}%)`;
+  let active = null;
+  for (const it of TL.items) {
+    const p = clamp((t - it.start) / it.dur), e = ease(p);
+    if (it.kind === 'text') {
+      it.node.style.visibility = p <= 0 ? 'hidden' : 'visible';
+      it.node.style.clipPath = `inset(-12px -12px -12px ${(1 - p) * 100}%)`;
+      if (p > 0 && p < 1) active = { x: it.box.x + it.box.w * (1 - p), y: it.box.y + it.box.h * .62, wob: Math.min(9, it.box.h * .16) };
+    } else if (it.kind === 'path') {
+      const L = +it.node.dataset.L; it.node.style.strokeDashoffset = L * (1 - e);
+      if (it.fill) it.node.style.fillOpacity = clamp((t - it.start - it.dur) / .4) * .9;
+      if (p > 0 && p < 1) { const pt = it.node.getPointAtLength(L * e); active = { x: pt.x, y: pt.y, wob: 1.5 }; }
+    } else if (it.kind === 'pop') {
+      it.node.style.visibility = p <= 0 ? 'hidden' : 'visible'; const s = p < 1 ? (p < .7 ? p / .7 * 1.15 : 1.15 - (p - .7) / .3 * .15) : 1; it.node.style.transform = `scale(${s}) rotate(${(1 - p) * -14}deg)`;
+    } else if (it.kind === 'grow') {
+      it.node.style.visibility = p <= 0 ? 'hidden' : 'visible'; it.node.style.transform = `scaleY(${e})`;
+      if (p > 0 && p < 1) { const r = it.node.getBoundingClientRect(); active = { x: r.left + r.width / 2, y: r.bottom - r.height * e, wob: 1 }; }
+    }
+  }
+  if (active) penAt(active.x, active.y, active.wob, t); else pen.style.display = 'none';
+  /* Sanad talks while a beat is playing */
+  const talking = S.bts.some(b => t >= b.s && t < b.s + b.d - .35);
+  sanad.style.transform = talking ? `translateY(${Math.abs(Math.sin(t * 9)) * -6}px) rotate(${Math.sin(t * 4.5) * 2}deg)` : `translateY(${Math.sin(t * 2) * 2}px)`;
+}
+window.WB = { build, R, get total() { return TL.total; }, get tl() { return TL; } };
+</script></body></html>

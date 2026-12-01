@@ -1097,3 +1097,23 @@ select.input.sel{width:auto;min-width:96px;padding:8px 12px;font-size:15px}
 .nag-conf{position:absolute;left:50%;bottom:40%;font-size:22px;pointer-events:none;animation:nagConf 1.4s ease-out forwards}
 @keyframes nagConf{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),-170px) rotate(25deg) scale(1.2)}}
 html[data-motion=reduce] .nag *,html[data-motion=reduce] .pal .pal-c{animation:none!important}
+/* شرح سؤال على البورد (نافذة فوق الصفحة) */
+.qb-ov{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:qbFade .2s ease}@keyframes qbFade{from{opacity:0}}
+.qb-box{width:min(760px,100%);max-height:100dvh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:12px 14px calc(14px + var(--safe-b,0px));box-shadow:0 -6px 30px rgba(0,0,0,.3);animation:qbUp .32s var(--spring)}
+@keyframes qbUp{from{transform:translateY(40px);opacity:.4}}
+.qb-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}.qb-top b{flex:1;font-size:16px}
+.qb-x{width:38px;height:38px;border-radius:50%;background:var(--bg2);color:var(--fg);font-size:17px;box-shadow:var(--shadow)}
+.qb-box .bd{height:min(50vh,480px);min-height:260px}
+.qb-box .bd-cap .char{width:62px!important;height:auto}
+html.qb-open,html.qb-open body{overflow:hidden}
+.char.qb-pt .prop-stick .pp-stick{animation:qbPoke .45s ease-in-out 3}
+@keyframes qbPoke{0%,100%{transform:none}50%{transform:rotate(-24deg) translate(18px,-10px)}}
+.char.qb-pt{animation:qbLean 1.35s ease}
+@keyframes qbLean{30%,70%{transform:translateY(-6px) rotate(-5deg)}}
+.bd-l.bd-pt{animation:bdPt 1.6s ease}
+@keyframes bdPt{0%{box-shadow:0 0 0 0 rgba(255,226,122,0)}25%{box-shadow:0 0 0 4px rgba(255,226,122,.55);transform:scale(1.03)}100%{box-shadow:0 0 0 0 rgba(255,226,122,0)}}
+.bd-l.c-g.nt{border-color:rgba(174,235,166,.8);background:rgba(174,235,166,.12);font-weight:700}
+.bd-l.c-r.nt{border-color:rgba(255,166,151,.8);background:rgba(255,166,151,.1)}
+.qbtn{margin-top:8px}
+@media (min-width:760px){.qb-ov{align-items:center}.qb-box{border-radius:20px;max-height:94vh}}
+@media (prefers-reduced-motion:reduce){.char.qb-pt,.char.qb-pt .prop-stick .pp-stick,.bd-l.bd-pt{animation:none}}

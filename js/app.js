@@ -444,10 +444,10 @@
       if (q.keys && q.keys.length) h += '<div class="xp-keys"><b>🔑 الكلمات المفتاحية:</b> ' + q.keys.map(k => '<span class="pill">' + esc(k) + '</span>').join(' ') + '</div>';
     }
     if (q.ext) h += '<div class="xp-ext">📘 الإجابة دي مش مكتوبة في الشرائح، كمّلتها من مراجع التسويق العامة. طابقها بكتابك.</div>';
-    h += '<div class="xp-acts">' + (c ? '<button class="btn sm tint" data-ask=""' + esc('اشرحلي ' + c.k) + '">' + icon('chat') + 'مش فاهم؟ اسأل ' + esc(D().charName) + '</button>' : '') + (l && (wrong || q.star) ? '<a class="btn sm gray" href="#lesson/' + l.id + '">' + esc(compact ? 'الدرس' : 'راجع الدرس: ' + l.title) + '</a>' : '') + '</div>';
+    h += '<div class="xp-acts">' + (q.id && App.Board && App.Board.openQ ? '<button class="btn sm tint" data-qbq="' + esc(q.id) + '">🎬 اشرحلي على البورد</button>' : '') + (c ? '<button class="btn sm tint" data-ask=""' + esc('اشرحلي ' + c.k) + '">' + icon('chat') + 'مش فاهم؟ اسأل ' + esc(D().charName) + '</button>' : '') + (l && (wrong || q.star) ? '<a class="btn sm gray" href="#lesson/' + l.id + '">' + esc(compact ? 'الدرس' : 'راجع الدرس: ' + l.title) + '</a>' : '') + '</div>';
     return h;
   }
-  function bindExplain(root) { $$('[data-ask]', root).forEach(b => b.onclick = e => { e.preventDefault(); App.pendingSay = b.dataset.ask; Router.go('chat'); }); }
+  function bindExplain(root) { $$('[data-qbq]', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const q = BUILT_Q.find(x => x.id === b.dataset.qbq); if (!q) return; const mcq = q.options && q.options.length; App.Board.openQ({ sid: q.s, title: (LESSONS[q.l] ? LESSONS[q.l].title : 'شرح السؤال'), q: q.q, opts: mcq ? q.options : (q.type === 'tf' ? ['صح', 'غلط'] : []), ans: mcq ? q.answer : (q.type === 'tf' ? (q.answer ? 0 : 1) : null), explain: [q.type === 'tf' && !q.answer && q.fix ? 'العبارة الصح: ' + q.fix + '.' : '', !mcq && q.type !== 'tf' ? 'الإجابة: ' + rightAnswer(q) + '.' : '', q.explain || ''].filter(Boolean).join(' ') }); }); $$('[data-ask]', root).forEach(b => b.onclick = e => { e.preventDefault(); App.pendingSay = b.dataset.ask; Router.go('chat'); }); }
   App.explainHTML = explainHTML; App.bindExplain = bindExplain;
 
   /* ---------- الامتحان ---------- */

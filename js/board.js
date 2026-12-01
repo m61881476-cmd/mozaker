@@ -170,20 +170,16 @@
     P: null,
     has: lid => !!scenesOf(lid),
     count(lid) { const sc = scenesOf(lid); return sc ? sc.length : 0; },
-    open(view, lid) {
-      const scenes = scenesOf(lid), l = App.LESSONS[lid]; if (!scenes || !l) return Router.go(l ? 'lesson/' + lid : 'subjects', { replace: true });
-      const d = D(); d.board = d.board || {}; const saved = d.board[lid] || {};
-      const P = this.P = { lid, scenes: scenes.map(s => ({ t: s.t, s: s.s.map(norm) })), si: Math.min(saved.si || 0, scenes.length - 1), ki: 0, drawn: 0, playing: false, tok: 0, rate: (d.settings.boardRate || 1), mute: !!d.settings.boardMute, t0: Date.now(), ended: false };
-      header(view, 'شرح على البورد', { back: { to: 'lesson/' + lid, label: 'الملخص' } });
-      view.classList.add('boardview');
-      view.insertAdjacentHTML('beforeend',
-        '<div class="bd-top"><button class="bd-sc" id="bdSc" aria-label="قايمة المشاهد"><span id="bdScT"></span>' + icon('list') + '</button></div>'
+    html() {
+      return '<div class="bd-top"><button class="bd-sc" id="bdSc" aria-label="قايمة المشاهد"><span id="bdScT"></span>' + icon('list') + '</button></div>'
         + '<div class="bd" id="bd"><div class="bd-in" id="bdIn" dir="rtl"></div><button class="bd-big" id="bdBig" aria-label="تشغيل">' + icon('play') + '<span>ابدأ الشرح</span></button></div>'
         + '<div class="bar bd-bar"><i id="bdBar" style="width:0"></i></div>'
         + '<div class="bd-cap">' + Char.html('', 46) + '<div class="bd-capt" id="bdCap" aria-live="polite"></div></div>'
         + '<div class="bd-ctl"><button data-b="sprev" aria-label="المشهد اللي قبله">⏮</button><button data-b="back" aria-label="خطوة لورا">◀</button><button data-b="play" class="pp" id="bdPP" aria-label="تشغيل أو إيقاف">' + icon('play') + '</button><button data-b="fwd" aria-label="خطوة لقدام">▶</button><button data-b="snext" aria-label="المشهد اللي بعده">⏭</button></div>'
         + '<div class="bd-opt"><button id="bdRate" class="chip"></button><button id="bdMute" class="chip"></button><button id="bdTest" class="chip">🔈 جرّب الصوت</button><button id="bdHelp" class="chip">الصوت مش شغال؟</button></div><p class="note center" id="bdVoice" style="margin:-4px 0 10px"></p>'
-        + '<div id="bdEnd"></div>');
+        + '<div id="bdEnd"></div>';
+    },
+    bind(view, P) {
       const ctl = { sprev: () => this.scene(P.si - 1), snext: () => this.scene(P.si + 1), back: () => this.step(-1), fwd: () => this.step(1), play: () => this.toggle() };
       $$('[data-b]', view).forEach(b => b.onclick = () => { haptic(); ctl[b.dataset.b](); });
       $('#bdBig').onclick = () => this.toggle();
@@ -194,6 +190,15 @@
       this.onVoices = () => this.ui();
       $('#bdTest').onclick = () => { this.pause(); Voice.ok = null; Voice.fails = 1; Voice.stop(); Voice.unlock(); this.caption('ده اختبار للصوت. لو سامعني يبقى كله تمام.'); setTimeout(() => Voice.say('ده اختبار للصوت. لو سامعني يبقى كله تمام.', P.rate).then(() => this.ui()), 120); };
       $('#bdHelp').onclick = () => { this.pause(); U.sheet({ title: 'تشغيل الصوت العربي', body: '<div class="prose" style="font-size:15.5px"><p>الشرح بيتنطق بالصوت العربي اللي في موبايلك نفسه. لو مش سامع حاجة جرّب بالترتيب:</p><h3>في الأول (أي موبايل)</h3><ol><li>علّي صوت <b>الميديا</b> وشيل الوضع الصامت (في الآيفون زرار الجنب).</li><li>دوس <b>«🔈 جرّب الصوت»</b> تحت البورد.</li></ol><h3>أندرويد</h3><ol><li>الإعدادات ← النظام ← اللغات والإدخال ← <b>تحويل النص إلى كلام</b> (أو دوّر في الإعدادات على «تحويل النص»).</li><li>اختار المحرك <b>Speech Services by Google</b> (خدمات النطق من Google). لو مش موجود نزّله من Google Play.</li><li>دوس ⚙️ ← <b>تثبيت بيانات الصوت</b> ← <b>العربية</b> ونزّلها.</li><li>اقفل مذاكِر وافتحه تاني من <b>Chrome</b>.</li></ol><h3>آيفون</h3><ol><li>الإعدادات ← تسهيلات الاستخدام ← <b>المحتوى المنطوق</b> ← الأصوات ← <b>العربية</b> ونزّل صوت (ماجد مثلًا).</li><li>افتح مذاكِر من <b>Safari</b> أو من الأيقونة اللي على الشاشة الرئيسية.</li></ol><p class="note">ولو الصوت ماشتغلش برضه، الشرح كله مكتوب تحت البورد وماشي بنفس السرعة.</p></div>' }); };
+    },
+    open(view, lid) {
+      const scenes = scenesOf(lid), l = App.LESSONS[lid]; if (!scenes || !l) return Router.go(l ? 'lesson/' + lid : 'subjects', { replace: true });
+      const d = D(); d.board = d.board || {}; const saved = d.board[lid] || {};
+      const P = this.P = { lid, scenes: scenes.map(s => ({ t: s.t, s: s.s.map(norm) })), si: Math.min(saved.si || 0, scenes.length - 1), ki: 0, drawn: 0, playing: false, tok: 0, rate: (d.settings.boardRate || 1), mute: !!d.settings.boardMute, t0: Date.now(), ended: false };
+      header(view, 'شرح على البورد', { back: { to: 'lesson/' + lid, label: 'الملخص' } });
+      view.classList.add('boardview');
+      view.insertAdjacentHTML('beforeend', this.html());
+      this.bind(view, P);
       this.clear(); this.ui();
       $('#bdCap').innerHTML = 'دوس ▶ وأنا أشرحلك <b>«' + esc(l.title) + '»</b> على البورد: هكتب وأرسم وأتكلم، وإنت تقدر توقفني أو ترجّع في أي وقت.';
       App.keys = e => { if (e.target.matches('input,textarea')) return; if (e.key === ' ') { e.preventDefault(); this.toggle(); } else if (e.key === 'ArrowLeft') this.step(1); else if (e.key === 'ArrowRight') this.step(-1); };
@@ -232,6 +237,7 @@
         const say = st.say || '', est = this.estimate(say, P.rate);
         const dur = st.o && st.o.fast ? 250 : Math.max(450, Math.min(est * 0.85, 7000) || 700) / (say ? 1 : P.rate);
         if (say) this.caption(say);
+        if (st.o && st.o.pt && P.ki >= P.drawn) setTimeout(() => { if (!dead()) this.point(); }, 120);
         const p1 = P.ki >= P.drawn ? render(this.box(), st, dur, dead).then(() => { if (P.drawn <= P.ki) P.drawn = P.ki + 1; }) : Promise.resolve();
         const p2 = say ? (P.mute ? wait(est) : Voice.say(say, P.rate)) : Promise.resolve();
         if (say && !P.mute && P.ki % 6 === 0) this.ui();
@@ -263,9 +269,10 @@
       const sh = U.sheet({ title: 'مشاهد الشرح', body: '<div class="group">' + P.scenes.map((s, i) => '<button class="row tap" data-sc="' + i + '"><span class="stepn' + (i < P.si ? ' done' : '') + '">' + (i < P.si ? '✓' : i + 1) + '</span><span class="tx"><b>' + esc(s.t) + '</b></span>' + (i === P.si ? '<span class="pill acc">هنا</span>' : '') + '</button>').join('') + '</div>', onOpen: a => $$('[data-sc]', a.body).forEach(b => b.onclick = () => { a.close(true); this.scene(+b.dataset.sc, true); }) });
       return sh;
     },
-    save() { const P = this.P, d = D(); d.board = d.board || {}; d.board[P.lid] = Object.assign(d.board[P.lid] || {}, { si: P.si, t: Date.now() }); Store.save(); },
+    save() { const P = this.P, d = D(); if (!P.lid) return; d.board = d.board || {}; d.board[P.lid] = Object.assign(d.board[P.lid] || {}, { si: P.si, t: Date.now() }); Store.save(); },
     finish() {
       const P = this.P; P.playing = false; P.tok++; P.ended = true; Voice.stop();
+      if (!P.lid) { this.caption('خلصنا السؤال ده 👌 لو عايز تشوفه تاني دوس ↻، أو اقفل وكمّل.'); $('#bdEnd').innerHTML = '<div class="card bd-end"><b>👌 خلصنا شرح السؤال</b><div class="btns mt"><button class="btn tint" id="bdAgain">' + icon('reset') + 'عيد الشرح</button><button class="btn gray" id="bdClose">اقفل وكمّل</button></div></div>'; $('#bdAgain').onclick = () => this.scene(0, true); $('#bdClose').onclick = () => this.closeQ(); const c = $('.bd-cap .char'); if (c) Char.act(c, 'cheer'); this.ui(); $('#bdEnd').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return; }
       const d = D(), l = App.LESSONS[P.lid], s = App.S(l.s); d.board[P.lid] = { si: 0, done: Date.now(), t: Date.now() };
       App.logDay({ min: Math.max(1, Math.round((Date.now() - P.t0) / 60000)) }); Store.save(true);
       const nq = App.questionsOf(l.s, P.lid).length;
@@ -279,6 +286,78 @@
   };
   let lock = null;
   function view_wake(on) { try { if (on && !lock && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }).catch(() => {}); else if (!on && lock) { lock.release(); lock = null; } } catch (e) {} }
+
+  /* ---------- شرح سؤال واحد على البورد (سند ماسك العصاية) ----------
+     spec: { sid, title, q, opts, ans, explain, steps, ctx, picked }
+     steps (اختياري): سطور الحل. «# عنوان»، «! مصيدة»، «= نتيجة»، والباقي سطر عادي. الكلام بين *نجمتين* بيتعلّم بالأصفر. */
+  const QL = 'أبجد';
+  const hiNums = t => { t = String(t); return t.includes('*') ? t : t.replace(/=\s*([^=]+?)\s*\.?$/, (m, g) => '= *' + g + '*'); };
+  const sents = t => String(t || '').split(/(?<=[.؛!؟])\s+/).map(x => x.trim()).filter(Boolean);
+  function qScenes(sp) {
+    const opts = sp.opts || [], A = sp.ans, sc = [];
+    const s1 = [];
+    if (sp.ctx) { s1.push(['h', '📋 المعطيات', 'خلينا نبص على المعطيات الأول.']); sents(sp.ctx).forEach(x => s1.push(['w', x, '', { sm: 1, fast: 1, hold: 60 }])); s1.push(['sp', '', 'ركّز في الأرقام دي، هنحتاجها دلوقتي.']); }
+    s1.push(['h', '❓ السؤال', '']);
+    s1.push(['w', sp.q, 'السؤال بيقول: ' + sp.q]);
+    if (opts.length) opts.forEach((o, i) => s1.push(['li', '(' + QL[i] + ') ' + o, i === 0 ? 'والاختيارات أربعة، ركّز معايا.' : '', { fast: 1 }]));
+    sc.push({ t: 'السؤال', s: s1 });
+    const s2 = [['h', '✍️ الحل خطوة بخطوة', 'يلا نحلها سوا خطوة خطوة.']];
+    if (sp.steps && sp.steps.length) {
+      sp.steps.forEach(x => {
+        x = String(x);
+        if (x[0] === '#') s2.push(['h', x.slice(1).trim(), x.slice(1).trim()]);
+        else if (x[0] === '!') s2.push(['note', '⚠️ ' + x.slice(1).trim(), 'خلي بالك: ' + x.slice(1).trim(), { c: 'r', pt: 1 }]);
+        else if (x[0] === '=') s2.push(['note', x.slice(1).trim(), x.slice(1).trim(), { c: 'y', pt: 1 }]);
+        else s2.push(['w', hiNums(x), x]);
+      });
+    } else {
+      const ss = sents(sp.explain);
+      if (!ss.length) s2.push(['w', 'الإجابة جاية مباشرة من القاعدة في المنهج.', 'الإجابة جاية مباشرة من القاعدة في المنهج.']);
+      ss.forEach(x => s2.push(['w', hiNums(x), x]));
+    }
+    sc.push({ t: 'الحل', s: s2 });
+    const s3 = [['h', '✅ الإجابة', '']];
+    if (A != null && opts[A] != null) s3.push(['note', '(' + QL[A] + ') ' + opts[A], 'يبقى الإجابة الصح: ' + QL[A] + '، ' + opts[A], { c: 'g', pt: 1 }]);
+    if (sp.picked != null && sp.picked !== A && opts[sp.picked] != null) s3.push(['w', 'إنت اخترت (' + QL[sp.picked] + ') ' + opts[sp.picked] + ' ✗', 'إنت كنت اخترت ' + QL[sp.picked] + '، وده مش صح. ارجع للخطوة اللي فوق وشوف فين الفرق.', { c: 'r' }]);
+    const wrong = opts.map((o, i) => i).filter(i => i !== A);
+    if (wrong.length) {
+      s3.push(['w', 'ليه مش الباقي؟', 'وليه مش الاختيارات التانية؟', { c: 'y' }]);
+      wrong.forEach((i, n) => s3.push(['li', '(' + QL[i] + ') ' + opts[i] + (sp.traps && sp.traps[i] ? ' ← ' + sp.traps[i] : ' ✗'), sp.traps && sp.traps[i] ? QL[i] + ': ' + sp.traps[i] : n === 0 ? 'دي اختيارات قريبة معمولة عشان تلخبطك، هتوقع فيها لو نسيت خطوة.' : '', { sm: 1, fast: !(sp.traps && sp.traps[i]) }]));
+    }
+    s3.push(['sp', '']);
+    s3.push(['w', '💡 لو لسه مش واضحة دوس ⏮ وأنا أعيدهالك من الأول.', 'كده تمام؟ لو لسه مش واضحة، رجّعني وأعيدهالك.', { sm: 1 }]);
+    sc.push({ t: 'الإجابة', s: s3 });
+    return sc;
+  }
+  Board.qScenes = qScenes;
+  Board.openQ = function (sp) {
+    this.closeQ();
+    const d = D(), scenes = qScenes(sp);
+    const P = this.P = { lid: null, q: sp, scenes: scenes.map(s => ({ t: s.t, s: s.s.map(norm) })), si: 0, ki: 0, drawn: 0, playing: false, tok: 0, rate: (d.settings.boardRate || 1), mute: !!d.settings.boardMute, t0: Date.now(), ended: false };
+    const ov = document.createElement('div'); ov.className = 'qb-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'شرح السؤال على البورد');
+    ov.innerHTML = '<div class="qb-box"><div class="qb-top"><b>🎬 ' + esc(sp.title || 'شرح السؤال') + '</b><button class="qb-x" aria-label="اقفل">✕</button></div>' + this.html() + '</div>';
+    document.body.appendChild(ov); document.documentElement.classList.add('qb-open');
+    this.ov = ov; this.prevKeys = App.keys;
+    this.bind(ov, P);
+    ov.querySelector('.qb-x').onclick = () => this.closeQ();
+    const c = ov.querySelector('.bd-cap .char');
+    if (c) { try { App.sanadDress && App.sanadDress(c, sp.sid); } catch (e) {} App.Props && App.Props.put(c, 'stick'); c.classList.add('qb-c'); }
+    this.clear(); this.ui();
+    $('#bdCap').innerHTML = 'أنا ماسك العصاية وجاهز 🧑‍🏫 دوس ▶ وأشرحلك السؤال ده على البورد سطر سطر.';
+    App.keys = e => { if (e.key === 'Escape') return this.closeQ(); if (e.target.matches('input,textarea')) return; if (e.key === ' ') { e.preventDefault(); this.toggle(); } else if (e.key === 'ArrowLeft') this.step(1); else if (e.key === 'ArrowRight') this.step(-1); };
+    this.onHash = () => this.closeQ(); addEventListener('hashchange', this.onHash);
+    if (sp.auto !== false) setTimeout(() => { if (this.P === P && !P.playing) this.play(); }, 450);
+  };
+  Board.closeQ = function () {
+    if (!this.ov) return;
+    this.leave(); this.ov.remove(); this.ov = null; document.documentElement.classList.remove('qb-open');
+    removeEventListener('hashchange', this.onHash); App.keys = this.prevKeys || null;
+  };
+  Board.point = function () {
+    const c = $('.bd-cap .char'), box = this.box(), l = box && box.lastElementChild;
+    if (l) { l.classList.remove('bd-pt'); void l.offsetWidth; l.classList.add('bd-pt'); }
+    if (c) { c.classList.remove('qb-pt'); void c.offsetWidth; c.classList.add('qb-pt'); setTimeout(() => c.classList.remove('qb-pt'), 1400); }
+  };
   App.Board = Board; App.Board.render = render; App.Board.speakable = speakable; App.Board.Voice = Voice;
   Voice.init();
 

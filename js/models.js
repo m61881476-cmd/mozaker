@@ -37,7 +37,7 @@
       if (only && ok) return;
       h += '<div class="qcard mdl-q' + (R.done ? (ok ? ' is-ok' : ' is-bad') : '') + '" data-i="' + i + '"><div class="q"><span class="mdl-n">' + (i + 1) + '</span>' + esc(q[0]) + '</div><div class="opts">'
         + q[1].map((o, k) => '<button class="opt' + (R.done ? (k === q[2] ? ' ok' : k === a ? ' bad' : '') : a === k ? ' sel' : '') + '" data-k="' + k + '"' + (R.done ? ' disabled' : '') + '><span class="k">' + L[k] + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>'
-        + (R.done ? '<div class="mdl-fb">' + (ok ? '✓ صح' : a == null ? 'ماجاوبتش · الصح: <b>(' + L[q[2]] + ') ' + esc(q[1][q[2]]) + '</b>' : '✗ اخترت (' + L[a] + ') · الصح: <b>(' + L[q[2]] + ') ' + esc(q[1][q[2]]) + '</b>') + (q[3] ? '<div class="note">' + esc(q[3]) + '</div>' : '') + '</div>' : '') + '</div>';
+        + (R.done ? '<div class="mdl-fb">' + (ok ? '✓ صح' : a == null ? 'ماجاوبتش · الصح: <b>(' + L[q[2]] + ') ' + esc(q[1][q[2]]) + '</b>' : '✗ اخترت (' + L[a] + ') · الصح: <b>(' + L[q[2]] + ') ' + esc(q[1][q[2]]) + '</b>') + (q[3] ? '<div class="note">' + esc(q[3]) + '</div>' : '') + '<button class="btn sm tint qbtn" data-qb="' + i + '">🎬 اشرحلي على البورد</button></div>' : '') + '</div>';
     });
     h += '</div>';
     if (locked) h += Sub.wallHTML('باقي النموذج للمشتركين (' + (all - total) + ' سؤال)', 'دي أول ' + m.qs.length + ' أسئلة بس كتجربة. اشترك ويتفتحلك النموذج كامل بالتصحيح والشرح، ومعاه كل نماذج المواد التانية.');
@@ -66,6 +66,9 @@
       ok / m.qs.length >= 0.75 ? (beep('ok'), haptic('success'), App.confetti && App.confetti(90)) : beep('bad');
       Router.render(); window.scrollTo({ top: 0, behavior: 'smooth' });
     };
+    /* شرح السؤال على البورد: سند ماسك العصاية ويكتب الحل سطر سطر */
+    const ctxOf = q => { if (q[6]) return q[6]; const m1 = /^\(([أبجد])\)/.exec(q[0]); if (!m1 || !m.intro) return ''; const sec = m.intro.split(/(?=التمرين \()/).find(x => x.startsWith('التمرين (' + m1[1] + ')')); return sec ? sec.replace(/^التمرين \([أبجد]\)[^:]*:\s*/, '').split(/الأسئلة \d/)[0].trim() : ''; };
+    $$('[data-qb]', view).forEach(b => b.onclick = e => { e.stopPropagation(); haptic(); const i = +b.dataset.qb, q = m.qs[i]; if (!App.Board || !App.Board.openQ) return; App.Board.openQ({ sid: s.id, title: 'سؤال ' + (i + 1) + ' · ' + m.title.replace(/\s*\(.*\)$/, ''), q: q[0].replace(/^\([أبجد]\)\s*/, ''), opts: q[1], ans: q[2], explain: q[3], steps: q[4], traps: q[5], ctx: ctxOf(q), picked: R.a[i] }); });
     const again = $('#mdlAgain');
     if (again) again.onclick = () => { R.a = {}; R.done = false; Store.save(); Router.go('model/' + s.id + '/' + m.id, { replace: true }); window.scrollTo({ top: 0 }); };
   });

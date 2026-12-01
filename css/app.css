@@ -1117,3 +1117,7 @@ html.qb-open,html.qb-open body{overflow:hidden}
 .qbtn{margin-top:8px}
 @media (min-width:760px){.qb-ov{align-items:center}.qb-box{border-radius:20px;max-height:94vh}}
 @media (prefers-reduced-motion:reduce){.char.qb-pt,.char.qb-pt .prop-stick .pp-stick,.bd-l.bd-pt{animation:none}}
+.qb-ov .bd-t td,.qb-ov .bd-t th{white-space:normal;min-width:7em}
+.qb-ov .bd-t{width:100%}
+.bd-l.c-b.nt{border-color:rgba(169,218,255,.75);background:rgba(169,218,255,.1)}
+.bd-l.c-y.nt{color:#ffe27a;font-weight:700}

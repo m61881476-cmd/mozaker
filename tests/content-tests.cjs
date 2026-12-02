@@ -122,7 +122,7 @@ t('الكلام العادي مش أمر مذاكرة', [si('امتحني 10 ا�
   t('قانون: كل MCQ أربع اختيارات وإجابة صح', q.filter(x => x.t === 'mcq').every(x => x.o.length === 4 && x.a >= 0 && x.a < 4 && x.e));
   t('قانون: الإجابات الصح متوزعة على الأماكن', [0, 1, 2, 3].every(i => q.filter(x => x.t === 'mcq' && x.a === i).length >= 2));
   t('قانون: كل سؤال ليه شرح', q.every(x => x.e && x.e.length > 20));
-  t('قانون: أول سؤال عن القانون العام', q[0].q.includes('صاحبة سلطة وسيادة') && q[0].a === 2);
+  t('قانون: أول سؤال عن القانون العام', q[0].q.includes('نزع ملكية') && q[0].o[q[0].a] === 'القانون العام');
   t('قانون: البورد 9 مشاهد', Lw.boards.lw1 && Lw.boards.lw1.length === 9);
   F.reg('law', Lw.figs);
   const refs = (Lw.lessons.map(l => l.summary).join('\n').match(/\[\[fig:([\w-]+)\]\]/g) || []).map(m => m.slice(6, -2));

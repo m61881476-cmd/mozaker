@@ -7,7 +7,8 @@
    - «آيه مسعد» و«منه توفيق» (عربي أو إنجليزي): VIP لحد آخر الترم. وآيه بيناديها «آيه» أو «يويو» أو «فتكات».
    - المحظورين (عربي وإنجليزي) — «تم إزالة الموقع» ومابيشوفوش خانة الاسم تاني أبدًا على الجهاز ده:
        • لو أول اسم: يوسف، بسنت، أمينة، أحمد، يحيى.
-       • لو في أي حتة في الاسم: معاذ، حجاج.
+       • لو في أي حتة في الاسم: معاذ، حجاج، زلابيا (بأي كتابة: Zalbya وZalabia وزلابيه…).
+   - ولو حد منهم دخل قبل كده، بيتطرد أول ما يفتح الموقع تاني (index.html بيشيك على الأسامي المتسجلة على الجهاز).
    - كل دخول أو حظر بيتسجل في شيت محمد (js/track.js). */
 (function () {
   'use strict';
@@ -28,7 +29,12 @@
   const words = s => String(s || '').trim().toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^a-z0-9ء-ي\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
   /* مستثنيين من الحظر بالاسم كامل: أمينة محمد (Amina Mohamed) مشتركة VIP */
   const ALLOW = /^(امينه|امنه) محمد$|^(amina|ameena|aminah|amena|aminaa|ameenah|amenah|amna) (mohamed|mohammed|muhammad|mohamad|mohammad|muhamed|mohmed|mo7amed|mhmd|muhammed|mohamd)$/;
-  const banned = n => { const w = words(n); if (ALLOW.test(w.join(' '))) return false; return !!w.length && (BAN_FIRST.includes(w[0]) || w.some(x => BAN_ANY.includes(x))); };
+  /* «زلابيا» بأي شكل: Zalabya / Zalbya / Zlabia / Z.a.l.b.y.a / زلابيه / ز ل ا ب ي ا … (نشيل الحروف المتحركة ونشوف ز-ل-ب) */
+  const zal = n => { const t = String(n || '').toLowerCase().split(/[^a-zء-ي]+/).filter(Boolean), w = []; let g = '';
+    t.forEach(x => { if (x.length <= 2) g += x; else { if (g) w.push(g); g = ''; w.push(x); } }); if (g) w.push(g); // الحروف المفرّقة (Z a l b y a) بتتلم كلمة واحدة
+    return w.some(x => /z+l+b/.test(x.replace(/[^a-z]/g, '').replace(/[aeiouyhw]/g, '')) || /ز+ل+ب/.test(x.replace(/[^ء-ي]/g, '').replace(/[اأإآٱءويىهة]/g, '').replace(/ظ/g, 'ز'))); };
+  self.MZ_ZAL = zal;
+  const banned = n => { if (zal(n)) return true; const w = words(n); if (ALLOW.test(w.join(' '))) return false; return !!w.length && (BAN_FIRST.includes(w[0]) || w.some(x => BAN_ANY.includes(x))); };
   const log = (n, st) => { try { if (self.MZTrack) { self.MZTrack.send(n, st); localStorage.setItem('mz:logged', '1'); } } catch (e) { /* مفيش */ } };
   const first = s => String(s || '').trim().toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^a-z0-9ء-ي\s]/g, ' ').trim().split(/\s+/)[0] || '';
   const Y1_ON = false; /* سنة أولى مقفولة حاليًا */

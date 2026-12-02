@@ -8,6 +8,8 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const NS = 'http://www.w3.org/2000/svg';
 
+  /* المواد اللي ليها سبورة بيضا بالقلم + صوت بشري متسجل */
+  const WB_SUBJ = ['acc'];
   /* ---------- الدروس المتاحة ---------- */
   const scenesOf = lid => { for (const s of App.BUILT || []) if (s.boards && s.boards[lid]) return s.boards[lid]; return null; };
   const norm = st => Array.isArray(st) ? { k: st[0], v: st[1], say: st[2] || '', o: st[3] || {} } : st;
@@ -20,6 +22,22 @@
       .replace(/(\d)\s*[−-]\s*(\d)/g, '$1 ناقص $2').replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2460-\u24FF\u2B00-\u2BFF\uFE0F\u200D✓✗]/gu, ' ').replace(/←/g, '، ').replace(/ح\//g, 'حساب ').replace(/=/g, ' يساوي ').replace(/\+/g, ' زائد ').replace(/[×*]/g, ' في ').replace(/÷/g, ' على ').replace(/%/g, ' في المية ').replace(/−/g, ' ناقص ')
       .replace(/[A-Za-z][A-Za-z0-9]*/g, w => LAT[w.toLowerCase()] || w).replace(/\s+/g, ' ').trim();
   }
+  /* صوت بشري (Neural) متسجل مسبقًا لكل جملة: lectures/voice/<المادة>/<hash>.mp3 + index.json {hash: ms} */
+  const NV = { base: 'lectures/voice/', maps: {}, el: null, sid: null };
+  NV.hash = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
+  NV.load = sid => { if (NV.maps[sid] !== undefined) return Promise.resolve(NV.maps[sid]); NV.maps[sid] = null; return fetch(NV.base + sid + '/index.json').then(r => r.ok ? r.json() : null).then(m => (NV.maps[sid] = m)).catch(() => null); };
+  NV.audio = () => NV.el || (NV.el = new Audio());
+  NV.unlock = () => { try { const a = NV.audio(); a.muted = true; a.src = NV.base + 'silence.mp3'; const p = a.play(); p && p.catch(() => {}); setTimeout(() => { a.muted = false; }, 60); } catch (e) {} };
+  NV.ms = (sid, text) => { const m = NV.maps[sid]; return m ? m[NV.hash(text)] || 0 : 0; };
+  NV.say = (sid, text, rate) => new Promise(res => {
+    const ms = NV.ms(sid, text); if (!ms) return res(false);
+    const a = NV.audio(); let done = false; const fin = ok => { if (done) return; done = true; a.onended = a.onerror = null; clearTimeout(t); res(ok); };
+    a.onended = () => fin(true); a.onerror = () => fin(false);
+    a.src = NV.base + sid + '/' + NV.hash(text) + '.mp3'; a.muted = false; a.playbackRate = rate || 1;
+    const p = a.play(); p && p.catch(() => fin(false));
+    const t = setTimeout(() => fin(true), ms / (rate || 1) + 4000);
+  });
+  NV.stop = () => { try { if (NV.el) { NV.el.onended && NV.el.onended(); NV.el.pause(); } } catch (e) {} };
   const Voice = {
     v: null, ready: false, ok: null, fails: 0, unlocked: false,
     has: () => 'speechSynthesis' in self && typeof SpeechSynthesisUtterance !== 'undefined',
@@ -37,7 +55,7 @@
     init() { if (!this.has()) { this.ready = true; return; } this.pick(); try { speechSynthesis.addEventListener('voiceschanged', () => { this.pick(); this.note(); }); } catch (e) {} setTimeout(() => this.pick(), 800); },
     note() { if (App.Board && App.Board.onVoices) App.Board.onVoices(); },
     usable() { return this.has() && this.ok !== false; },
-    stop() { try { this.has() && speechSynthesis.cancel(); } catch (e) {} },
+    stop() { NV.stop(); try { this.has() && speechSynthesis.cancel(); } catch (e) {} },
     /** آيفون وأندرويد مابيسمحوش بالنطق إلا لو أول جملة اتطلبت جوه ضغطة المستخدم نفسها */
     unlock() {
       if (!this.has()) return;
@@ -176,32 +194,35 @@
         + '<div class="bar bd-bar"><i id="bdBar" style="width:0"></i></div>'
         + '<div class="bd-cap">' + Char.html('', 46) + '<div class="bd-capt" id="bdCap" aria-live="polite"></div></div>'
         + '<div class="bd-ctl"><button data-b="sprev" aria-label="المشهد اللي قبله">⏮</button><button data-b="back" aria-label="خطوة لورا">◀</button><button data-b="play" class="pp" id="bdPP" aria-label="تشغيل أو إيقاف">' + icon('play') + '</button><button data-b="fwd" aria-label="خطوة لقدام">▶</button><button data-b="snext" aria-label="المشهد اللي بعده">⏭</button></div>'
-        + '<div class="bd-opt"><button id="bdRate" class="chip"></button><button id="bdMute" class="chip"></button><button id="bdTest" class="chip">🔈 جرّب الصوت</button><button id="bdHelp" class="chip">الصوت مش شغال؟</button></div><p class="note center" id="bdVoice" style="margin:-4px 0 10px"></p>'
+        + '<div class="bd-opt"><button id="bdRate" class="chip"></button><button id="bdMute" class="chip"></button><button id="bdTest" class="chip">🔈 جرّب الصوت</button><button id="bdHelp" class="chip">الصوت مش شغال؟</button><button id="bdFull" class="chip">⛶ ملء الشاشة</button></div><p class="note center" id="bdVoice" style="margin:-4px 0 10px"></p>'
         + '<div id="bdEnd"></div>';
     },
     bind(view, P) {
       const ctl = { sprev: () => this.scene(P.si - 1), snext: () => this.scene(P.si + 1), back: () => this.step(-1), fwd: () => this.step(1), play: () => this.toggle() };
-      $$('[data-b]', view).forEach(b => b.onclick = () => { haptic(); ctl[b.dataset.b](); });
-      $('#bdBig').onclick = () => this.toggle();
+      $$('[data-b]', view).forEach(b => b.onclick = () => { haptic(); NV.unlock(); ctl[b.dataset.b](); });
+      $('#bdBig').onclick = () => { NV.unlock(); this.toggle(); };
       $('#bd').addEventListener('click', e => { if (e.target.closest('#bdBig')) return; if (P.playing) this.pause(); });
       $('#bdSc').onclick = () => this.list();
+      const fb = $('#bdFull'); if (fb) fb.onclick = () => { const el = $('#bd'); try { if (document.fullscreenElement) document.exitFullscreen(); else { const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); p && p.then && p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } } catch (e) {} };
       $('#bdRate').onclick = () => { const R = [0.8, 1, 1.2, 1.5], i = (R.indexOf(P.rate) + 1) % R.length; P.rate = R[i]; D().settings.boardRate = P.rate; Store.save(); this.ui(); if (P.playing) { this.pause(); this.play(); } };
       $('#bdMute').onclick = () => { P.mute = !P.mute; D().settings.boardMute = P.mute; Store.save(); this.ui(); if (P.playing) { this.pause(); this.play(); } };
       this.onVoices = () => this.ui();
       $('#bdTest').onclick = () => { this.pause(); Voice.ok = null; Voice.fails = 1; Voice.stop(); Voice.unlock(); this.caption('ده اختبار للصوت. لو سامعني يبقى كله تمام.'); setTimeout(() => Voice.say('ده اختبار للصوت. لو سامعني يبقى كله تمام.', P.rate).then(() => this.ui()), 120); };
       $('#bdHelp').onclick = () => { this.pause(); U.sheet({ title: 'تشغيل الصوت العربي', body: '<div class="prose" style="font-size:15.5px"><p>الشرح بيتنطق بالصوت العربي اللي في موبايلك نفسه. لو مش سامع حاجة جرّب بالترتيب:</p><h3>في الأول (أي موبايل)</h3><ol><li>علّي صوت <b>الميديا</b> وشيل الوضع الصامت (في الآيفون زرار الجنب).</li><li>دوس <b>«🔈 جرّب الصوت»</b> تحت البورد.</li></ol><h3>أندرويد</h3><ol><li>الإعدادات ← النظام ← اللغات والإدخال ← <b>تحويل النص إلى كلام</b> (أو دوّر في الإعدادات على «تحويل النص»).</li><li>اختار المحرك <b>Speech Services by Google</b> (خدمات النطق من Google). لو مش موجود نزّله من Google Play.</li><li>دوس ⚙️ ← <b>تثبيت بيانات الصوت</b> ← <b>العربية</b> ونزّلها.</li><li>اقفل مذاكِر وافتحه تاني من <b>Chrome</b>.</li></ol><h3>آيفون</h3><ol><li>الإعدادات ← تسهيلات الاستخدام ← <b>المحتوى المنطوق</b> ← الأصوات ← <b>العربية</b> ونزّل صوت (ماجد مثلًا).</li><li>افتح مذاكِر من <b>Safari</b> أو من الأيقونة اللي على الشاشة الرئيسية.</li></ol><p class="note">ولو الصوت ماشتغلش برضه، الشرح كله مكتوب تحت البورد وماشي بنفس السرعة.</p></div>' }); };
     },
-    open(view, lid, jsid) {
+    open(view, lid, jsid, auto) {
       const scenes = scenesOf(lid), l = App.LESSONS[lid]; if (!scenes || !l) return Router.go(l ? 'lesson/' + lid : 'subjects', { replace: true });
       const d = D(); d.board = d.board || {}; const saved = d.board[lid] || {};
       const P = this.P = { lid, scenes: scenes.map(s => ({ t: s.t, s: s.s.map(norm) })), si: Math.min(saved.si || 0, scenes.length - 1), ki: 0, drawn: 0, playing: false, tok: 0, rate: (d.settings.boardRate || 1), mute: !!d.settings.boardMute, t0: Date.now(), ended: false };
       header(view, 'شرح على البورد', { back: jsid ? { to: 'journey/' + jsid + '?s=0', label: 'الرحلة' } : { to: 'lesson/' + lid, label: 'الملخص' } });
-      P.j = jsid || null;
+      P.j = jsid || null; P.auto = !!auto;
+      if (WB_SUBJ.includes(l.s)) { view.classList.add('wbt'); P.nv = l.s; NV.load(l.s).then(() => { if (this.P === P) this.ui(); }); }
       view.classList.add('boardview');
       view.insertAdjacentHTML('beforeend', this.html());
       this.bind(view, P);
       { const c = view.querySelector('.bd-cap .char'); if (c) { try { App.sanadDress && App.sanadDress(c, App.sanadKind ? App.sanadKind(l.s) : l.s); } catch (e) {} App.Props && App.Props.put(c, 'stick'); } }
       this.clear(); this.ui();
+      if (P.auto) setTimeout(() => { if (this.P === P && !P.playing) { NV.load(l.s).then(() => this.play()); } }, 700);
       $('#bdCap').innerHTML = 'دوس ▶ وأنا أشرحلك <b>«' + esc(l.title) + '»</b> على البورد: هكتب وأرسم وأتكلم، وإنت تقدر توقفني أو ترجّع في أي وقت.';
       App.keys = e => { if (e.target.matches('input,textarea')) return; if (e.key === ' ') { e.preventDefault(); this.toggle(); } else if (e.key === 'ArrowLeft') this.step(1); else if (e.key === 'ArrowRight') this.step(-1); };
     },
@@ -217,7 +238,7 @@
       $('#bdRate').textContent = 'السرعة ×' + P.rate;
       const hasV = Voice.usable();
       $('#bdMute').textContent = P.mute || !hasV ? '🔇 الصوت مقفول' : '🔊 الصوت شغال'; $('#bdMute').disabled = !hasV;
-      $('#bdTest').hidden = !Voice.has();
+      $('#bdTest').hidden = !Voice.has() || !!P.nv;
       $('#bdVoice').textContent = !Voice.has() ? 'المتصفح ده مابيدعمش النطق. افتح البرنامج من Chrome أو Safari. الشرح هيظهر مكتوب تحت البورد.' : Voice.ok === false ? 'الصوت العربي ماشتغلش على الجهاز ده، فالشرح ماشي مكتوب. دوس «الصوت مش شغال؟» وشوف الخطوات.' : '';
       view_wake(P.playing);
     },
@@ -236,12 +257,12 @@
           await wait(900 / P.rate); if (dead()) return;
           P.si++; P.ki = 0; this.clear(); this.save(); this.ui(); await wait(350); if (dead()) return; continue;
         }
-        const say = st.say || '', est = this.estimate(say, P.rate);
+        const say = st.say || '', nms = P.nv ? NV.ms(P.nv, say) : 0, est = nms ? nms / P.rate : this.estimate(say, P.rate);
         const dur = st.o && st.o.fast ? 250 : Math.max(450, Math.min(est * 0.85, 7000) || 700) / (say ? 1 : P.rate);
         if (say) this.caption(say);
         if (st.o && st.o.pt && P.ki >= P.drawn) setTimeout(() => { if (!dead()) this.point(); }, 120);
         const p1 = P.ki >= P.drawn ? render(this.box(), st, dur, dead).then(() => { if (P.drawn <= P.ki) P.drawn = P.ki + 1; }) : Promise.resolve();
-        const p2 = say ? (P.mute ? wait(est) : Voice.say(say, P.rate)) : Promise.resolve();
+        const p2 = say ? (P.mute ? wait(est) : nms ? NV.say(P.nv, say, P.rate).then(ok => ok || Voice.say(say, P.rate)) : Voice.say(say, P.rate)) : Promise.resolve();
         if (say && !P.mute && P.ki % 6 === 0) this.ui();
         this.talk(!!say);
         await Promise.all([p1, p2]); this.talk(false);
@@ -281,6 +302,9 @@
       this.caption('خلصنا شرح «' + l.title + '» على البورد 🎉 دلوقتي جرّب نفسك في أسئلة الفصل.');
       $('#bdEnd').innerHTML = '<div class="card bd-end"><b>🎉 خلصنا الشرح</b><div class="note">قريت الملخص وشفت الشرح على البورد، فاضل تثبّت بالأسئلة.</div><div class="btns mt">' + (nq ? '<a class="btn" href="#exam/' + P.lid + '">' + icon('quiz') + 'امتحني في الفصل (' + nq + ' سؤال)</a>' : '') + '<button class="btn tint" id="bdAgain">' + icon('reset') + 'عيد الشرح</button><a class="btn gray" href="#lesson/' + P.lid + '">الملخص</a></div></div>';
       if (P.j) $('#bdEnd .btns').insertAdjacentHTML('afterbegin', '<a class="btn green" href="#journey/' + P.j + '?s=0">🏁 ارجع للرحلة وكمّل</a>');
+      if (P.j && P.auto && App.journeyNext) { const nx = App.journeyNext(P.j, P.lid); let n = 5; const box = document.createElement('div'); box.className = 'bd-next'; $('#bdEnd').prepend(box);
+        const tick = () => { if (this.P !== P || !P.ended) return; box.innerHTML = nx ? '⏭ الدرس الجاي: <b>' + esc(App.LESSONS[nx].title) + '</b> بعد ' + n + '…' : '🎉 خلصت الشرح كله! رايحين للملخص بعد ' + n + '…'; if (n-- <= 0) return Router.go(nx ? 'board/' + nx + '?j=' + P.j + '&auto=1' : 'journey/' + P.j + '?s=1'); setTimeout(tick, 1000); };
+        tick(); }
       $('#bdAgain').onclick = () => { this.scene(0, true); };
       const c = $('.bd-cap .char'); if (c) Char.act(c, 'cheer'); U.beep('done'); this.ui();
       $('#bdEnd').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -435,10 +459,10 @@
     if (l) { l.classList.remove('bd-pt'); void l.offsetWidth; l.classList.add('bd-pt'); }
     if (c) { c.classList.remove('qb-pt'); void c.offsetWidth; c.classList.add('qb-pt'); setTimeout(() => c.classList.remove('qb-pt'), 1400); }
   };
-  App.Board = Board; App.Board.render = render; App.Board.speakable = speakable; App.Board.Voice = Voice;
+  App.Board = Board; App.Board.NV = NV; App.Board.render = render; App.Board.speakable = speakable; App.Board.Voice = Voice;
   Voice.init();
 
-  Router.on('board', (view, r) => Board.open(view, r.args[0], r.q && r.q.j));
+  Router.on('board', (view, r) => Board.open(view, r.args[0], r.q && r.q.j, r.q && r.q.auto === '1'));
   const oldLeave = App.beforeLeave;
   App.beforeLeave = (prev, next) => { if (prev && prev.name === 'board') Board.leave(); if (oldLeave) oldLeave(prev, next); };
   document.addEventListener('visibilitychange', () => { if (document.hidden && Board.P && Board.P.playing) Board.pause(); });

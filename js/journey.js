@@ -8,7 +8,7 @@
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
 
   const J = {
-    acc: { wb: 'lectures/acc-review/video.mp4', wbPoster: 'lectures/acc-review/poster.jpg', wbLen: '5 دقايق ونص', summary: 'ac9', warm: 30, teach: ['ac1', 'ac5', 'ac2', 'ac3', 'ac4'] }
+    acc: { summary: 'ac9', warm: 30, teach: ['ac1', 'ac5', 'ac2', 'ac3', 'ac4', 'ac9'] }
   };
   const STEPS = [['🎬', 'شرح السبورة'], ['📄', 'الملخص'], ['🔥', 'التسخين'], ['🏃', 'الماراثون']];
   const st = sid => { const d = D(); d.journey = d.journey || {}; return d.journey[sid] || (d.journey[sid] = { done: {}, vt: 0 }); };
@@ -49,33 +49,30 @@
   });
 
   /* ---------- 1) شرح سند (البورد) + الفيديو اختياري ---------- */
+  /* الدرس اللي بعد ده في الشرح المتواصل (ولو خلصوا: نعلّم الخطوة خلصت) */
+  App.journeyNext = (sid, lid) => {
+    const cfg = J[sid]; if (!cfg) return null; const t = (cfg.teach || []).filter(id => App.LESSONS[id] && App.Board && App.Board.has(id));
+    const i = t.indexOf(lid), nx = t.slice(i + 1).find(Boolean) || null;
+    if (!nx) { const R = st(sid), bd = D().board || {}; if (t.every(id => bd[id] && bd[id].done)) { R.done[0] = R.done[0] || Date.now(); Store.save(); } }
+    return nx;
+  };
   function stepVideo(body, { sid, cfg, R, go, done }) {
     const d = D(), bd = d.board || {}, teach = (cfg.teach || []).filter(id => App.LESSONS[id] && App.Board && App.Board.has(id));
-    const fin = id => !!(bd[id] && bd[id].done);
-    let h = '<div class="jhead"><b>🎬 الخطوة 1: سند بيشرحلك على السبورة</b><span class="note">المنهج كله في ' + esc(cfg.wbLen) + ': دوس تشغيل واتفرج بس، والقلم هيكتب ويرسم قدامك.</span></div>'
-      + '<div class="jwb"><video id="jv" controls playsinline preload="metadata" poster="' + cfg.wbPoster + '"><source src="' + cfg.wb + '" type="video/mp4"></video><div class="jvbar"><i id="jvp"></i></div></div>'
-      + tip('اتفرج للآخر، ولما يخلص دوس <b>«التالي»</b> ونروح للملخص 📄')
-      + '<button class="btn block jnext" id="jNext" disabled>التالي ← الملخص 📄</button><p class="note center" id="jHint">🔒 الزرار هيتفتح لما الشرح يخلص</p>'
-      + (teach.length ? '<details class="jvopt"><summary>🧑‍🏫 عايز تفاصيل أكتر؟ شروحات سند خطوة خطوة (اختياري)</summary><div class="jteach" style="margin-top:10px">' + teach.map((id, i) => {
+    const fin = id => !!(bd[id] && bd[id].done), n = teach.filter(fin).length, all = n === teach.length;
+    const scenes = teach.reduce((a, id) => a + App.Board.count(id), 0), from = teach.find(id => !fin(id)) || teach[0];
+    let h = '<div class="jhead"><b>🎬 الخطوة 1: سند بيشرح المنهج كله على السبورة</b><span class="note">' + teach.length + ' دروس · ' + scenes + ' مشهد · بصوت واضح. دوس مرة واحدة واتفرج: القلم بيكتب ويرسم، والدروس بتمشي ورا بعض لوحدها لحد الملخص.</span></div>'
+      + '<button class="jplay" id="jPlay"><span class="jp-ic">▶</span><span><b>' + (n ? (all ? 'اتفرج على الشرح تاني' : 'كمّل الشرح من «' + esc(App.LESSONS[from].title) + '»') : 'ابدأ الشرح الكامل') + '</b><small>' + (all ? 'خلصته كله ✅' : n + ' من ' + teach.length + ' دروس خلصت') + '</small></span></button>'
+      + '<div class="jteach">' + teach.map((id, i) => {
         const l = App.LESSONS[id], c = App.Board.count(id), b = bd[id] || {}, ok = fin(id), at = ok ? c : Math.min(b.si || 0, c);
-        return '<a class="jt' + (ok ? ' done' : at ? ' going' : '') + '" href="#board/' + id + '?j=' + sid + '"><span class="jt-n">' + (ok ? '✓' : i + 1) + '</span><span class="jt-t"><b>' + esc(l.title) + '</b><small>' + (ok ? 'خلصته ✅ · ' : '') + c + ' مشهد</small></span><span class="jt-go">' + (ok ? '↻' : '▶') + '</span></a>';
-      }).join('') + '</div></details>' : '');
+        return '<a class="jt' + (ok ? ' done' : at ? ' going' : '') + '" href="#board/' + id + '?j=' + sid + '"><span class="jt-n">' + (ok ? '✓' : i + 1) + '</span><span class="jt-t"><b>' + esc(l.title) + '</b><small>' + (ok ? 'خلصته ✅ · ' : at ? 'وقفت عند مشهد ' + (at + 1) + ' · ' : '') + c + ' مشهد' + (id === 'ac5' ? ' · ⭐ أسئلة الكتاب' : '') + '</small><span class="ms-bar"><i style="width:' + (at / c * 100) + '%"></i></span></span><span class="jt-go">' + (ok ? '↻' : '▶') + '</span></a>';
+      }).join('') + '</div>'
+      + tip(all ? 'برافو! 🎉 خلصت شرح المنهج كله. دوس <b>«التالي»</b> ونروح للملخص الشامل 📄' : 'دوس <b>«ابدأ»</b> وسيبني أشرح. ولو عايز درس معيّن دوس عليه.')
+      + '<button class="btn block jnext' + (all ? ' pulse' : '') + '" id="jNext"' + (all ? '' : ' disabled') + '>التالي ← الملخص 📄</button>'
+      + (all ? '' : '<p class="note center" id="jHint">🔒 الزرار هيتفتح لما الشرح يخلص</p>');
     body.innerHTML = h;
-    const v = $('#jv'), nx = $('#jNext'), hint = $('#jHint');
-    const unlock = celebrate => {
-      if (!nx.disabled) return; nx.disabled = false; nx.classList.add('pulse'); hint.textContent = 'برافو! دوس التالي 👇';
-      if (celebrate) { done(0); App.confetti && App.confetti(60); beep('done'); sayTip('برافو عليك 👏 خلصت الشرح كله! دوس «التالي» ونروح للملخص', 'cheer'); }
-    };
-    if (R.done[0]) unlock(false);
-    let last = 0;
-    v.addEventListener('loadedmetadata', () => { if (R.wt > 5 && R.wt < v.duration - 5) v.currentTime = R.wt; });
-    v.addEventListener('timeupdate', () => {
-      const du = v.duration || 1; $('#jvp').style.width = Math.min(100, v.currentTime / du * 100) + '%';
-      if (Date.now() - last > 4000) { last = Date.now(); R.wt = v.currentTime; Store.save(); }
-      if (v.currentTime >= du - 2) unlock(true);
-    });
-    v.addEventListener('ended', () => { R.wt = 0; Store.save(); unlock(true); });
-    nx.onclick = () => { done(0); v.pause(); go(1); };
+    if (all && !R.done[0]) { done(0); setTimeout(() => { App.confetti && App.confetti(60); beep('done'); }, 300); }
+    $('#jPlay').onclick = () => { haptic(); App.Board.NV && App.Board.NV.unlock(); Router.go('board/' + (all ? teach[0] : from) + '?j=' + sid + '&auto=1'); };
+    $('#jNext').onclick = () => { done(0); go(1); };
     setTimeout(() => { const c = $('.jtip .char'); if (c) { App.sanadDress && App.sanadDress(c, App.sanadKind ? App.sanadKind(sid) : sid); App.Props && App.Props.put(c, 'stick'); } }, 100);
   }
 

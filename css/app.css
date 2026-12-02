@@ -1226,3 +1226,45 @@ button.mstation{text-align:start;width:100%;font:inherit;border:2px dashed var(-
 
 .jwb{position:relative;border-radius:18px;overflow:hidden;background:#f7f8fc;box-shadow:var(--shadow);margin:0 auto 14px;max-width:420px}
 .jwb video{display:block;width:100%;aspect-ratio:9/16;max-height:78vh;background:#f7f8fc;object-fit:contain}
+/* ===== 3.48: سبورة بيضا بالقلم (wbt) ===== */
+.wbt .bd{background-color:#fdfdfb;background-image:radial-gradient(circle,#d9dde4 1.1px,transparent 1.3px);background-size:26px 26px;box-shadow:inset 0 0 0 1px #e3e5ea,0 10px 30px rgba(20,30,60,.12),var(--shadow);color:#1d2433;border-radius:16px}
+.wbt.boardview{max-width:1180px}
+@media (min-width:900px){.wbt .bd{height:min(68vh,700px)}.wbt .bd-in{padding:30px 44px}}
+.wbt .bd-in{font-family:"Segoe Print","Comic Sans MS",var(--font);font-weight:600}
+.wbt .bd-l{text-shadow:none}
+.wbt .bd-l.h{color:#5b3fd6;border-bottom:none;background:linear-gradient(transparent 72%,rgba(124,92,255,.22) 72%) no-repeat;background-size:100% 100%;padding:0 .2em}
+.wbt .bd-l.w.li::before{color:#5b3fd6}
+.wbt .bd-l .hi,.wbt .bd-l.c-y,.wbt .bd td .hi{color:#1d2433;background:linear-gradient(transparent 55%,#ffe45c 55%,#ffe45c 92%,transparent 92%) no-repeat;background-size:0 100%;animation:wbHi .6s .1s ease forwards;padding:0 .08em}
+@keyframes wbHi{to{background-size:100% 100%}}
+.wbt .bd-l.c-r,.wbt .bd-l.c-r .hi{color:#d63a2f}.wbt .bd-l.c-b{color:#1c6fd1}.wbt .bd-l.c-g{color:#14904a}.wbt .bd-l.c-p{color:#7a3fd0}
+.wbt .bd-l.eq .hi{color:#d63a2f;text-decoration:none}
+.wbt .bd-l.sp{border-bottom-color:#c9ced8}
+.wbt .bd-l.nt{border:2px solid #f2b705;background:#fff8d6;border-radius:6px 14px 8px 12px;box-shadow:2px 3px 0 rgba(0,0,0,.06)}
+.wbt .bd-l.c-g.nt{border-color:#2fb36a;background:#e6f8ee}.wbt .bd-l.c-r.nt{border-color:#e2685e;background:#fdecea}.wbt .bd-l.c-b.nt{border-color:#4d94e6;background:#e8f2fd}.wbt .bd-l.c-y.nt{color:#7a5a00}
+.wbt .fl{border-color:#1d2433;background:#fff}.wbt .fl.ar::before{color:#5b3fd6}
+.wbt .bd-t{background:#fff}
+.wbt .bd-t th,.wbt .bd-t td{border-color:#3a4256}
+.wbt .bd-t th{color:#5b3fd6;background:#f1edff}
+.wbt .bd-t td.on{color:#1d2433}
+.wbt .bd-t td.mark{color:#b3261e!important;background:#fff3b0}
+.wbt .bd-g .ax{stroke:#1d2433}.wbt .bd-g .c-w,.wbt .bd-g .ax+text,.wbt .bd-g>text.tx:not([class*="c-"]){color:#1d2433}
+.wbt .bd-g .c-y{color:#c98a00}.wbt .bd-g .c-r{color:#d63a2f}.wbt .bd-g .c-b{color:#1c6fd1}.wbt .bd-g .c-g{color:#14904a}.wbt .bd-g .c-p{color:#7a3fd0}
+/* القلم: سنّه عند آخر حرف بيتكتب */
+.wbt .bd-cur{position:relative;width:0;height:1em;margin:0;background:none;animation:none;overflow:visible}
+.wbt .bd-cur::after{content:"";position:absolute;left:-.15em;bottom:-.25em;width:1.9em;height:1.9em;transform-origin:0 100%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg transform='rotate(-45 20 20)'%3E%3Crect x='15' y='-2' width='10' height='26' rx='3' fill='%235b3fd6'/%3E%3Crect x='15' y='18' width='10' height='5' fill='%23e8e8ef'/%3E%3Cpath d='M15 23h10l-3 9h-4z' fill='%23f4d7a8'/%3E%3Cpath d='M18 32h4l-2 6z' fill='%231d2433'/%3E%3Crect x='17' y='0' width='2.5' height='16' rx='1' fill='%23fff' opacity='.35'/%3E%3C/g%3E%3C/svg%3E") no-repeat 0 100%/contain;filter:drop-shadow(2px 3px 2px rgba(0,0,0,.25));animation:wbPen .22s ease-in-out infinite alternate;pointer-events:none;z-index:3}
+@keyframes wbPen{from{transform:translate(-1px,0) rotate(-2deg)}to{transform:translate(1px,-2px) rotate(2deg)}}
+.wbt .bd-big{background:rgba(91,63,214,.88);box-shadow:0 10px 30px rgba(91,63,214,.35)}
+.wbt .bd-l.bd-pt{animation:bdPt 1.6s ease}
+@media (prefers-reduced-motion:reduce){.wbt .bd-cur::after,.wbt .bd-l .hi{animation:none;background-size:100% 100%}}
+.wbt .bd:fullscreen{height:100vh;border-radius:0;max-height:none}
+.wbt .bd:-webkit-full-screen{height:100vh;border-radius:0}
+.wbt .bd:fullscreen .bd-in{font-size:clamp(18px,2.4vw,30px);padding:4vh 6vw}
+/* العدّ للدرس الجاي */
+.bd-next{margin:0 auto 10px;max-width:520px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#5b3fd6,#7c5cff);color:#fff;font-weight:600;box-shadow:var(--shadow);animation:pop .35s var(--spring) both}
+.bd-next b{color:#ffe45c}
+/* زرار «ابدأ الشرح الكامل» في الرحلة */
+.jplay{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,#5b3fd6,#8b6cff);color:#fff;text-align:start;box-shadow:0 10px 24px rgba(91,63,214,.3)}
+.jplay:active{transform:scale(.98)}
+.jplay .jp-ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#5b3fd6;font-size:22px;animation:jpPulse 1.6s ease-in-out infinite}
+.jplay b{display:block;font-size:17px}.jplay small{display:block;opacity:.88;font-size:13px;margin-top:2px}
+@keyframes jpPulse{50%{box-shadow:0 0 0 10px rgba(255,255,255,.18)}}

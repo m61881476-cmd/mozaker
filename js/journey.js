@@ -8,9 +8,9 @@
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
 
   const J = {
-    acc: { video: 'lectures/acc-final/video.mp4', poster: 'lectures/acc-final/poster.jpg', vlen: '7 دقايق', summary: 'ac9', warm: 30, teach: ['ac1', 'ac5', 'ac2', 'ac3', 'ac4'] }
+    acc: { wb: 'lectures/acc-review/video.mp4', wbPoster: 'lectures/acc-review/poster.jpg', wbLen: '5 دقايق ونص', summary: 'ac9', warm: 30, teach: ['ac1', 'ac5', 'ac2', 'ac3', 'ac4'] }
   };
-  const STEPS = [['🧑‍🏫', 'شرح سند'], ['📄', 'الملخص'], ['🔥', 'التسخين'], ['🏃', 'الماراثون']];
+  const STEPS = [['🎬', 'شرح السبورة'], ['📄', 'الملخص'], ['🔥', 'التسخين'], ['🏃', 'الماراثون']];
   const st = sid => { const d = D(); d.journey = d.journey || {}; return d.journey[sid] || (d.journey[sid] = { done: {}, vt: 0 }); };
   const firstOpen = R => { for (let i = 0; i < STEPS.length; i++) if (!R.done[i]) return i; return STEPS.length - 1; };
   const isVip = () => !self.Sub || Sub.vip();
@@ -22,7 +22,7 @@
     const R = (D().journey || {})[s.id] || { done: {} }, n = STEPS.filter((x, i) => R.done[i]).length;
     return '<a class="card tap jcard mb" href="#journey/' + s.id + '">' + Char.html('', 54)
       + '<span style="flex:1"><b>🏁 رحلة المراجعة النهائية' + (isVip() ? '' : ' <span class="pill">VIP</span>') + '</b>'
-      + '<span class="note" style="display:block">🧑‍🏫 سند يشرح ← 📄 ملخص ← 🔥 30 سؤال تسخين ← 🏃 ماراثون الـ100</span>'
+      + '<span class="note" style="display:block">🎬 شرح السبورة ← 📄 ملخص ← 🔥 30 سؤال تسخين ← 🏃 ماراثون الـ100</span>'
       + '<span class="jdots">' + STEPS.map((x, i) => '<i class="' + (R.done[i] ? 'on' : '') + '">' + (R.done[i] ? '✓' : x[0]) + '</i>').join('') + '<small>' + (n === STEPS.length ? 'خلصت الرحلة 🏆' : n ? 'كمّل من الخطوة ' + (n + 1) : 'ابدأ من هنا') + '</small></span></span>'
       + icon('chev', 'chev') + '</a>';
   };
@@ -51,19 +51,31 @@
   /* ---------- 1) شرح سند (البورد) + الفيديو اختياري ---------- */
   function stepVideo(body, { sid, cfg, R, go, done }) {
     const d = D(), bd = d.board || {}, teach = (cfg.teach || []).filter(id => App.LESSONS[id] && App.Board && App.Board.has(id));
-    const fin = id => !!(bd[id] && bd[id].done), n = teach.filter(fin).length, all = n === teach.length;
-    let h = '<div class="jhead"><b>🧑‍🏫 الخطوة 1: سند بيشرح المنهج كله</b><span class="note">كل درس مسألة الدكتور محلولة من أولها لآخرها على البورد: القيود والحسابات والميزانية بتتكتب قدامك سطر سطر.</span></div>'
-      + '<div class="jteach">' + teach.map((id, i) => {
+    const fin = id => !!(bd[id] && bd[id].done);
+    let h = '<div class="jhead"><b>🎬 الخطوة 1: سند بيشرحلك على السبورة</b><span class="note">المنهج كله في ' + esc(cfg.wbLen) + ': دوس تشغيل واتفرج بس، والقلم هيكتب ويرسم قدامك.</span></div>'
+      + '<div class="jwb"><video id="jv" controls playsinline preload="metadata" poster="' + cfg.wbPoster + '"><source src="' + cfg.wb + '" type="video/mp4"></video><div class="jvbar"><i id="jvp"></i></div></div>'
+      + tip('اتفرج للآخر، ولما يخلص دوس <b>«التالي»</b> ونروح للملخص 📄')
+      + '<button class="btn block jnext" id="jNext" disabled>التالي ← الملخص 📄</button><p class="note center" id="jHint">🔒 الزرار هيتفتح لما الشرح يخلص</p>'
+      + (teach.length ? '<details class="jvopt"><summary>🧑‍🏫 عايز تفاصيل أكتر؟ شروحات سند خطوة خطوة (اختياري)</summary><div class="jteach" style="margin-top:10px">' + teach.map((id, i) => {
         const l = App.LESSONS[id], c = App.Board.count(id), b = bd[id] || {}, ok = fin(id), at = ok ? c : Math.min(b.si || 0, c);
-        return '<a class="jt' + (ok ? ' done' : at ? ' going' : '') + '" href="#board/' + id + '?j=' + sid + '"><span class="jt-n">' + (ok ? '✓' : i + 1) + '</span><span class="jt-t"><b>' + esc(l.title) + '</b><small>' + (ok ? 'خلصته ✅ · ' : at ? 'وقفت عند مشهد ' + (at + 1) + ' · ' : '') + c + ' مشهد' + (id === 'ac5' ? ' · ⭐ الدكتور قال أسئلة الكتاب مهمة' : '') + '</small><span class="ms-bar"><i style="width:' + (at / c * 100) + '%"></i></span></span><span class="jt-go">' + (ok ? '↻' : '▶') + '</span></a>';
-      }).join('') + '</div>'
-      + tip(all ? 'برافو! 🎉 خلصت شرح المنهج كله. دوس <b>«التالي»</b> ونروح للملخص الشامل 📄' : 'اتفرج على الشروحات بالترتيب، وكل ما تخلص واحد هيتعلّم عليه ✅ (فاضل <b>' + (teach.length - n) + '</b>)')
-      + '<button class="btn block jnext' + (all ? ' pulse' : '') + '" id="jNext"' + (all ? '' : ' disabled') + '>التالي ← الملخص 📄</button>'
-      + (all ? '' : '<p class="note center" id="jHint">🔒 الزرار هيتفتح لما تخلص الشروحات كلها</p>')
-      + (cfg.video ? '<details class="jvopt"><summary>🎬 فيديو ملخص سريع للمادة (اختياري · ' + cfg.vlen + ')</summary><div class="jvid"><video id="jv" controls playsinline preload="none" poster="' + cfg.poster + '"><source src="' + cfg.video + '" type="video/mp4"></video></div></details>' : '');
+        return '<a class="jt' + (ok ? ' done' : at ? ' going' : '') + '" href="#board/' + id + '?j=' + sid + '"><span class="jt-n">' + (ok ? '✓' : i + 1) + '</span><span class="jt-t"><b>' + esc(l.title) + '</b><small>' + (ok ? 'خلصته ✅ · ' : '') + c + ' مشهد</small></span><span class="jt-go">' + (ok ? '↻' : '▶') + '</span></a>';
+      }).join('') + '</div></details>' : '');
     body.innerHTML = h;
-    if (all && !R.done[0]) { done(0); setTimeout(() => { App.confetti && App.confetti(60); beep('done'); }, 300); }
-    const nx = $('#jNext'); nx.onclick = () => { done(0); const v = $('#jv'); v && v.pause(); go(1); };
+    const v = $('#jv'), nx = $('#jNext'), hint = $('#jHint');
+    const unlock = celebrate => {
+      if (!nx.disabled) return; nx.disabled = false; nx.classList.add('pulse'); hint.textContent = 'برافو! دوس التالي 👇';
+      if (celebrate) { done(0); App.confetti && App.confetti(60); beep('done'); sayTip('برافو عليك 👏 خلصت الشرح كله! دوس «التالي» ونروح للملخص', 'cheer'); }
+    };
+    if (R.done[0]) unlock(false);
+    let last = 0;
+    v.addEventListener('loadedmetadata', () => { if (R.wt > 5 && R.wt < v.duration - 5) v.currentTime = R.wt; });
+    v.addEventListener('timeupdate', () => {
+      const du = v.duration || 1; $('#jvp').style.width = Math.min(100, v.currentTime / du * 100) + '%';
+      if (Date.now() - last > 4000) { last = Date.now(); R.wt = v.currentTime; Store.save(); }
+      if (v.currentTime >= du - 2) unlock(true);
+    });
+    v.addEventListener('ended', () => { R.wt = 0; Store.save(); unlock(true); });
+    nx.onclick = () => { done(0); v.pause(); go(1); };
     setTimeout(() => { const c = $('.jtip .char'); if (c) { App.sanadDress && App.sanadDress(c, App.sanadKind ? App.sanadKind(sid) : sid); App.Props && App.Props.put(c, 'stick'); } }, 100);
   }
 
@@ -106,7 +118,7 @@
   const TAPS = ['هيه! 😄 أنا جاهز للماراثون', 'خلي بالك من فائدة المسحوبات 😉 الشهور لآخر السنة', 'المخصص بعد المعدوم، متنساش 🛟', 'التقدير بالنسبة القديمة دايمًا 🏷️', 'قرض الشريك مش في حساب التوزيع 🤝', 'يلا بينا! 🏃💨', 'أنا بحب المحاسبة 🧾💕', 'دوس عليا تاني وأعملك حركة جديدة 🤸'];
   const SCRIPT = n => [
     { say: 'استنى استنى! ✋ ' + n + '…', mv: 'pop', fx: '❗' },
-    { say: 'كده إنت اتفرجت على شرحي للمنهج كله 🧑‍🏫، وقريت الملخص 📄، وسخّنت بـ 30 سؤال 🔥', mv: 'clap', fx: '👏' },
+    { say: 'كده إنت اتفرجت على شرحي على السبورة 🎬، وقريت الملخص 📄، وسخّنت بـ 30 سؤال 🔥', mv: 'clap', fx: '👏' },
     { say: 'يعني جسمك سخن ومخك صاحي… بس اللي جاي أكبر 😤', mv: 'stretch' },
     { say: 'ثانية واحدة… هغيّر هدومي وألبس لبس الماراثون 🏃', cos: 'run' },
     { say: 'تاداا! 🎽 دلوقتي لازم تجهّز نفسك… عشان داخلين <b>ماراثون الـ100 سؤال</b> 💪', mv: 'tada', fx: '🎊' },

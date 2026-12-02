@@ -98,7 +98,7 @@
     let h = '<div class="hero">' + Char.html('', 72) + '<div class="bubble">هنا <b>المراجعات النهائية</b> لكل المواد في مكان واحد. والنماذج النهائية لسه بتجهز، وهتفتح قرب الامتحانات للمشتركين 🔒</div></div>';
     subs.forEach(s => {
       h += '<div class="group-h">' + esc(s.name) + '</div><div class="group">';
-      if (App.journeyOf && App.journeyOf(s.id)) h += '<a class="row tap" href="#journey/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>رحلة المراجعة النهائية</b><small>🎬 فيديو ← 📄 ملخص ← 🔥 تسخين ← 🏃 ماراثون الـ100</small></span>' + icon('chev', 'chev') + '</a>';
+      if (App.journeyOf && App.journeyOf(s.id)) h += '<a class="row tap" href="#journey/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>رحلة المراجعة النهائية</b><small>🎬 شرح السبورة ← 📄 ملخص ← 🔥 تسخين ← 🏃 ماراثون الـ100</small></span>' + icon('chev', 'chev') + '</a>';
       if (s.final) h += '<a class="row tap" href="#final/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>المراجعة النهائية</b><small>ملخص شامل، الرسومات، وحاجات حتمًا هتيجي</small></span>' + icon('chev', 'chev') + '</a>';
       (s.models || []).forEach(m => {
         const n = m.n || m.qs.length;

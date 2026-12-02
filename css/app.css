@@ -1223,3 +1223,6 @@ button.mstation{text-align:start;width:100%;font:inherit;border:2px dashed var(-
 .jvopt .jvid{margin:10px 0 2px}
 @media (max-width:620px){.bd-t{font-size:.74em;min-width:0;width:100%}.bd-t th,.bd-t td{white-space:normal;padding:.24em .34em;line-height:1.35}.bd-l.tw{overflow-x:visible}}
 .bd-t th,.bd-t td{word-break:normal;overflow-wrap:normal}
+
+.jwb{position:relative;border-radius:18px;overflow:hidden;background:#f7f8fc;box-shadow:var(--shadow);margin:0 auto 14px;max-width:420px}
+.jwb video{display:block;width:100%;aspect-ratio:9/16;max-height:78vh;background:#f7f8fc;object-fit:contain}

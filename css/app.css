@@ -1342,3 +1342,20 @@ details.more[open]{padding-bottom:10px}
 .secflash{animation:secflash 2.4s ease 2;border-radius:8px}
 @keyframes secflash{0%,100%{background:transparent}30%{background:rgba(255,214,10,.35)}}
 #lessonText h2,#lessonText h3{scroll-margin-top:96px}
+
+/* ===== 3.52: أوراق التمارين في النماذج ===== */
+.ex-index{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ex-index a{padding:7px 12px;border-radius:999px;background:var(--fill,rgba(120,120,128,.12));color:inherit;text-decoration:none;font-size:13.5px;font-weight:600}
+.ex-index a small{opacity:.7;font-weight:500}
+.excard{margin:18px 0 12px;padding:16px;border-radius:18px;background:var(--bg2);box-shadow:var(--shadow);border:2px solid color-mix(in srgb,var(--accent) 35%,transparent);scroll-margin-top:80px}
+.ex-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:8px}
+.ex-h b{font-size:17px}.ex-h span{font-size:13px;opacity:.75;font-weight:600}
+.ex-prose{font-size:15px}
+.ex-prose table{font-size:13.5px}
+.ex-req{margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--orange) 12%,transparent)}
+.ex-req ol{margin:6px 0 0;padding-inline-start:22px}.ex-req li{margin:3px 0}
+.ex-tip{margin-top:10px;font-size:13px;opacity:.8}
+.exsep{margin:22px 0 10px;padding:12px 14px;border-radius:14px;background:var(--fill,rgba(120,120,128,.12));font-weight:700;scroll-margin-top:80px}
+.ex-fab{position:fixed;inset-inline-start:50%;transform:translateX(50%);bottom:calc(140px + env(safe-area-inset-bottom));z-index:40;padding:10px 16px;border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 22px rgba(0,0,0,.25);border:0;white-space:nowrap}
+.ex-fab[hidden]{display:none}
+@media (min-width:900px){.ex-fab{bottom:110px}}

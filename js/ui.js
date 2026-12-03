@@ -232,7 +232,8 @@
 
   /* ---------- عارض الملخصات (ماركداون مبسط) ---------- */
   function inline(s) {
-    return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<kbd>$1</kbd>');
+    /* النسب (5% · 12.5%) بتتعزل عشان ماتتقلبش «%5» جوه الكلام العربي */
+    return esc(s).replace(/(\d[\d,.]*\s?%)/g, '<bdi dir="ltr">$1</bdi>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`(.+?)`/g, '<kbd>$1</kbd>');
   }
   function md(src, hl) {
     const lines = String(src || '').split('\n'); let out = '', list = null, li = false, sub = false, tbl = null, pre = null, bq = null; const figs = [];

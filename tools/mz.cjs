@@ -153,7 +153,7 @@ async function build() {
     const F = {
       id: S.id, year: S.year, name: S.name, short: S.short, icon: S.icon, color: S.color, kind: S.kind, tools: S.tools || [], keys: S.keys, final: S.final, partial: S.partial, rewrite: S.rewrite, only: S.only,
       /* النماذج النهائية: كلها للمشتركين بس (مفيش ولا سؤال في المجاني) */
-      models: (S.models || []).map(m => ({ id: m.id, title: m.title, intro: m.intro, n: m.qs.length, open: m.open, qs: m.qs.slice(0, MODEL_FREE) })),
+      models: (S.models || []).map(m => ({ id: m.id, title: m.title, intro: m.intro, n: m.qs.length, open: m.open, ex: m.ex, qs: m.qs.slice(0, MODEL_FREE) })),
       lessons: S.lessons.map(l => isFree(l.id) ? Object.assign({}, l) : { id: l.id, title: l.title, source: l.source, exam: l.exam, track: l.track, summary: '', locked: true }),
       questions: S.questions.filter(q => isFree(q.l)), cards: S.cards.filter(c => isFree(c[2])), concepts: (S.concepts || []).filter(c => isFree(c.l)),
       essays: (S.essays || []).filter(e => isFree(e.l) || e.free),

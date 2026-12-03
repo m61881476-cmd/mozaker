@@ -21,31 +21,64 @@
     return '<a class="card tap modelcard mb" href="#model/' + s.id + '/' + m.id + '"><span class="mc-ic">📝</span><span style="flex:1"><b>نموذج: ' + esc(m.title) + '</b><span class="note" style="display:block">' + esc(sub) + '</span></span>' + icon('chev', 'chev') + '</a>';
   }).join('');
 
+  /* ---------- أوراق التمارين: كل تمرين بقصته وبياناته في جداول و«المطلوب»، قبل أسئلته على طول ---------- */
+  const exTag = q => { const x = /^\(([أبجدهو])\)/.exec(q[0]); return x ? x[1] : null; };
+  function exRanges(m) {
+    if (!m.ex) return null; const R = {}; let rest = null;
+    m.qs.forEach((q, i) => { const k = exTag(q); if (k && m.ex.some(e => e.k === k)) { const r = R[k] || (R[k] = { a: i, b: i }); r.b = i; } else { rest = rest || { a: i, b: i }; rest.b = i; } });
+    return { R, rest };
+  }
+  const exBody = e => '<div class="prose ex-prose">' + U.md(e.md) + '</div>' + (e.req && e.req.length ? '<div class="ex-req"><b>✍️ المطلوب (حلّه على ورقة الأول):</b><ol>' + e.req.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>' : '');
+  const exCard = (e, r) => '<div class="excard" id="ex-' + e.k + '"><div class="ex-h"><b>📋 التمرين (' + e.k + '): ' + esc(e.kind) + '</b><span>الأسئلة ' + (r.a + 1) + '–' + (r.b + 1) + '</span></div>' + exBody(e) + '<div class="ex-tip">✍️ امسك ورقة وقلم وحل المطلوب الأول، وبعدين جاوب الأسئلة اللي تحت وقارن بحلك.</div></div>';
+
   Router.on('model', (view, r) => {
     const f = find(r.args[0], r.args[1]); if (!f || !modelOpen(f.s, f.m) || (self.Sub && !Sub.vip())) return Router.go('finals', { replace: true });
     const { s, m } = f, all = m.n || m.qs.length, total = m.qs.length, locked = !m.full && total < all;
     const R = st(m.id), d = D();
     header(view, 'نموذج ' + s.short, { back: { to: 'subject/' + s.id, label: s.short } });
     const only = r.q.wrong === '1' && R.done;
-    let h = '<div class="card mb mdl-head"><div style="display:flex;gap:12px;align-items:center">' + Char.html('', 56) + '<div style="flex:1"><b>' + esc(m.title) + '</b><div class="note">' + esc(m.intro || '') + '</div></div></div>'
+    const XR = exRanges(m);
+    let h = '<div class="card mb mdl-head"><div style="display:flex;gap:12px;align-items:center">' + Char.html('', 56) + '<div style="flex:1"><b>' + esc(m.title) + '</b>' + (XR ? '<div class="note">' + m.ex.length + ' تمارين، وكل تمرين قبل أسئلته على طول:</div>' : '<div class="note">' + esc(m.intro || '') + '</div>') + '</div></div>'
+      + (XR ? '<div class="ex-index">' + m.ex.filter(e => XR.R[e.k]).map(e => '<a href="#" data-exgo="' + e.k + '">📋 (' + e.k + ') ' + esc(e.kind) + ' <small>س ' + (XR.R[e.k].a + 1) + '–' + (XR.R[e.k].b + 1) + '</small></a>').join('') + (XR.rest ? '<a href="#" data-exgo="rest">📝 قواعد <small>س ' + (XR.rest.a + 1) + '–' + (XR.rest.b + 1) + '</small></a>' : '') + '</div>' : '')
       + '<div class="mdl-how">اختار الإجابة الصح لكل سؤال: <b>(أ) (ب) (ج) (د)</b>. ماحدش هيقولك صح ولا غلط غير لما تدوس <b>«صحّح النموذج»</b> في الآخر، زي الامتحان بالظبط.</div></div>';
     if (R.done) {
       const pct = Math.round(R.last / total * 100), msg = pct >= 90 ? 'إيه ده! إنت جاهز للامتحان 🔥' : pct >= 75 ? 'حلو أوي 👏 راجع الغلط وهتقفلها' : pct >= 50 ? 'كويس، بس محتاج تراجع الغلط تحت كويس 💪' : 'ولا يهمك، ذاكر الفصول تاني وارجع حل النموذج 🤍';
       h += '<div class="card mb mdl-score">' + (pct >= 50 ? '<div class="medal m' + (pct >= 90 ? 1 : pct >= 75 ? 2 : 3) + '"><span>' + (pct >= 90 ? '🥇' : pct >= 75 ? '🥈' : '🥉') + '</span><small>' + (pct >= 90 ? 'ميدالية دهب' : pct >= 75 ? 'ميدالية فضة' : 'ميدالية برونز') + '</small></div>' : '') + '<div class="mdl-big">' + R.last + ' <small>من ' + total + '</small></div><div class="mdl-pct">' + pct + '%</div><div class="note">' + msg + (R.best > R.last ? ' · أحسن نتيجة ليك ' + R.best : '') + '</div>'
         + '<div class="btns mt"><a class="btn sm' + (only ? ' tint' : '') + '" href="#model/' + s.id + '/' + m.id + (only ? '' : '?wrong=1') + '">' + (only ? 'كل الأسئلة' : '❌ الغلط بس (' + (total - R.last) + ')') + '</a><button class="btn sm gray" id="mdlAgain">↻ حله من الأول</button></div></div>';
     }
+    const shownEx = {};
     h += '<div class="mdl-list">';
     m.qs.forEach((q, i) => {
       const a = R.a[i], ok = a === q[2];
       if (only && ok) return;
-      h += '<div class="qcard mdl-q' + (R.done ? (ok ? ' is-ok' : ' is-bad') : '') + '" data-i="' + i + '"><div class="q"><span class="mdl-n">' + (i + 1) + '</span>' + esc(q[0]) + '</div><div class="opts">'
+      if (XR) { const k = exTag(q), e = k && m.ex.find(x => x.k === k);
+        if (e && !shownEx[k]) { shownEx[k] = 1; h += exCard(e, XR.R[k]); }
+        else if (!e && !shownEx.rest) { shownEx.rest = 1; h += '<div class="exsep" id="ex-rest">📝 أسئلة على القواعد والقيود من المنهج كله (من غير تمرين) · س ' + (XR.rest.a + 1) + '–' + (XR.rest.b + 1) + '</div>'; } }
+      h += '<div class="qcard mdl-q' + (R.done ? (ok ? ' is-ok' : ' is-bad') : '') + '" data-i="' + i + '"' + (XR && exTag(q) ? ' data-ex="' + exTag(q) + '"' : '') + '><div class="q"><span class="mdl-n">' + (i + 1) + '</span>' + esc(q[0]) + '</div><div class="opts">'
         + q[1].map((o, k) => '<button class="opt' + (R.done ? (k === q[2] ? ' ok' : k === a ? ' bad' : '') : a === k ? ' sel' : '') + '" data-k="' + k + '"' + (R.done ? ' disabled' : '') + '><span class="k">' + L[k] + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>'
         + (R.done ? '<div class="mdl-fb">' + (ok ? '✓ صح' : a == null ? 'ماجاوبتش · الصح: <b>(' + L[q[2]] + ') ' + esc(q[1][q[2]]) + '</b>' : '✗ اخترت (' + L[a] + ') · الصح: <b>(' + L[q[2]] + ') ' + esc(q[1][q[2]]) + '</b>') + (q[3] ? '<div class="note">' + esc(q[3]) + '</div>' : '') + '<button class="btn sm tint qbtn" data-qb="' + i + '">🎬 اشرحلي على البورد</button></div>' : '') + '</div>';
     });
     h += '</div>';
     if (locked) h += Sub.wallHTML('باقي النموذج للمشتركين (' + (all - total) + ' سؤال)', 'دي أول ' + m.qs.length + ' أسئلة بس كتجربة. اشترك ويتفتحلك النموذج كامل بالتصحيح والشرح، ومعاه كل نماذج المواد التانية.');
     if (!R.done) h += '<div class="mdl-bar"><div class="mtrack" aria-hidden="true"><i id="mFill"></i><span class="mrun" id="mRun">' + Char.html('', 30) + '</span><b class="mflag">🏁</b></div><span id="mdlCnt"></span><button class="btn" id="mdlGo">صحّح النموذج</button></div>';
+    if (XR) h += '<button class="ex-fab" id="exFab" hidden></button>';
     view.insertAdjacentHTML('beforeend', h);
+    if (XR) {
+      $$('[data-exgo]', view).forEach(b => b.onclick = e => { e.preventDefault(); const t = $('#ex-' + b.dataset.exgo); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      /* زرار «بيانات التمرين» بيظهر وإنت بتحل أسئلة تمرين وورقته مش قدامك، ويفتحها في نافذة */
+      const fab = $('#exFab'); let cur = null;
+      const upd = () => {
+        const qs = [...view.querySelectorAll('.mdl-q[data-ex]')], mid = innerHeight * 0.45;
+        let k = null; for (const q of qs) { const b = q.getBoundingClientRect(); if (b.top < mid && b.bottom > 0) k = q.dataset.ex; if (b.top > mid) break; }
+        const card = k && $('#ex-' + k), vis = card && (() => { const b = card.getBoundingClientRect(); return b.bottom > 80 && b.top < innerHeight; })();
+        if (!k || vis) { fab.hidden = true; return; }
+        if (k !== cur) { cur = k; const e = m.ex.find(x => x.k === k); fab.innerHTML = '📋 بيانات التمرين (' + k + ')' + (e ? ' · ' + esc(e.kind) : ''); }
+        fab.hidden = false;
+      };
+      fab.onclick = () => { const e = m.ex.find(x => x.k === cur); if (!e) return; haptic(); U.sheet({ title: '📋 التمرين (' + e.k + '): ' + e.kind, body: exBody(e), doneText: 'رجوع للأسئلة', wide: true }); };
+      let tk = 0; const onS = () => { if (!tk) tk = requestAnimationFrame(() => { tk = 0; if (!document.body.contains(fab)) return removeEventListener('scroll', onS); upd(); }); };
+      addEventListener('scroll', onS, { passive: true }); setTimeout(upd, 300);
+    }
 
     const cnt = () => {
       const n = Object.keys(R.a).length, el = $('#mdlCnt'); if (el) el.innerHTML = 'جاوبت <b>' + n + '</b> من ' + m.qs.length;

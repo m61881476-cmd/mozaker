@@ -4,6 +4,8 @@
    node tools/mz.cjs build     ← يقرا content-src/ ويطلّع js/content/free.js (المجاني) و content/paid.mz (المتشفّر) و content/src.mz (المصادر متشفّرة)
    node tools/mz.cjs unpack    ← يفك content/src.mz لـ content-src/ (محتاج كلمة سر الأدمن)
    node tools/mz.cjs issue "الاسم" ABCD-EFGH [term|vip] [YYYY-MM-DD]  ← يطلّع كود
+   node tools/mz.cjs student "اسم الطالب الثلاثي" [term|vip] [YYYY-MM-DD]  ← كود شخصي SN-XXXX-XXXX بيفتح باسمه هو بس
+   node tools/mz.cjs students  ← قايمة الأكواد الشخصية (محفوظة في content-src/students.json، مش بتترفع)
    كلمة السر من MZ_PASS أو من ملف .mz-secret (مش بيترفع على GitHub) */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const L = require('../js/license.js');
@@ -102,8 +104,28 @@ async function makeVanities(Kb, vsalt) {
   /* نادية جمال (عربي أو إنجليزي): VIP لحد آخر الترم + مادة العلوم السياسية (زي هاجر) */
   const ND = ['ناديهجمال', 'ناديةجمال', 'نادياجمال'].concat(combos(['nadia', 'nadya', 'nadiaa', 'nadeia', 'nadiya', 'nadiah', 'nadyah', 'nadea'], ['gamal', 'jamal', 'gamall', 'gammal', 'gmal', 'gamel', 'jamall']));
   for (const n of ND) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'nadiag', label: 'نادية ⭐', exp: '2027-02-28' }, vsalt));
+  /* الأكواد الشخصية: الكود + الاسم الأول والأخير بتوع الطالب، غير كده مابيفتحش */
+  for (const st of readStudents()) vanity.push(await L.makeVanity(st.code, studentKey(st.name), { K: Kb, plan: st.plan, who: 'st', label: L.firstName(st.name) + (st.plan === 'vip' ? ' ⭐' : ''), exp: st.exp || null }, vsalt));
   return vanity.sort(() => Math.random() - 0.5); // ترتيب عشوائي
 }
+const STUDENTS = path.join(SRC, 'students.json');
+const readStudents = () => fs.existsSync(STUDENTS) ? JSON.parse(fs.readFileSync(STUDENTS, 'utf8')) : [];
+/** مفتاح الطالب: الاسم الأول + الأخير لازقين بعد التوحيد (زي ما tryVanity بيجرّب) */
+const studentKey = name => { const w = L.normName(name).split(' ').filter(Boolean); return w.length > 1 ? w[0] + w[w.length - 1] : w[0]; };
+async function studentCmd() {
+  const name = (process.argv[3] || '').trim(), plan = process.argv[4] === 'vip' ? 'vip' : 'term', exp = process.argv[5] || '2027-02-28';
+  if (L.normName(name).split(' ').length < 2) throw new Error('اكتب اسم الطالب الأول والأخير على الأقل: node tools/mz.cjs student "أحمد محمد علي" [term|vip]');
+  const list = readStudents(), key = studentKey(name);
+  const old = list.find(x => studentKey(x.name) === key);
+  if (old) console.log('⚠️ فيه كود قبل كده لنفس الاسم (' + old.name + '): ' + old.code + ' ← هيتعمل كود جديد وكمان القديم هيفضل شغال.');
+  let code; do { const b = require('crypto').randomBytes(8); let x = ''; for (const c of b) x += CODE_ABC[c & 31]; code = 'SN-' + x.slice(0, 4) + '-' + x.slice(4, 8); } while (list.some(x => x.code === code));
+  list.push({ name, code, plan, exp, at: new Date().toISOString().slice(0, 10) });
+  fs.writeFileSync(STUDENTS, JSON.stringify(list, null, 1) + '\n');
+  await vanityCmd();
+  console.log('\n✅ كود ' + (plan === 'vip' ? 'VIP' : 'الترم') + ' لـ «' + name + '»:  ' + code);
+  console.log('\n--- ابعته للطالب كده ---\nأهلًا ' + L.firstName(name) + ' 👋 اشتراكك في مذاكِر اتفعّل ✅\n1) افتح التطبيق ← الاشتراك\n2) اكتب اسمك: ' + name + '\n3) الصق الكود: ' + code + '\n4) دوس «فعّل»\nالكود ده باسمك إنت بس، ماحدش غيرك يقدر يفتحه 🔒');
+}
+async function studentsCmd() { const l = readStudents(); if (!l.length) return console.log('لسه مفيش أكواد شخصية.'); l.forEach((x, i) => console.log((i + 1) + '. ' + x.name + ' · ' + x.code + ' · ' + (x.plan === 'vip' ? 'VIP' : 'ترم') + ' · لحد ' + x.exp + ' · ' + x.at)); }
 async function vanityCmd() {
   const s = await secrets(), k = s.keys;
   k.vanity = await makeVanities(L.b64u.enc(s.K), k.vsalt);
@@ -262,4 +284,4 @@ on conflict (serial) do nothing;
   console.log('اتعمل: content-src/supabase/setup.sql و codes.csv (' + rows.length + ' كود)');
 }
 
-({ init, build, unpack, issue, assets: () => assets(), vanity: vanityCmd, supa: supaCmd }[cmd] || (async () => console.log('الأوامر: init | build | unpack | issue')))().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
+({ init, build, unpack, issue, assets: () => assets(), vanity: vanityCmd, supa: supaCmd, student: studentCmd, students: studentsCmd }[cmd] || (async () => console.log('الأوامر: init | build | unpack | issue')))().catch(e => { console.error('✗ ' + e.message); process.exit(1); });

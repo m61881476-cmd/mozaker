@@ -60,7 +60,7 @@
     final: ['🏁', 'المراجعة النهائية', 'الملخص الشامل والرسومات وحاجات حتمًا هتيجي', s => '#final/' + s.id],
     subject: ['📚', 'مراجعة سريعة على كل الدروس', 'اقرا «ملخص الملخص» في آخر كل درس', s => '#subject/' + s.id],
     recite: ['🎤', 'سمّعلي المقالي', 'قول الإجابات بصوتك وشوف نسيت إيه', s => '#recite/' + s.id],
-    mock: ['⏱️', 'امتحان تجريبي (30 سؤال)', 'بوقت، والتصحيح في الآخر', s => '#quiz?s=' + s.id + '&n=30&mode=exam&go=1'],
+    mock: ['⏱️', 'امتحان تجريبي (20 سؤال)', 'بوقت، والتصحيح في الآخر', s => '#quiz?s=' + s.id + '&n=20&mode=exam&go=1'],
     weak: ['🎯', 'الدروس اللي غلطت فيها', 'عيد امتحان الدروس الضعيفة', s => '#subject/' + s.id],
     night: ['🌙', 'ليلة الامتحان', 'مراجعة خفيفة وبعدين نام بدري', s => s.final ? '#final/' + s.id : App.reciteItems && App.reciteItems(s.id).open.length ? '#recite/' + s.id + '?mode=night' : '#subject/' + s.id]
   };
@@ -353,7 +353,7 @@
   App.Lock = Lock;
 
   /* ---------- التشغيل ---------- */
-  App.VERSION = '3.49.0';
+  App.VERSION = '3.50.0';
   App.after = (fresh) => {
     App.refreshSubjects(); App.migrate();
     document.removeEventListener('keydown', Lock.keyH);

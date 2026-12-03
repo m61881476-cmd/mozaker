@@ -1283,3 +1283,42 @@ button.mstation{text-align:start;width:100%;font:inherit;border:2px dashed var(-
 .gc-weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .gc-weak .chip{font-size:12.5px}
 .gc-f{font-size:12px;opacity:.75;margin-top:8px}
+
+/* ===== 3.50: نظام الخطوة الجاية (رئيسية بسيطة · 3 خطوات للدرس · تشجيع) ===== */
+.nxcard{display:flex;align-items:center;gap:12px;padding:16px;border-radius:20px;background:linear-gradient(135deg,var(--accent) 0%,#7c5cff 100%);color:#fff;box-shadow:0 10px 28px rgba(91,63,214,.28)}
+.nxcard .char{flex:none}
+.nxcard .nx-b{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.nxcard .nx-k{font-size:12.5px;font-weight:700;opacity:.9}
+.nxcard b{font-size:18px;line-height:1.35}
+.nxcard .note{color:rgba(255,255,255,.85);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nxcard .nx-go{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--accent);font-size:18px;animation:jpPulse 1.8s ease-in-out infinite}
+.nx-dots{display:flex;align-items:center;gap:4px;margin-top:4px}
+.nx-dots i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:rgba(255,255,255,.18)}
+.nx-dots i.ok{background:#22c55e;color:#fff}.nx-dots i.now{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.nx-dots u{width:10px;height:2px;background:rgba(255,255,255,.4);text-decoration:none}
+.nx-dots small{margin-inline-start:6px;font-size:11.5px;opacity:.85}
+.nxcard.done{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.todayline{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13.5px;margin:-4px 0 14px;opacity:.85}
+details.more{margin:14px 0;border-radius:16px;background:var(--bg2);box-shadow:var(--shadow);padding:2px 12px}
+details.more>summary{cursor:pointer;padding:12px 2px;font-weight:700;font-size:15px;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"▾";float:left;opacity:.6}
+details.more[open]>summary::after{content:"▴"}
+details.more[open]{padding-bottom:10px}
+.steps3 .st-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.steps3 .st-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.steps3 .st{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:14px;background:var(--fill,rgba(120,120,128,.1));color:inherit;text-decoration:none}
+.steps3 .st-i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:var(--bg2)}
+.steps3 .st-t{font-size:12.5px;font-weight:600;line-height:1.35}
+.steps3 .st small{font-size:11px;opacity:.7}
+.steps3 .st.ok .st-i{background:#22c55e;color:#fff}
+.steps3 .st.now{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.steps3 .st-go{margin-top:12px}
+.stepdone{text-align:center}.stepdone .bigcheck{margin:0 auto 6px}
+.stepdone.retry{border:2px dashed var(--orange)}
+/* القايمة بقت تحت «يلا نذاكر»: أصغر عشان ماتسرقش العين */
+.mtiles{gap:8px;margin-bottom:14px}
+.mtile{padding:10px 6px!important;min-height:0!important}
+.mtile .mt-ic{font-size:24px!important}
+.mtile b{font-size:13.5px}
+.mtile small{font-size:11px}

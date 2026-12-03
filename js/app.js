@@ -146,6 +146,56 @@
   const ring = (p, s = 44, c) => p >= 0.995 ? '<span class="ring done" style="--p:100;--s:' + s + 'px;--c:#22c55e" title="100%"><span>✓</span></span>'
     : '<span class="ring" style="--p:' + Math.round(p * 100) + ';--s:' + s + 'px' + (c ? ';--c:' + c : '') + '"><span>' + Math.round(p * 100) + '</span></span>';
 
+  /* ---------- «الخطوة الجاية»: كل درس 3 خطوات ثابتة: 📖 الملخص ← 🎬 الشرح على البورد ← 📝 امتحان 20 سؤال ---------- */
+  function lessonSteps(lid) {
+    const l = LESSONS[lid], d = D(); if (!l) return [];
+    const run = (d.examRuns || {})[lid], hasQ = questionsOf(null, lid).length > 0, hasB = !!(App.Board && App.Board.has(lid));
+    const st = [{ k: 'read', ic: '📖', t: 'اقرا الملخص', m: 10, done: !!((d.readEnd || {})[lid] || d.lessonsDone[lid] || (run && run.times)), href: '#lesson/' + lid + '?go=read' }];
+    if (hasB) st.push({ k: 'board', ic: '🎬', t: 'اتفرج على الشرح على البورد', m: Math.max(5, Math.round(App.Board.count(lid) * 0.9)), done: !!((d.board || {})[lid] && d.board[lid].done), href: '#board/' + lid });
+    if (hasQ) st.push({ k: 'exam', ic: '📝', t: 'امتحان الدرس (' + App.N_LESSON + ' سؤال)', m: 15, done: !!(run && run.best >= 0.7), tried: !!(run && run.times), href: '#exam/' + lid });
+    return st;
+  }
+  const lessonDoneAll = lid => { const st = lessonSteps(lid); return !!D().lessonsDone[lid] || (st.length > 0 && st.every(x => x.done)); };
+  function studyLessons(s) { return s.lessons.filter(l => !l.locked && l.id !== s.final && !l.only); }
+  /** الخطوة الجاية للطالب: يكمّل الدرس اللي كان فيه، وإلا أول درس مش خالص في المادة اللي امتحانها أقرب */
+  function nextStep(sid) {
+    const d = D(), ex = upcomingExams(), subs = SUBJ.filter(s => !s.custom && !s.only && studyLessons(s).length);
+    if (!subs.length) return null;
+    const pickIn = s => { for (const l of studyLessons(s)) { if (lessonDoneAll(l.id)) continue; const st = lessonSteps(l.id), i = st.findIndex(x => !x.done); if (i < 0) continue; return { s, l, st, i, step: st[i] }; } return null; };
+    if (sid) { const s = S(sid); return s ? pickIn(s) || { s, all: true } : null; }
+    const last = d.lastLesson && LESSONS[d.lastLesson];
+    if (last && !lessonDoneAll(last.id) && subs.includes(S(last.s))) { const st = lessonSteps(last.id), i = st.findIndex(x => !x.done); if (i >= 0) return { s: S(last.s), l: last, st, i, step: st[i] }; }
+    /* بعد ما يخلّص درس: يكمّل في نفس المادة الأول، وبعدها المادة اللي امتحانها أقرب */
+    const order = (last ? [S(last.s)] : []).concat(ex.map(e => S(e.subject)).filter(s => s && subs.includes(s)), subs);
+    for (const s of order) { if (!s) continue; const r = pickIn(s); if (r) return r; }
+    return { all: true };
+  }
+  function nextStepHTML(opts) {
+    const o = opts || {}, n = nextStep(o.sid); if (!n) return '';
+    if (n.all) return '<a class="card tap nxcard done mb" href="#finals">' + Char.html('', 56) + '<span class="nx-b"><span class="nx-k">🏆 خلصت كل الدروس!</span><b>يلا على المراجعة النهائية</b><span class="note">' + App.N_FINAL + ' سؤال بشكل الامتحان</span></span><span class="nx-go">▶</span></a>';
+    const dots = n.st.map((x, i) => '<i class="' + (x.done ? 'ok' : i === n.i ? 'now' : '') + '" title="' + esc(x.t) + '">' + (x.done ? '✓' : x.ic) + '</i>').join('<u></u>');
+    return '<a class="card tap nxcard mb" href="' + n.step.href + '">' + Char.html('', 56)
+      + '<span class="nx-b"><span class="nx-k">' + esc(o.kicker || ('🎯 يلا نذاكر · ' + n.step.m + ' دقايق بس')) + '</span>'
+      + '<b>' + n.step.ic + ' ' + esc(n.step.t) + '</b>'
+      + '<span class="note">' + esc(n.s.short || n.s.name) + ' · ' + esc(n.l.title) + '</span>'
+      + '<span class="nx-dots">' + dots + '<small>الخطوة ' + (n.i + 1) + ' من ' + n.st.length + '</small></span></span>'
+      + '<span class="nx-go">▶</span></a>';
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#enoughBtn')) try { sessionStorage.setItem('mz:bye', Date.now()); } catch (x) {} });
+  /** رسالة سند: صغيرة ومشجّعة (خطوة صغيرة، رجوع بعد غياب، سلسلة، امتحان قرّب) */
+  function sanadNudge() {
+    const d = D(), n = esc(nick(d) || 'يا بطل'), st = streakNow(), mins = (d.days[today()] || {}).min || 0, ex = upcomingExams()[0];
+    let bye = 0; try { bye = +sessionStorage.getItem('mz:bye') || 0; } catch (x) {}
+    if (bye && Date.now() - bye < 36e5) return 'شطور يا ' + n + '! 💙 كده كفاية النهارده، ارتاح. السلسلة اتحفظت 🔥 وأشوفك بكرة نكمّل خطوة.';
+    const away = Object.keys(d.days).length ? E.daysBetween(new Date(Object.keys(d.days).sort().pop()), new Date()) : 0;
+    if (ex) { const left = E.daysBetween(new Date(), new Date(ex.date)), s = S(ex.subject); if (left >= 0 && left <= 7) return left === 0 ? 'امتحان <b>' + esc(s ? s.short : '') + '</b> النهارده! مراجعة خفيفة وبس، وإنت قدها 💪' : 'فاضل <b>' + left + (left === 1 ? ' يوم' : ' أيام') + '</b> على امتحان ' + esc(s ? s.short : '') + '. كل خطوة دلوقتي بتفرق 🎯'; }
+    if (away >= 3) return 'وحشتني يا ' + n + '! 💙 مش مهم اللي فات. نبدأ بحاجة خفيفة، <b>5 دقايق بس</b>؟';
+    if (mins >= (d.settings.goal || 30)) return 'خلصت هدف النهارده 👏 أي حاجة زيادة دي بونص، ولو تعبت ارتاح، إنت عملت اللي عليك.';
+    if (st >= 2) return 'سلسلة <b>' + st + ' أيام</b> ورا بعض 🔥 خطوة واحدة النهارده وتفضل شغالة.';
+    if (mins > 0) return 'شغال حلو النهارده 👌 يلا الخطوة اللي بعدها؟';
+    return greeting() + ' يا ' + n + '! 👋 مش لازم تذاكر كتير. <b>خطوة واحدة صغيرة</b> النهارده أحسن من ولا حاجة. يلا؟';
+  }
+
   /* ---------- الرئيسية ---------- */
   function homeBubble() {
     const d = D(), due = dueCards().length, ex = upcomingExams()[0], st = streakNow(), mins = (d.days[today()] || {}).min || 0;
@@ -170,37 +220,41 @@
     const exs = upcomingExams();
     const p = plan(); const todayItems = p[today()] || [];
     const weak = E.weakness(d.attempts.filter(a => LESSONS[a.l]).map(a => ({ subject: a.s, lesson: a.l, ok: a.ok, t: a.t })), { min: 3 }).filter(w => w.score < 0.7).slice(0, 3);
-    let html = '<div class="hero">' + Char.html('', 86) + '<div class="bubble" id="homeBubble">' + homeBubble() + '</div></div>';
-    html += '<form class="ask" id="askForm" role="search"><input id="askIn" placeholder="قولّي عايز تعمل إيه… «امتحني 10 أسئلة»" autocomplete="off" enterkeyhint="send" aria-label="اكتب طلبك"><button class="send" aria-label="إرسال">' + icon('send') + '</button></form>';
-    html += '<div class="chips">' + (BUILT.length ? ['ذاكرلي', 'امتحني 10 أسئلة', 'إيه أهم الأسئلة المتوقعة؟', 'وريني الرسومات', 'قسملي خطة', 'مراجعة نهائية'] : ['عايز أراجع', 'امتحني 10 أسئلة', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'شغل بومودورو']).map(t => '<button class="chip" data-say="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
-    html += '<div class="stats3">'
+    let html = '<div class="hero">' + Char.html('', 86) + '<div class="bubble" id="homeBubble">' + (BUILT.length ? sanadNudge() : homeBubble()) + '</div></div>';
+    let more = '';
+    if (BUILT.length) html += nextStepHTML() + '<div class="todayline"><span>🔥 <b>' + st + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + ' ورا بعض</span><span>⏱ <b>' + mins + '</b> من ' + goal + ' دقيقة النهارده</span>' + (exs[0] && S(exs[0].subject) ? '<span>📅 ' + esc(S(exs[0].subject).short) + ' بعد <b>' + E.daysBetween(new Date(), new Date(exs[0].date)) + '</b> يوم</span>' : '') + '</div>';
+
+    more += '<form class="ask" id="askForm" role="search"><input id="askIn" placeholder="قولّي عايز تعمل إيه… «امتحني 10 أسئلة»" autocomplete="off" enterkeyhint="send" aria-label="اكتب طلبك"><button class="send" aria-label="إرسال">' + icon('send') + '</button></form>';
+    more += '<div class="chips">' + (BUILT.length ? ['ذاكرلي', 'امتحني 10 أسئلة', 'إيه أهم الأسئلة المتوقعة؟', 'وريني الرسومات', 'قسملي خطة', 'مراجعة نهائية'] : ['عايز أراجع', 'امتحني 10 أسئلة', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'شغل بومودورو']).map(t => '<button class="chip" data-say="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
+    more += '<div class="stats3">'
       + (due || !newCards().length ? '<a class="stat" href="#review">' + icon('cards', 'c-blue') + '<span class="n">' + due + '</span><span class="l">بطاقة مستحقة</span></a>' : '<a class="stat" href="#review?mode=new">' + icon('cards', 'c-blue') + '<span class="n">' + newCards().length + '</span><span class="l">بطاقة جديدة</span></a>')
       + '<a class="stat" href="#stats">' + icon('flame', 'c-orange') + '<span class="n">' + st + '</span><span class="l">يوم ورا بعض</span></a>'
       + '<a class="stat" href="#plan?tab=timer"><span class="ring" style="--p:' + Math.min(100, Math.round(mins / goal * 100)) + ';--s:44px;--c:var(--green)"><span>' + mins + '</span></span><span class="l">من ' + goal + ' دقيقة</span></a></div>';
-    if (SUBJ.some(x => x.final)) html += '<a class="card tap finalcard mb" href="#finals">' + Char.html('', 46) + '<span style="flex:1"><b>🏁 المراجعات النهائية</b><span class="note" style="display:block">مراجعة كل مادة في مكان واحد، والنماذج النهائية قريب.</span></span>' + icon('chev', 'chev') + '</a>';
+    if (SUBJ.some(x => x.final)) more += '<a class="card tap finalcard mb" href="#finals">' + Char.html('', 46) + '<span style="flex:1"><b>🏁 المراجعات النهائية</b><span class="note" style="display:block">مراجعة كل مادة في مكان واحد، والنماذج النهائية قريب.</span></span>' + icon('chev', 'chev') + '</a>';
     if (!SUBJ.length) html += '<div class="card mb startcard"><div style="display:flex;gap:12px;align-items:center">' + Char.html('', 60) + '<div style="flex:1"><b>يلا نبدأ! ضيف أول مادة</b><div class="note">اكتب اسم المادة، وبعدين ضيف محاضراتها: العنوان والشرح أو الملخص بتاعك. بعدها تقدر تعمل بطاقات وأسئلة وتمتحن نفسك وتبعت امتحانات لصحابك.</div></div></div><button class="btn block mt" data-addsubj>' + icon('plus') + 'ضيف مادة</button></div>';
     if (exs.length) {
-      html += '<div class="group-h">الامتحانات الجاية <a href="#plan?tab=exams">الكل</a></div><div class="group">';
-      exs.slice(0, 3).forEach(e => { const s = S(e.subject), left = E.daysBetween(new Date(), new Date(e.date)); html += '<a class="row tap" href="#subject/' + e.subject + '"><span class="countdown"><span class="d"><b>' + left + '</b><small>' + (left === 1 ? 'يوم' : 'أيام') + '</small></span></span><span class="tx"><b>' + esc((e.kind || 'امتحان') + ' ' + (s ? s.name : '')) + '</b><small>' + esc(E.prettyDate(e.date)) + (e.time ? ' — الساعة ' + esc(e.time) : '') + (e.note ? ' — ' + esc(e.note) : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; });
-      html += '</div>';
+      more += '<div class="group-h">الامتحانات الجاية <a href="#plan?tab=exams">الكل</a></div><div class="group">';
+      exs.slice(0, 3).forEach(e => { const s = S(e.subject), left = E.daysBetween(new Date(), new Date(e.date)); more += '<a class="row tap" href="#subject/' + e.subject + '"><span class="countdown"><span class="d"><b>' + left + '</b><small>' + (left === 1 ? 'يوم' : 'أيام') + '</small></span></span><span class="tx"><b>' + esc((e.kind || 'امتحان') + ' ' + (s ? s.name : '')) + '</b><small>' + esc(E.prettyDate(e.date)) + (e.time ? ' — الساعة ' + esc(e.time) : '') + (e.note ? ' — ' + esc(e.note) : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; });
+      more += '</div>';
       const e0 = exs[0], s0 = S(e0.subject), sc0 = E.examScope(e0.kind), sc1 = sc0 === 'mid' && s0 && !hasMid(s0.id) ? 'all' : sc0, ns = s0 ? questionsOf(s0.id).filter(q => q.star && (sc1 === 'all' || inSc(q.l, sc1))).length : 0;
     }
-    html += '<div class="group-h">خطة النهارده <a href="#plan">الجدول</a></div><div class="group">';
-    if (due) html += '<a class="row tap" href="#review"><span class="ic bg-blue">' + icon('cards') + '</span><span class="tx"><b>راجع البطاقات المستحقة</b><small>' + due + ' بطاقة — حوالي ' + Math.max(1, Math.round(due * 0.25)) + ' دقيقة</small></span>' + icon('chev', 'chev') + '</a>';
+    more += '<div class="group-h">خطة النهارده <a href="#plan">الجدول</a></div><div class="group">';
+    if (due) more += '<a class="row tap" href="#review"><span class="ic bg-blue">' + icon('cards') + '</span><span class="tx"><b>راجع البطاقات المستحقة</b><small>' + due + ' بطاقة — حوالي ' + Math.max(1, Math.round(due * 0.25)) + ' دقيقة</small></span>' + icon('chev', 'chev') + '</a>';
     todayItems.slice(0, 6).forEach(it => {
       const s = S(it.subject);
-      if (it.type === 'lesson') { const l = LESSONS[it.lesson]; html += '<a class="row tap" href="#lesson/' + l.id + '">' + subjIcon(s) + '<span class="tx"><b>' + esc(l.title) + '</b><small>' + esc(s.name) + ' — ' + Math.round(lessonProgress(l.id) * 100) + '%</small></span>' + icon('chev', 'chev') + '</a>'; }
-      else html += '<a class="row tap" href="' + (s.final ? '#final/' + s.id : '#subject/' + s.id) + '">' + '<span class="ic bg-red">' + icon('target') + '</span><span class="tx"><b>مراجعة شاملة وامتحان تجريبي</b><small>' + esc(s.name) + ' — الامتحان قرب</small></span>' + icon('chev', 'chev') + '</a>';
+      if (it.type === 'lesson') { const l = LESSONS[it.lesson]; more += '<a class="row tap" href="#lesson/' + l.id + '">' + subjIcon(s) + '<span class="tx"><b>' + esc(l.title) + '</b><small>' + esc(s.name) + ' — ' + Math.round(lessonProgress(l.id) * 100) + '%</small></span>' + icon('chev', 'chev') + '</a>'; }
+      else more += '<a class="row tap" href="' + (s.final ? '#final/' + s.id : '#subject/' + s.id) + '">' + '<span class="ic bg-red">' + icon('target') + '</span><span class="tx"><b>مراجعة شاملة وامتحان تجريبي</b><small>' + esc(s.name) + ' — الامتحان قرب</small></span>' + icon('chev', 'chev') + '</a>';
     });
-    if (!due && !todayItems.length) html += '<div class="row noicon"><span class="tx"><b>مفيش حاجة متجدولة</b><small>ضيف مواعيد امتحاناتك وأنا أوزعلك الدروس على الأيام. أو اختار درس من المواد.</small></span><a class="btn sm tint" href="#plan?tab=exams">ضيف امتحان</a></div>';
-    html += '</div>';
+    if (!due && !todayItems.length) more += '<div class="row noicon"><span class="tx"><b>مفيش حاجة متجدولة</b><small>ضيف مواعيد امتحاناتك وأنا أوزعلك الدروس على الأيام. أو اختار درس من المواد.</small></span><a class="btn sm tint" href="#plan?tab=exams">ضيف امتحان</a></div>';
+    more += '</div>';
     if (weak.length) {
-      html += '<div class="group-h">محتاج تركز على</div><div class="group">';
-      weak.forEach(w => { const l = LESSONS[w.lesson]; if (!l) return; html += '<a class="row tap" href="#exam/' + l.id + '"><span class="ic bg-orange">' + icon('target') + '</span><span class="tx"><b>' + esc(l.title) + '</b><small>' + esc(S(l.s).short) + ' — صح ' + w.ok + ' من ' + w.n + '</small></span><span class="pill orange">' + Math.round(w.acc * 100) + '%</span></a>'; });
-      html += '</div>';
+      more += '<div class="group-h">محتاج تركز على</div><div class="group">';
+      weak.forEach(w => { const l = LESSONS[w.lesson]; if (!l) return; more += '<a class="row tap" href="#exam/' + l.id + '"><span class="ic bg-orange">' + icon('target') + '</span><span class="tx"><b>' + esc(l.title) + '</b><small>' + esc(S(l.s).short) + ' — صح ' + w.ok + ' من ' + w.n + '</small></span><span class="pill orange">' + Math.round(w.acc * 100) + '%</span></a>'; });
+      more += '</div>';
     }
     if (SUBJ.length) html += '<div class="group-h">المواد <a href="#subjects">الكل</a></div><div class="subjects">' + SUBJ.map(subjCard).join('') + '</div>';
-    html += '<div class="group"><a class="row tap" href="#notes"><span class="ic bg-yellow">' + icon('note') + '</span><span class="tx"><b>ملاحظاتي</b><small>' + d.notes.length + ' ملاحظة</small></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#stats"><span class="ic bg-purple">' + icon('chart') + '</span><span class="tx"><b>تقدمي ونقط ضعفي</b></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#chat"><span class="ic bg-teal">' + icon('chat') + '</span><span class="tx"><b>كلّم ' + esc(d.charName) + '</b><small>اسأله بالعامية</small></span>' + icon('chev', 'chev') + '</a></div>';
+    more += '<div class="group"><a class="row tap" href="#notes"><span class="ic bg-yellow">' + icon('note') + '</span><span class="tx"><b>ملاحظاتي</b><small>' + d.notes.length + ' ملاحظة</small></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#stats"><span class="ic bg-purple">' + icon('chart') + '</span><span class="tx"><b>تقدمي ونقط ضعفي</b></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#chat"><span class="ic bg-teal">' + icon('chat') + '</span><span class="tx"><b>كلّم ' + esc(d.charName) + '</b><small>اسأله بالعامية</small></span>' + icon('chev', 'chev') + '</a></div>';
+    if (more) html += BUILT.length ? '<details class="more"><summary>🧰 حاجات تانية (البطاقات، الخطة، اسأل سند…)</summary>' + more + '</details>' : more;
     view.insertAdjacentHTML('beforeend', html);
     view.querySelector('[data-go]').onclick = () => Router.go('settings');
     $('#askForm').onsubmit = e => { e.preventDefault(); const v = $('#askIn').value.trim(); if (v) { App.pendingSay = v; Router.go('chat'); } };
@@ -354,13 +408,20 @@
     const nc = cardsOf(null, l.id).length, nq = questionsOf(null, l.id).length, idx = s.lessons.indexOf(l);
     let html = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:-6px 0 12px"><span class="pill acc">' + esc(s.name) + '</span>' + (l.source ? '<span class="pill">' + esc(l.source) + '</span>' : '') + '</div>';
     const isFinal = s.final === l.id, canTeach = !!(l.summary && /^##\s/m.test(l.summary));
+    const steps = !isFinal && !s.custom && !s.only ? lessonSteps(l.id) : [];
+    if (steps.length > 1) { const ni = steps.findIndex(x => !x.done), all = ni < 0;
+      html += '<div class="card steps3 mb"><div class="st-h"><b>' + (all ? '✅ خلصت الدرس ده كله' : 'ذاكر الدرس ده في ' + steps.length + ' خطوات') + '</b><small>' + steps.filter(x => x.done).length + ' من ' + steps.length + '</small></div><div class="st-row">'
+        + steps.map((x, i) => '<a class="st' + (x.done ? ' ok' : i === ni ? ' now' : '') + '" href="' + x.href + '"><span class="st-i">' + (x.done ? '✓' : x.ic) + '</span><span class="st-t">' + esc(x.t) + '</span><small>' + (x.done ? 'خلصت' : '~' + x.m + ' د') + '</small></a>').join('') + '</div>'
+        + (all ? '' : '<a class="btn block st-go" href="' + steps[ni].href + '">' + (ni === 0 ? 'يلا نبدأ: ' : 'الخطوة الجاية: ') + steps[ni].ic + ' ' + esc(steps[ni].t) + '</a>') + '</div>'; }
     html += videoHTML(l.id);
     if (isFinal && App.journeyCard) html += App.journeyCard(s);
     if (isFinal) html += '<a class="btn block mb" href="#final/' + s.id + '">🏁 افتح صفحة المراجعة النهائية (رسومات وماراثون وامتحان)</a>';
-    else if (canTeach) html += '<a class="card tap teachcard mb" href="#teach/' + l.id + '">' + Char.html('', 46) + '<span style="flex:1"><b>🎓 ذاكر معايا الدرس ده</b><span class="note" style="display:block">' + esc(d.charName) + ' يشرحهولك حتة حتة ويسألك بعد كل جزء.</span></span>' + icon('chev', 'chev') + '</a>';
-    html += l.summary && l.summary.trim() ? '<article class="card prose">' + md(l.summary, r.q.hl) + '</article>' : '<div class="empty" style="padding:16px 0">' + Char.html('', 70) + '<p>المحاضرة دي لسه فاضية. اضغط ✏️ فوق واكتب الشرح أو الملخص.</p></div>';
+    let teachHTML = '';
+    if (!isFinal && canTeach) teachHTML = '<a class="card tap teachcard mb" href="#teach/' + l.id + '">' + Char.html('', 46) + '<span style="flex:1"><b>🎓 ذاكر معايا الدرس ده</b><span class="note" style="display:block">' + esc(d.charName) + ' يشرحهولك حتة حتة ويسألك بعد كل جزء.</span></span>' + icon('chev', 'chev') + '</a>';
+    html += l.summary && l.summary.trim() ? '<article class="card prose" id="lessonText">' + md(l.summary, r.q.hl) + '</article><div id="readEnd"></div>' : '<div class="empty" style="padding:16px 0">' + Char.html('', 70) + '<p>المحاضرة دي لسه فاضية. اضغط ✏️ فوق واكتب الشرح أو الملخص.</p></div>';
     if (App.Board && App.Board.has(l.id)) html += '<a class="boardbar tap" href="#board/' + l.id + '" id="boardBar"><span><b>🎬 عايز شرح على البورد؟</b><span class="s">' + esc(d.charName) + ' يكتب ويرسم ويشرح بصوته، خطوة خطوة (' + App.Board.count(l.id) + ' مشاهد)</span></span><span class="go">' + icon('play') + '</span></a>';
-    if (App.reciteCard && !s.custom && !l.locked) html += App.reciteCard(s, isFinal ? null : l.id);
+    const extraWays = teachHTML + (App.reciteCard && !s.custom && !l.locked ? App.reciteCard(s, isFinal ? null : l.id) : '');
+    if (extraWays) html += steps.length > 1 ? '<details class="more mb"><summary>🧩 طرق تانية تذاكر بيها الدرس (اختياري)</summary>' + extraWays + '</details>' : extraWays;
     if (s.only && App.modelCards) html += '<div class="group-h">مراجعة سريعة (اختياري)</div>' + App.modelCards(s);
     if (nq && !isFinal) html += '<a class="card tap quizcard mb" href="#exam/' + l.id + '" id="quizBar">' + Char.html('', 46) + '<span style="flex:1"><b>📝 اختبر نفسك في الفصل ده</b><span class="note" style="display:block">' + nq + ' سؤال اختيار من متعدد وصح وغلط، وكل إجابة بشرحها.</span></span><span class="go">' + icon('play') + '</span></a>';
     if (s.custom) html += '<div class="btns mt"><button class="btn sm tint" id="addLC">' + icon('plus') + 'بطاقة</button><button class="btn sm tint" id="addLQ">' + icon('plus') + 'سؤال</button></div>';
@@ -372,6 +433,8 @@
     bindVideo(view);
     $('#doneBtn').onclick = () => { if (d.lessonsDone[l.id]) delete d.lessonsDone[l.id]; else { d.lessonsDone[l.id] = now(); buddy('برافو! الدرس ده اتقفل ✅ ماتنساش تراجع بطاقاته بكرة.', 'happy'); beep('ok'); haptic('success'); } Store.save(); Router.render(); };
     $('#noteBtn').onclick = () => App.noteSheet({ s: s.id, l: l.id });
+    const re = $('#readEnd'); if (re && 'IntersectionObserver' in self) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); d.readEnd = d.readEnd || {}; if (!d.readEnd[l.id]) { d.readEnd[l.id] = now(); Store.save(); if (steps.length > 1) { buddy('برافو! خلصت قراية الملخص 📖✅ ' + (steps[1] ? 'الخطوة الجاية: ' + steps[1].t + ' (' + steps[1].m + ' دقايق).' : ''), 'happy'); haptic('success'); const rs = $('.steps3'); if (rs) { const a = rs.querySelector('.st'); a && a.classList.add('ok'); } } } } }); io.observe(re); }
+    if (r.q.go === 'read') setTimeout(() => { const t = $('#lessonText'); t && t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 250);
     const el2 = $('#editL'); if (el2) el2.onclick = () => App.lessonSheet(l);
     const lc = $('#addLC'); if (lc) lc.onclick = () => App.cardSheet({ s: s.id, l: l.id });
     const lq = $('#addLQ'); if (lq) lq.onclick = () => App.questionSheet({ s: s.id, l: l.id });
@@ -497,12 +560,14 @@
   Router.on('exam', (view, r) => {
     const l = LESSONS[r.args[0]]; if (!l) return Router.go('subjects', { replace: true });
     const s = S(l.s), all = questionsOf(null, l.id), d = D();
-    /* امتحان الفصل = 30 سؤال بزرار واحد. لو الفصل فيه أكتر، كل مرة بيجيب اللي ماشفتهوش لسه (والمتوقع ⭐ الأول) لحد ما تخلّص الفصل كله */
-    const EXAM_N = 30, qid = q => q.id || q.q;
+    /* امتحان الدرس = 20 سؤال دايمًا (النظام: درس 20 · مراجعة نهائية 100 · تدريب سريع 10).
+       كل مرة: اللي غلطت فيه آخر مرة الأول، وبعده اللي ماشفتهوش، والمتوقع ⭐ قبل غيره، لحد ما تخلّص بنك الدرس كله */
+    const EXAM_N = App.N_LESSON, qid = q => q.id || q.q;
+    const lastOk = {}; for (const a of d.attempts) if (a.l === l.id) lastOk[a.q] = a.ok;
     const pick30 = () => {
       if (all.length <= EXAM_N) return all.slice();
       const seen = ((d.examSeen || {})[l.id]) || [], rank = new Map(seen.map((id, i) => [id, i + 1]));
-      const order = all.map((q, i) => ({ q, i, r: rank.get(qid(q)) || 0 })).sort((x, y) => x.r - y.r || (y.q.star ? 1 : 0) - (x.q.star ? 1 : 0) || x.i - y.i);
+      const order = all.map((q, i) => ({ q, i, r: lastOk[q.id] === false ? -1 : rank.get(qid(q)) || 0 })).sort((x, y) => x.r - y.r || (y.q.star ? 1 : 0) - (x.q.star ? 1 : 0) || x.i - y.i);
       return order.slice(0, EXAM_N).sort((x, y) => x.i - y.i).map(x => x.q);
     };
     const qs = pick30();
@@ -650,8 +715,13 @@
     }
     if (QZ.meta.chapter && LESSONS[QZ.meta.chapter]) {
       const cl = LESSONS[QZ.meta.chapter], cs = S(cl.s), sib = cs.lessons.filter(x => !x.locked && x.id !== cs.final), nx = sib[sib.indexOf(cl) + 1], full = lessonProgress(cl.id) >= 0.995;
-      html += '<div class="card mb nextcard' + (full ? ' full' : '') + '">' + (full ? '<div class="bigcheck"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>الدرس ده بقى 100% ✅</b><div class="note">قريت الملخص وخلّصت الامتحان. اتعلّم عليه في الخطة.</div>' : '<b>خطوة كمان والدرس يبقى 100%</b><div class="note">افتح الملخص واقراه، وهيتقفل.</div>')
-        + '<div class="btns mt">' + (nx ? '<a class="btn sm" href="#lesson/' + nx.id + '">الدرس اللي بعده ←</a>' : '') + '<a class="btn sm tint" href="#lesson/' + cl.id + '">📖 ارجع للدرس</a><a class="btn sm gray" href="#plan">🗓️ الخطة</a></div></div>';
+      const passed = ((D().examRuns || {})[cl.id] || {}).last >= PASS;
+      html += passed
+        ? '<div class="card mb stepdone"><div class="bigcheck"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>' + (full || lessonDoneAll(cl.id) ? 'الدرس ده خلص ✅ برافو عليك!' : 'عدّيت امتحان الدرس 🎉') + '</b><div class="note">كده إنت فاهم «' + esc(cl.title) + '». وده اتحسب في تقديرك المتوقع 🎯</div></div>'
+          + nextStepHTML({ kicker: '🚀 خطوة كمان؟ نفس الحماس' })
+          + '<div class="btns mb"><a class="btn sm gray" href="#home" id="enoughBtn">كفاية كده النهارده 👋</a><a class="btn sm tint" href="#lesson/' + cl.id + '">📖 ارجع للدرس</a></div>'
+        : '<div class="card mb stepdone retry"><b>قربت جدًا 💪 النجاح من ' + Math.round(PASS * 100) + '%</b><div class="note">مفيش مشكلة خالص، كده بنتعلم. بص على الأسئلة اللي غلطت فيها تحت وشرحها، أو راجع الملخص 5 دقايق وارجع امتحن تاني: هيجيلك اللي غلطت فيه الأول.</div>'
+          + '<div class="btns mt"><a class="btn sm" href="#exam/' + cl.id + '">🔁 امتحن تاني</a><a class="btn sm tint" href="#lesson/' + cl.id + '?go=read">📖 راجع الملخص</a></div></div>';
     }
     html += '<div class="hero">' + Char.html('', 70) + '<div class="bubble">' + esc(msg) + '</div></div>';
     if (QZ.meta.share) html += App.takeResultHTML(QZ);
@@ -1094,5 +1164,7 @@
   };
   App.Brain = Brain;
 
-  Object.assign(App, { termPlan, TERM_EXTRA, BUILT, concepts: () => CONCEPTS, D, today, now, SUBJ, S, LESSONS, pickQuestions, startQuiz, inSc, SCN, allCards, allQuestions, cardsOf, questionsOf, dueCards, newCards, lessonProgress, subjectProgress, lessonAcc, predictGrade, gradeCardHTML, logDay, streakNow, upcomingExams, plan, subjIcon, ring });
+  /* النظام الثابت لعدد الأسئلة في التطبيق كله */
+  Object.assign(App, { N_QUICK: 10, N_LESSON: 20, N_FINAL: 100 });
+  Object.assign(App, { termPlan, TERM_EXTRA, BUILT, concepts: () => CONCEPTS, D, today, now, SUBJ, S, LESSONS, pickQuestions, startQuiz, inSc, SCN, allCards, allQuestions, cardsOf, questionsOf, dueCards, newCards, lessonProgress, subjectProgress, lessonAcc, predictGrade, gradeCardHTML, lessonSteps, lessonDoneAll, nextStep, nextStepHTML, sanadNudge, logDay, streakNow, upcomingExams, plan, subjIcon, ring });
 })();

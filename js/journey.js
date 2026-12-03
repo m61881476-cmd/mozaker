@@ -1,4 +1,4 @@
-/* مذاكِر — «رحلة المراجعة النهائية»: فيديو ← ملخص ← 30 سؤال تسخين ← سند يلبس لبس الماراثون ويشرح الخطة ← محطات الماراثون (نماذج الـ100 سؤال) */
+/* مذاكِر — «رحلة المراجعة النهائية»: فيديو ← ملخص ← 20 سؤال تسخين ← سند يلبس لبس الماراثون ويشرح الخطة ← محطات الماراثون (نماذج الـ100 سؤال) */
 (function () {
   'use strict';
   const U = self.UI;
@@ -8,7 +8,7 @@
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
 
   const J = {
-    acc: { summary: 'ac9', warm: 30, teach: ['ac1', 'ac5', 'ac2', 'ac3', 'ac4', 'ac9'] }
+    acc: { summary: 'ac9', warm: 20, teach: ['ac1', 'ac5', 'ac2', 'ac3', 'ac4', 'ac9'] }
   };
   const STEPS = [['🎬', 'شرح السبورة'], ['📄', 'الملخص'], ['🔥', 'التسخين'], ['🏃', 'الماراثون']];
   const st = sid => { const d = D(); d.journey = d.journey || {}; return d.journey[sid] || (d.journey[sid] = { done: {}, vt: 0 }); };
@@ -22,7 +22,7 @@
     const R = (D().journey || {})[s.id] || { done: {} }, n = STEPS.filter((x, i) => R.done[i]).length;
     return '<a class="card tap jcard mb" href="#journey/' + s.id + '">' + Char.html('', 54)
       + '<span style="flex:1"><b>🏁 رحلة المراجعة النهائية' + (isVip() ? '' : ' <span class="pill">VIP</span>') + '</b>'
-      + '<span class="note" style="display:block">🎬 شرح السبورة ← 📄 ملخص ← 🔥 30 سؤال تسخين ← 🏃 ماراثون الـ100</span>'
+      + '<span class="note" style="display:block">🎬 شرح السبورة ← 📄 ملخص ← 🔥 20 سؤال تسخين ← 🏃 ماراثون الـ100</span>'
       + '<span class="jdots">' + STEPS.map((x, i) => '<i class="' + (R.done[i] ? 'on' : '') + '">' + (R.done[i] ? '✓' : x[0]) + '</i>').join('') + '<small>' + (n === STEPS.length ? 'خلصت الرحلة 🏆' : n ? 'كمّل من الخطوة ' + (n + 1) : 'ابدأ من هنا') + '</small></span></span>'
       + icon('chev', 'chev') + '</a>';
   };
@@ -31,7 +31,7 @@
     const sid = r.args[0], cfg = J[sid], s = cfg && App.S(sid);
     if (!s) return Router.go('finals', { replace: true });
     header(view, 'رحلة المراجعة النهائية', { back: { to: 'subject/' + sid, label: s.short } });
-    if (!isVip()) { view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('رحلة المراجعة النهائية للـ VIP بس', 'الفيديو والملخص الشامل و30 سؤال تسخين وماراثون نماذج الـ100 سؤال، كلهم في باقة VIP ⭐')); return; }
+    if (!isVip()) { view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('رحلة المراجعة النهائية للـ VIP بس', 'الشرح والملخص الشامل و20 سؤال تسخين وماراثون نماذج الـ100 سؤال، كلهم في باقة VIP ⭐')); return; }
     const R = st(sid), open = firstOpen(R);
     let cur = r.q.s != null ? Math.min(+r.q.s, open) : open; if (!(cur >= 0)) cur = 0;
     const go = k => { Router.go('journey/' + sid + '?s=' + k, { replace: true }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -82,15 +82,15 @@
     body.innerHTML = '<div class="jhead"><b>📄 الخطوة 2: الملخص الشامل</b><span class="note">اقرا للآخر بهدوء، الأرقام دي هي اللي هتشوفها في الامتحان.</span></div>'
       + (l && l.summary ? '<article class="card prose">' + md(l.summary) + '</article>' : '<div class="empty">الملخص لسه بيتحمّل…</div>')
       + '<div id="jEnd"></div>'
-      + tip('خلصت الملخص؟ يلا نسخّن بـ <b>30 سؤال</b> على كل الدروس 🔥')
-      + '<button class="btn block jnext" id="jNext"' + (R.done[1] ? '' : ' disabled') + '>التالي ← 30 سؤال تسخين 🔥</button><p class="note center" id="jHint">' + (R.done[1] ? '' : '🔒 انزل لآخر الملخص والزرار يتفتح') + '</p>';
+      + tip('خلصت الملخص؟ يلا نسخّن بـ <b>20 سؤال</b> على كل الدروس 🔥')
+      + '<button class="btn block jnext" id="jNext"' + (R.done[1] ? '' : ' disabled') + '>التالي ← 20 سؤال تسخين 🔥</button><p class="note center" id="jHint">' + (R.done[1] ? '' : '🔒 انزل لآخر الملخص والزرار يتفتح') + '</p>';
     const nx = $('#jNext');
     const unlock = () => { if (!nx.disabled) return; nx.disabled = false; nx.classList.add('pulse'); $('#jHint').textContent = 'كده تمام 👌'; };
     if ('IntersectionObserver' in self) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { unlock(); io.disconnect(); } }); io.observe($('#jEnd')); } else unlock();
     nx.onclick = () => { done(1); go(2); };
   }
 
-  /* ---------- 3) التسخين: 30 سؤال ---------- */
+  /* ---------- 3) التسخين: 20 سؤال ---------- */
   function stepWarm(body, { sid, cfg, R, go }) {
     const w = R.warm;
     body.innerHTML = '<div class="jhead"><b>🔥 الخطوة 3: تسخين بـ ' + cfg.warm + ' سؤال</b><span class="note">من الدروس الأربعة، بتصحيح فوري وشرح لكل سؤال.</span></div>'
@@ -115,7 +115,7 @@
   const TAPS = ['هيه! 😄 أنا جاهز للماراثون', 'خلي بالك من فائدة المسحوبات 😉 الشهور لآخر السنة', 'المخصص بعد المعدوم، متنساش 🛟', 'التقدير بالنسبة القديمة دايمًا 🏷️', 'قرض الشريك مش في حساب التوزيع 🤝', 'يلا بينا! 🏃💨', 'أنا بحب المحاسبة 🧾💕', 'دوس عليا تاني وأعملك حركة جديدة 🤸'];
   const SCRIPT = n => [
     { say: 'استنى استنى! ✋ ' + n + '…', mv: 'pop', fx: '❗' },
-    { say: 'كده إنت اتفرجت على شرحي على السبورة 🎬، وقريت الملخص 📄، وسخّنت بـ 30 سؤال 🔥', mv: 'clap', fx: '👏' },
+    { say: 'كده إنت اتفرجت على شرحي على السبورة 🎬، وقريت الملخص 📄، وسخّنت بـ 20 سؤال 🔥', mv: 'clap', fx: '👏' },
     { say: 'يعني جسمك سخن ومخك صاحي… بس اللي جاي أكبر 😤', mv: 'stretch' },
     { say: 'ثانية واحدة… هغيّر هدومي وألبس لبس الماراثون 🏃', cos: 'run' },
     { say: 'تاداا! 🎽 دلوقتي لازم تجهّز نفسك… عشان داخلين <b>ماراثون الـ100 سؤال</b> 💪', mv: 'tada', fx: '🎊' },

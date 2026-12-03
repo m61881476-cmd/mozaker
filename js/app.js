@@ -61,6 +61,36 @@
   function dueCards(sid, lid) { const t = now(); return cardsOf(sid, lid).filter(c => D().srs[c.id] && D().srs[c.id].due <= t); }
   function newCards(sid, lid) { return cardsOf(sid, lid).filter(c => !D().srs[c.id]); }
   function lessonAcc(lid) { let n = 0, ok = 0; for (const a of D().attempts) if (a.l === lid) { n++; if (a.ok) ok++; } return { n, ok, score: (ok + 1) / (n + 2) }; }
+  /* تقديرك المتوقع في مادة: كل درس بوزن عدد أسئلته، ونسبته من آخر 20 إجابة فيه (بتتشد ناحية 50% لو الإجابات قليلة)،
+     والدرس اللي ماحلتش فيه ولا سؤال بيتحسب 35% (لسه ماتمرّنتش عليه). محتاج 10 إجابات على الأقل عشان يطلع توقع. */
+  const GRADES = [[85, 'امتياز', 'green'], [75, 'جيد جدًا', 'teal'], [65, 'جيد', 'blue'], [50, 'مقبول', 'orange'], [0, 'ضعيف', 'red']];
+  function predictGrade(sid) {
+    const s = S(sid); if (!s) return null;
+    const by = {}; for (const a of D().attempts) if (a.s === sid && LESSONS[a.l]) (by[a.l] = by[a.l] || []).push(a.ok);
+    let wSum = 0, pSum = 0, tried = 0, total = 0, n = 0; const rows = [];
+    for (const l of s.lessons) {
+      if (l.locked) continue; const qn = questionsOf(sid, l.id).length; if (!qn) continue;
+      const w = Math.sqrt(qn), xs = (by[l.id] || []).slice(-20), ok = xs.filter(Boolean).length;
+      const p = xs.length ? (ok + 2) / (xs.length + 4) : 0.35;
+      wSum += w; pSum += w * p; total++; n += xs.length; if (xs.length >= 3) tried++;
+      rows.push({ l, p, n: xs.length });
+    }
+    if (!total) return null;
+    const pct = Math.round(pSum / wSum * 100), g = GRADES.find(x => pct >= x[0]), nx = GRADES[GRADES.indexOf(g) - 1];
+    const weak = rows.slice().sort((a, b) => a.p - b.p || a.n - b.n).slice(0, 3);
+    return { pct, grade: g[1], color: g[2], next: nx ? { grade: nx[1], at: nx[0] } : null, n, tried, total, ready: n >= 10, weak };
+  }
+  function gradeCardHTML(s, compact) {
+    const g = predictGrade(s.id); if (!g) return '';
+    if (!g.ready) return compact ? '' : '<div class="card mb gradecard"><b>🎯 تقديرك المتوقع</b><p class="note">حل ' + (10 - g.n) + ' سؤال كمان في ' + esc(s.short || s.name) + ' وأقولك تقديرك المتوقع لو الامتحان النهارده.</p><a class="btn sm tint" href="#quiz?s=' + s.id + '&n=10">امتحني 10 أسئلة</a></div>';
+    const marks = GRADES.slice(0, 4).map(x => '<i style="right:' + x[0] + '%" title="' + x[1] + '"></i>').join('');
+    if (compact) return '<span class="pill ' + g.color + '">🎯 ' + g.grade + ' · ' + g.pct + '%</span>';
+    return '<div class="card mb gradecard"><div class="gc-top"><span class="gc-l">🎯 تقديرك المتوقع لو الامتحان النهارده</span><span class="gc-g c-' + g.color + '">' + g.grade + '</span><span class="gc-p">' + g.pct + '%</span></div>'
+      + '<div class="gc-bar"><b style="width:' + g.pct + '%;background:var(--' + g.color + ')"></b>' + marks + '</div><div class="gc-sc">' + GRADES.slice(0, 4).map(x => '<span style="right:' + x[0] + '%">' + x[0] + '</span>').join('') + '</div>'
+      + (g.next ? '<p class="note mt">عشان توصل لـ <b>' + g.next.grade + '</b> محتاج <b>' + (g.next.at - g.pct) + '%</b> كمان. ابدأ بالدروس دي:</p>' : '<p class="note mt">برافو! 🏆 كمّل على كده وراجع الأضعف عشان تثبت.</p>')
+      + '<div class="gc-weak">' + g.weak.map(w => '<a class="chip" href="#quiz?l=' + w.l.id + '&n=10&go=1">' + (w.n ? Math.round(w.p * 100) + '% · ' : 'لسه ماحلّتش · ') + esc((t => t.length > 32 ? t.slice(0, t.lastIndexOf(' ', 31)) + '…' : t)(w.l.title.replace(/^[^:]*:\s*/, '').replace(/\s*\(.*$/, ''))) + '</a>').join('') + '</div>'
+      + '<p class="note gc-f">مبني على ' + g.n + ' إجابة في ' + g.tried + ' من ' + g.total + ' دروس. ده توقع تقريبي من حلك هنا، وكل ما تحل أكتر يبقى أدق.</p></div>';
+  }
   function lessonProgress(lid) {
     const d0 = D(), read = !!d0.lessonsRead[lid], ran = !!(d0.examRuns || {})[lid];
     /* خلص الدرس = قرا الملخص + خلّص امتحان الفصل (أو الدرس مالوش امتحان) ← 100% (البورد والبطاقات زيادة مش شرط) */
@@ -224,6 +254,7 @@
     const nextEx = upcomingExams().find(e => e.subject === s.id);
     let html = (App.journeyCard ? App.journeyCard(s) : '') + (s.lessons[0] && VIDEOS[s.lessons[0].id] && !s.lessons[0].locked ? videoHTML(s.lessons[0].id, true) : '');
     html += '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px">' + ring(p, 64, 'var(--' + s.color + ')') + '<div style="flex:1"><b>' + esc(s.kind) + '</b><div class="note">' + (s.lessons.length === 1 ? 'درس واحد' : s.lessons.length === 2 ? 'درسين' : s.lessons.length + (s.lessons.length <= 10 ? ' دروس' : ' درس')) + ' · ' + cardsOf(s.id).length + ' بطاقة · ' + qs + ' سؤال' + (nextEx ? '<br>الامتحان ' + esc(E.inDaysText(E.daysBetween(new Date(), new Date(nextEx.date)))) : '') + '</div></div></div>';
+    if (!s.custom && !s.only) html += gradeCardHTML(s);
     if (s.partial) html += '<div class="warn">' + icon('info') + ' ' + esc(s.partial) + '</div>';
     if (s.paid && !s.unlocked) html += '<a class="card tap subbar mb" href="#subscribe">' + Char.html('', 44) + '<span style="flex:1"><b>⭐ افتح كل فصول ' + esc(s.short) + '</b><span class="note" style="display:block">الدروس اللي عليها 🎁 مجانية. اشتراك الترم كامل ' + self.Sub.PRICE + ' ج ويفتح كل المواد.</span></span>' + icon('chev', 'chev') + '</a>';
     html += '<div class="btns mb"><a class="btn" href="#review/' + s.id + '">' + icon('cards') + (due ? 'راجع ' + due : nw ? 'ابدأ البطاقات' : 'راجع') + '</a></div>';
@@ -1063,5 +1094,5 @@
   };
   App.Brain = Brain;
 
-  Object.assign(App, { termPlan, TERM_EXTRA, BUILT, concepts: () => CONCEPTS, D, today, now, SUBJ, S, LESSONS, pickQuestions, startQuiz, inSc, SCN, allCards, allQuestions, cardsOf, questionsOf, dueCards, newCards, lessonProgress, subjectProgress, lessonAcc, logDay, streakNow, upcomingExams, plan, subjIcon, ring });
+  Object.assign(App, { termPlan, TERM_EXTRA, BUILT, concepts: () => CONCEPTS, D, today, now, SUBJ, S, LESSONS, pickQuestions, startQuiz, inSc, SCN, allCards, allQuestions, cardsOf, questionsOf, dueCards, newCards, lessonProgress, subjectProgress, lessonAcc, predictGrade, gradeCardHTML, logDay, streakNow, upcomingExams, plan, subjIcon, ring });
 })();

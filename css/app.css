@@ -1268,3 +1268,18 @@ button.mstation{text-align:start;width:100%;font:inherit;border:2px dashed var(-
 .jplay .jp-ic{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#5b3fd6;font-size:22px;animation:jpPulse 1.6s ease-in-out infinite}
 .jplay b{display:block;font-size:17px}.jplay small{display:block;opacity:.88;font-size:13px;margin-top:2px}
 @keyframes jpPulse{50%{box-shadow:0 0 0 10px rgba(255,255,255,.18)}}
+
+/* ===== 3.49: تقديرك المتوقع ===== */
+.gradecard .gc-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gradecard .gc-l{flex:1 1 100%;font-weight:600;font-size:14.5px}
+.gradecard .gc-g{font-size:30px;font-weight:800;line-height:1.1}
+.gradecard .gc-p{font-size:18px;font-weight:700;opacity:.75}
+.gradecard .c-green{color:var(--green)}.gradecard .c-teal{color:var(--teal)}.gradecard .c-blue{color:var(--blue)}.gradecard .c-orange{color:var(--orange)}.gradecard .c-red{color:var(--red)}
+.gc-bar{position:relative;height:12px;border-radius:99px;background:var(--fill,rgba(120,120,128,.16));margin:10px 0 4px;overflow:hidden}
+.gc-bar b{position:absolute;inset-block:0;right:0;border-radius:99px;transition:width .8s var(--spring,ease)}
+.gc-bar i{position:absolute;inset-block:0;width:2px;background:var(--bg2,#fff);opacity:.9}
+.gc-sc{position:relative;height:14px;font-size:11px;opacity:.7}
+.gc-sc span{position:absolute;top:0;transform:translateX(50%)}
+.gc-weak{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gc-weak .chip{font-size:12.5px}
+.gc-f{font-size:12px;opacity:.75;margin-top:8px}

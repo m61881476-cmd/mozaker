@@ -222,7 +222,7 @@ function result() {
     + '<div class="card sect"><h3>📖 ارجع على الأجزاء دي</h3>'
     + (backs.length ? backs.map(([l, c]) => '<div class="back"><span>' + esc(DATA.T[l] || l) + '</span><small>' + c + ' غلط</small></div>').join('') : '<p class="allgood">ولا غلطة! 🏆 إنت مقفّل المنهج.</p>')
     + (wrong.length ? '<details class="rv"><summary>شوف الأسئلة اللي غلطت فيها (' + wrong.length + ')</summary>' + wrong.map(q => '<p><b>' + esc(q.q) + '</b><br>✅ ' + esc(q.t === 'tf' ? (q.a ? 'صح' : 'خطأ') : q.o[q.a]) + '<br><span style="color:var(--ink2)">' + esc(q.e || '') + '</span></p>').join('') + '</details>' : '') + '</div>'
-    + '<div class="card cta"><h3>عايز أسئلة تانية؟ 🎯</h3><p style="margin:0">ده كان جزء صغير بس. في <b>مذاكِر</b> مع سند هتلاقي:</p><ul><li>أكتر من 300 سؤال قانون على كل جزء في المنهج</li><li>ملخصات بالعامية وسبورة بتشرحلك</li><li>100 سؤال مهمين قبل الامتحان</li><li>تقديرك المتوقع بيتحدث وانت بتذاكر</li></ul>'
+    + '<div class="card cta"><h3>عايز أسئلة تانية؟ 🎯</h3><p style="margin:0">ده كان جزء صغير بس. في <b>مذاكِر</b> مع سند هتلاقي:</p><ul><li>أكتر من 300 سؤال قانون على كل جزء في المنهج</li><li>ملخصات مرتبة زي الكتاب، وشرح سهل بالمصري، وسبورة بتشرحلك</li><li>100 سؤال مهمين قبل الامتحان</li><li>تقديرك المتوقع بيتحدث وانت بتذاكر</li></ul>'
     + '<a class="btn btn-p" href="' + APP + '">جرّب مذاكِر — أول درس ببلاش 🚀</a><div class="gap"></div>'
     + '<a class="btn btn-w" href="https://wa.me/' + WA + '?text=' + encodeURIComponent('عايز أشترك في مذاكِر (قانون تجاري)، جبت ' + p + '% في الامتحان التجريبي') + '" target="_blank" rel="noopener">اشترك عن طريق واتساب 💬</a></div>'
     + '<button class="btn-s" id="again">أعيد الامتحان 🔁</button>';

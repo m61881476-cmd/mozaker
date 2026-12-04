@@ -7,11 +7,11 @@
   const S = id => App.S(id);
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const now = () => Date.now();
-  const rightText = q => q.type === 'tf' ? (q.answer ? 'صح' : 'غلط') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
+  const rightText = q => q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
 
   /* ---------- سؤال صغير جوه أي صفحة ---------- */
   function miniQ(box, q, cb, o = {}) {
-    const opts = q.type === 'tf' ? ['صح', 'غلط'] : q.options;
+    const opts = q.type === 'tf' ? ['صح', 'خطأ'] : q.options;
     let h = '<div class="qcard mini' + (q.star ? ' starred' : '') + '">' + (o.tag ? '<div class="mq-tag">' + o.tag + '</div>' : '') + '<div class="q">' + esc(q.q) + '</div>';
     if (q.type === 'mcq' || q.type === 'tf') h += '<div class="opts">' + opts.map((t, i) => '<button class="opt" data-o="' + i + '"><span class="k">' + (q.type === 'tf' ? (i ? '✗' : '✓') : 'أبجد'[i]) + '</span><span>' + esc(t) + '</span></button>').join('') + '</div>';
     else h += '<form class="mq-f"><input class="input" ' + (q.type === 'num' ? 'inputmode="decimal" dir="ltr" placeholder="اكتب الرقم"' : 'placeholder="اكتب الإجابة"') + ' autocomplete="off" enterkeyhint="done"><button class="btn block mt">صحّح</button></form>';

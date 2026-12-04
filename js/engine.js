@@ -592,11 +592,11 @@
   }
   function answerText(q, ans) {
     if (ans == null || ans === '') return 'ماجاوبش';
-    if (q.type === 'tf') return ans === 0 ? 'صح' : 'غلط';
+    if (q.type === 'tf') return ans === 0 ? 'صح' : 'خطأ';
     if (q.type === 'mcq') return q.options[ans] != null ? q.options[ans] : '—';
     return String(ans);
   }
-  function correctText(q) { return q.type === 'tf' ? (q.answer ? 'صح' : 'غلط') : q.type === 'mcq' ? q.options[q.answer] : q.type === 'num' ? fmt(q.answer, 4) : String(q.answer); }
+  function correctText(q) { return q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : q.type === 'num' ? fmt(q.answer, 4) : String(q.answer); }
   function gradeShared(ex, answers) {
     const qs = shareQuestions(ex);
     const items = qs.map((q, i) => { const a = answers[i]; const ok = a == null || a === '' ? false : !!(q.type === 'tf' ? grade(q, a === 0) : grade(q, a)).ok; return { q, ans: a, ok }; });

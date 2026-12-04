@@ -364,7 +364,7 @@
     draw();
     sheet({ title: 'منهج ' + s.short, body, doneText: 'حفظ', done: () => { s.lessons.forEach(l => { if (tmp[l.id] && tmp[l.id] !== 'final') d.scope[l.id] = tmp[l.id]; else delete d.scope[l.id]; }); Store.save(); toast('المنهج اتحفظ، والخطة اتحدثت', 'check'); Router.render(); } });
   }
-  function rightAnswer(q) { return q.type === 'tf' ? (q.answer ? 'صح' : 'غلط') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer); }
+  function rightAnswer(q) { return q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer); }
   function bankRow(q) {
     return '<div class="row noicon bq' + (q.star ? ' starred' : '') + '" data-bq="' + esc(q.id) + '" role="button" tabindex="0"><span class="tx"><b>' + (q.star ? '<span class="star-i" aria-label="متوقع">⭐</span> ' : '') + esc(q.q) + '</b>'
       + (q.type === 'mcq' ? '<small>' + q.options.map((o, i) => 'أبجد'[i] + ') ' + esc(o)).join('  ·  ') + '</small>' : '')
@@ -526,7 +526,7 @@
   function explainHTML(q, wrong, compact, picked) {
     const c = conceptFor(q), l = LESSONS[q.l];
     let h = '';
-    if (q.fix && q.type === 'tf' && !q.answer) h += '<div class="xp-fix">✅ العبارة الصح: ' + esc(q.fix) + '</div>';
+    if (q.fix && q.type === 'tf' && !q.answer) h += '<div class="xp-fix">✅ العبارة الصحيحة: ' + esc(q.fix) + '</div>';
     const br = branches(q, picked);
     if (compact) { const m = br.find(b => b.mine); if (m) h += '<div class="xp-br one">🔀 «' + esc(m.o) + '» كانت تبقى صح ' + esc(m.t) + '</div>'; }
     if (q.explain) h += '<div class="xp' + (q.star ? ' big' : '') + '">' + (q.star && !compact ? '<div class="xp-h">⭐ الشرح المفصل</div>' : '') + esc(q.explain) + '</div>';
@@ -543,7 +543,7 @@
     h += '<div class="xp-acts">' + (q.id && App.Board && App.Board.openQ ? '<button class="btn sm tint" data-qbq="' + esc(q.id) + '">🎬 اشرحلي على البورد</button>' : '') + (c ? '<button class="btn sm tint" data-ask=""' + esc('اشرحلي ' + c.k) + '">' + icon('chat') + 'مش فاهم؟ اسأل ' + esc(D().charName) + '</button>' : '') + (l && (wrong || q.star) ? '<a class="btn sm gray" href="#lesson/' + l.id + '">' + esc(compact ? 'الدرس' : 'راجع الدرس: ' + l.title) + '</a>' : '') + '</div>';
     return h;
   }
-  function bindExplain(root) { $$('[data-qbq]', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const q = BUILT_Q.find(x => x.id === b.dataset.qbq); if (!q) return; const mcq = q.options && q.options.length; App.Board.openQ({ sid: q.s, title: (LESSONS[q.l] ? LESSONS[q.l].title : 'شرح السؤال'), q: q.q, opts: mcq ? q.options : (q.type === 'tf' ? ['صح', 'غلط'] : []), ans: mcq ? q.answer : (q.type === 'tf' ? (q.answer ? 0 : 1) : null), explain: [q.type === 'tf' && !q.answer && q.fix ? 'العبارة الصح: ' + q.fix + '.' : '', !mcq && q.type !== 'tf' ? 'الإجابة: ' + rightAnswer(q) + '.' : '', q.explain || ''].filter(Boolean).join(' ') }); }); $$('[data-ask]', root).forEach(b => b.onclick = e => { e.preventDefault(); App.pendingSay = b.dataset.ask; Router.go('chat'); }); }
+  function bindExplain(root) { $$('[data-qbq]', root).forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const q = BUILT_Q.find(x => x.id === b.dataset.qbq); if (!q) return; const mcq = q.options && q.options.length; App.Board.openQ({ sid: q.s, title: (LESSONS[q.l] ? LESSONS[q.l].title : 'شرح السؤال'), q: q.q, opts: mcq ? q.options : (q.type === 'tf' ? ['صح', 'خطأ'] : []), ans: mcq ? q.answer : (q.type === 'tf' ? (q.answer ? 0 : 1) : null), explain: [q.type === 'tf' && !q.answer && q.fix ? 'العبارة الصحيحة: ' + q.fix + '.' : '', !mcq && q.type !== 'tf' ? 'الإجابة: ' + rightAnswer(q) + '.' : '', q.explain || ''].filter(Boolean).join(' ') }); }); $$('[data-ask]', root).forEach(b => b.onclick = e => { e.preventDefault(); App.pendingSay = b.dataset.ask; Router.go('chat'); }); }
   App.explainHTML = explainHTML; App.bindExplain = bindExplain;
 
   /* ---------- الامتحان ---------- */
@@ -651,7 +651,7 @@
     }
     const draw = () => {
       const it = QZ.qs[QZ.i], q = it.q, l = LESSONS[q.l];
-      const opts = q.type === 'tf' ? ['صح', /^\(صح أم خطأ\)/.test(q.q) ? 'خطأ' : 'غلط'] : q.options;
+      const opts = q.type === 'tf' ? ['صح', 'خطأ'] : q.options;
       let html = '<div class="progress-top"><span class="pill qkind">' + (q.type === 'tf' ? 'صح وغلط' : q.type === 'mcq' ? 'اختيار من متعدد' : q.type === 'num' ? 'مسألة' : 'أكمل') + '</span><span class="num">' + (QZ.i + 1) + '/' + QZ.qs.length + '</span><div class="bar"><i style="width:' + (QZ.i / QZ.qs.length * 100) + '%"></i></div></div>';
       html += '<div class="qcard' + (q.star ? ' starred' : '') + '"><div style="display:flex;gap:6px;flex-wrap:wrap">' + (S(q.s) ? '<span class="pill acc">' + esc(S(q.s).short) + '</span>' : '') + (l ? '<span class="pill">' + esc(l.title) + '</span>' : '') + (q.star ? '<span class="pill star">⭐ هام</span>' : '') + '</div>';
       if (q.star) html += '<div class="star-say">' + Char.html('', 40) + '<div class="bubble"><b>ركّز هنا، ده سؤال هام ⭐</b>' + (q.why ? '<br>' + esc(q.why) : '') + '</div></div>';
@@ -680,7 +680,7 @@
           const correct = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer;
           $$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === correct) b.classList.add('ok'); else if (i === it.ans) b.classList.add('bad'); });
         } else { const f = $('#fillIn'); if (f) { f.value = it.ans; f.disabled = true; } }
-        const right = q.type === 'tf' ? (q.answer ? 'صح' : 'غلط') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
+        const right = q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
         $('#fb').innerHTML = '<div class="feedback ' + (res.ok ? 'ok' : 'bad') + '"><b>' + (res.ok ? (res.close ? 'صح (فيه غلطة إملائية بسيطة)' : 'صح 👏') : 'غلط — الإجابة: ' + esc(right)) + '</b>' + explainHTML(q, !res.ok, false, q.type === 'mcq' && !res.ok ? it.ans : undefined) + '</div>';
         bindExplain($('#fb'));
         $('#nav').innerHTML = '<button class="btn block" id="nextB">' + (QZ.i < QZ.qs.length - 1 ? 'السؤال اللي بعده' : 'النتيجة') + '</button>';
@@ -767,7 +767,7 @@
     const wrong = QZ.qs.filter(x => !x.res.ok);
     if (wrong.length) {
       html += reviewHTML(wrong.map(x => x.q));
-      html += '<div class="group-h">الأسئلة اللي غلطت فيها</div><div class="group">' + wrong.map(it => { const q = it.q; const right = q.type === 'tf' ? (q.answer ? 'صح' : 'غلط') : q.type === 'mcq' ? q.options[q.answer] : (q.type === 'num' ? E.fmt(q.answer, 4) : q.answer); const mine = it.skipped ? 'ماجاوبتش' : q.type === 'tf' ? (it.ans === 0 ? 'صح' : 'غلط') : q.type === 'mcq' ? q.options[it.ans] : it.ans; return '<div class="row noicon"><span class="tx"><b style="font-size:15px">' + esc(q.q) + '</b><small><span class="check-bad">إجابتك: ' + esc(mine) + '</span> · <span class="check-ok">الصح: ' + esc(right) + '</span>' + '</small>' + explainHTML(q, true, true, q.type === 'mcq' && !it.skipped ? it.ans : undefined) + (sec => sec ? '<a class="bt-one" href="' + secHref(q.l, sec.t) + '">📖 ارجع على: <b>' + esc(sec.t) + '</b></a>' : '')(sectionFor(q)) + '</span></div>'; }).join('') + '</div>';
+      html += '<div class="group-h">الأسئلة اللي غلطت فيها</div><div class="group">' + wrong.map(it => { const q = it.q; const right = q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : (q.type === 'num' ? E.fmt(q.answer, 4) : q.answer); const mine = it.skipped ? 'ماجاوبتش' : q.type === 'tf' ? (it.ans === 0 ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[it.ans] : it.ans; return '<div class="row noicon"><span class="tx"><b style="font-size:15px">' + esc(q.q) + '</b><small><span class="check-bad">إجابتك: ' + esc(mine) + '</span> · <span class="check-ok">الصح: ' + esc(right) + '</span>' + '</small>' + explainHTML(q, true, true, q.type === 'mcq' && !it.skipped ? it.ans : undefined) + (sec => sec ? '<a class="bt-one" href="' + secHref(q.l, sec.t) + '">📖 ارجع على: <b>' + esc(sec.t) + '</b></a>' : '')(sectionFor(q)) + '</span></div>'; }).join('') + '</div>';
       html += '<button class="btn block" id="redo">' + icon('reset') + 'عيد الأسئلة اللي غلطت فيها</button>';
     }
     html += '<div class="btns mt"><button class="btn tint" id="again">' + (QZ.meta.share ? 'حله تاني' : 'امتحان تاني بنفس الإعدادات') + '</button>' + (QZ.meta.share ? '' : '<button class="btn tint" id="shareSame">' + icon('share') + 'ابعت نفس الأسئلة لصاحبك</button>') + '<a class="btn gray" href="#home">الرئيسية</a></div>';
@@ -806,7 +806,7 @@
     const fillA = () => {
       const qa = body.querySelector('#qa');
       if (t === 'mcq') qa.innerHTML = [0, 1, 2, 3].map(i => '<label class="field" style="display:flex;gap:8px;align-items:center"><input type="radio" name="qc" value="' + i + '"' + (i ? '' : ' checked') + ' aria-label="الإجابة الصح"><input class="input" data-op="' + i + '" placeholder="اختيار ' + (i + 1) + '"></label>').join('') + '<p class="note">علّم على الاختيار الصح.</p>';
-      else if (t === 'tf') qa.innerHTML = '<div class="seg"><button data-tf="1" class="on">صح</button><button data-tf="0">غلط</button></div>';
+      else if (t === 'tf') qa.innerHTML = '<div class="seg"><button data-tf="1" class="on">صح</button><button data-tf="0">خطأ</button></div>';
       else qa.innerHTML = '<label class="field"><span>الإجابة الصح</span><input class="input" id="qans"' + (t === 'num' ? ' inputmode="decimal" dir="ltr"' : '') + '></label>';
       $$('[data-tf]', qa).forEach(b => b.onclick = () => { $$('[data-tf]', qa).forEach(x => x.classList.toggle('on', x === b)); });
     };
@@ -1012,7 +1012,7 @@
       const q = pool[Math.floor(Math.random() * pool.length)];
       if (!q) return { text: 'معنديش سؤال جاهز على «' + esc(c.k) + '» بالظبط، بس فيه أسئلة على الدرس كله 👇', acts: [{ label: 'امتحني في الدرس', href: '#quiz?l=' + c.l + '&n=5&go=1' }] };
       Brain.ctx.pq = q.id; Brain.ctx.last = c.k; D().chatCtx = Brain.ctx; Store.save();
-      const opts = q.type === 'tf' ? ['صح', 'غلط'] : q.type === 'mcq' ? q.options : null;
+      const opts = q.type === 'tf' ? ['صح', 'خطأ'] : q.type === 'mcq' ? q.options : null;
       return { text: pick(['يلا نشوف 😏', 'سؤال سريع 👇', 'ركّز معايا 🎯']) + '<div class="tu"><b>' + (q.star ? '⭐ ' : '') + 'سؤال</b><div>' + esc(q.q) + '</div></div>' + (opts ? '' : '<div class="note">اكتب الرقم بس.</div>'), acts: (opts || []).map((o, i) => ({ say: 'إجابتي: ' + o, label: (q.type === 'mcq' ? 'أبجد'[i] + ') ' : '') + o })), mood: 'think' };
     },
     /** تصحيح إجابة السؤال اللي في الشات */

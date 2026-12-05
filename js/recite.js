@@ -13,7 +13,9 @@
 
   /** بنود التسميع لمادة (ولدرس معين لو اتحدد): المقالي المكتوب + كروت الدروس */
   /* «سمّعلي» للتخلفات بس (المواد الخاصة زي السياسة)، ومش لحساب صاحب المنصة */
-  const allowed = s => !!(s && s.only) && !(self.Sub && Sub.who && Sub.who() === 'owner');
+  /* وقانون الانتساب كمان: امتحانه مقالي بس (4 أسئلة وتختار 2 أو 3) */
+  const lawExt = s => !!(s && s.id === 'law' && App.D && App.D() && App.D().track === 'ext');
+  const allowed = s => !!(s && (s.only || lawExt(s))) && !(self.Sub && Sub.who && Sub.who() === 'owner');
   App.reciteAllowed = allowed;
   function items(sid, lid) {
     const s = App.S(sid); if (!s || !allowed(s)) return { open: [], locked: 0 };
@@ -21,7 +23,7 @@
     let locked = 0;
     const open = ess.filter(e => { const ok = !e.vip || isVip() || e.free; if (!ok) locked++; return ok; })
       .map(e => ({ id: 'e:' + e.id, l: e.l, q: e.q, a: e.a, k: e.k, sk: e.sk, star: e.star || 0, essay: true }));
-    App.cardsOf(sid, lid).filter(c => !withEss.has(c.l)).forEach(c => {
+    if (!lawExt(s)) App.cardsOf(sid, lid).filter(c => !withEss.has(c.l)).forEach(c => {
       const k = keysOf(c.back); if (k.length >= 2) open.push({ id: 'c:' + c.id, l: c.l, q: c.front, a: c.back, k, star: 0 });
     });
     if (!s.unlocked && s.essaysLocked && !lid) locked = Math.max(locked, s.essaysLocked); /* المجاني: المقالي المقفول مش متحمّل عنده أصلًا */

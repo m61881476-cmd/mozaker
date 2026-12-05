@@ -157,7 +157,7 @@ for (const X of self.MZ_CONTENT) {
   t('سياسة: 30 سؤال مقالي أو أكتر ولكل فصل 4 على الأقل', P.essays.length >= 30 && P.lessons.every(l => P.essays.filter(e => e.l === l.id).length >= 4), P.essays.length);
   t('سياسة: كل مقالي ليه إجابة و5 كلمات مفتاحية وهيكل', P.essays.every(e => e.q && e.a.length > 150 && e.k.length >= 5 && e.sk));
   t('سياسة: المقالي ظاهر في آخر كل فصل', P.lessons.every(l => l.summary.includes('## ✍️ أسئلة مقالي متوقعة')));
-  t('قانون: المقالي العشرة للـ VIP وأول سؤالين تجربة', Lw.essays.length === 10 && Lw.essays.every(e => e.vip && e.k.length >= 4 && e.a.length > 200) && Lw.essays.filter(e => e.free).length === 2);
+  t('قانون: المقالي العشرة للـ VIP وأول سؤالين تجربة (+ التأميم والتقادم للانتساب)', Lw.essays.filter(e => e.l === 'lw9').length === 10 && Lw.essays.filter(e => e.l === 'lw11').length === 2 && Lw.essays.every(e => e.vip && e.k.length >= 4 && e.a.length > 200) && Lw.essays.filter(e => e.free).length === 2);
   const all = P.essays.concat(Lw.essays), self85 = all.filter(e => E.reciteMatch(e.a, e.k).ratio >= 0.7).length;
   t('الإجابة النموذجية نفسها بتجيب الكلمات المفتاحية', self85 === all.length, self85 + '/' + all.length);
   t('إجابة فاضية = صفر', E.reciteMatch('', P.essays[0].k).ok === 0);

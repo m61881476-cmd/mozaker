@@ -106,6 +106,8 @@ async function makeVanities(Kb, vsalt) {
   /* نادية جمال (عربي أو إنجليزي): VIP لحد آخر الترم + مادة العلوم السياسية (زي هاجر) */
   const ND = ['ناديهجمال', 'ناديةجمال', 'نادياجمال'].concat(combos(['nadia', 'nadya', 'nadiaa', 'nadeia', 'nadiya', 'nadiah', 'nadyah', 'nadea'], ['gamal', 'jamal', 'gamall', 'gammal', 'gmal', 'gamel', 'jamall']));
   for (const n of ND) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'nadiag', label: 'نادية ⭐', exp: '2027-02-28' }, vsalt));
+  /* مشتركين بالاسم من البوابة (الأسماء متشفّرة في content-src/private.json مش مكشوفة في الكود) */
+  for (const g of PRIV.gate || []) for (const n of combos(g.first, g.last)) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: g.plan, who: g.who, label: g.label, exp: g.exp }, vsalt));
   /* الأكواد الشخصية: الكود + الاسم الأول والأخير بتوع الطالب، غير كده مابيفتحش */
   for (const st of readStudents()) vanity.push(await L.makeVanity(st.code, studentKey(st.name), { K: Kb, plan: st.plan, who: 'st', label: L.firstName(st.name) + (st.plan === 'vip' ? ' ⭐' : ''), exp: st.exp || null }, vsalt));
   return vanity.sort(() => Math.random() - 0.5); // ترتيب عشوائي
@@ -219,6 +221,14 @@ async function issue() {
   console.log(code);
 }
 
+/** يضيف مشتركين البوابة الجداد بس على keys.js من غير ما يعيد توليد الباقي (أكواد الطلاب القديمة تفضل شغالة) */
+async function gateAddCmd() {
+  const s = await secrets(), k = s.keys, Kb = L.b64u.enc(s.K), who = process.argv[3];
+  const PRIV = JSON.parse(fs.readFileSync(path.join(SRC, 'private.json'), 'utf8'));
+  const g = (PRIV.gate || []).find(x => x.who === who); if (!g) throw new Error('مفيش ' + who + ' في private.json');
+  let n = 0; for (const a of g.first) for (const b of g.last) { k.vanity.push(await L.makeVanity('mz-gate', a + b, { K: Kb, plan: g.plan, who: g.who, label: g.label, exp: g.exp }, k.vsalt)); n++; }
+  writeKeysJs(k); console.log('اتضاف ' + n + ' لـ ' + g.label);
+}
 const cmd = process.argv[2];
 /** سوبابيز: بيطلّع ملف SQL (الجداول + دالة التفعيل + الأكواد) وقايمة الأكواد — في content-src/supabase (مش بيترفع على جيت هب) */
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -286,4 +296,4 @@ on conflict (serial) do nothing;
   console.log('اتعمل: content-src/supabase/setup.sql و codes.csv (' + rows.length + ' كود)');
 }
 
-({ init, build, unpack, issue, assets: () => assets(), vanity: vanityCmd, supa: supaCmd, student: studentCmd, students: studentsCmd }[cmd] || (async () => console.log('الأوامر: init | build | unpack | issue')))().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
+({ init, build, unpack, issue, assets: () => assets(), vanity: vanityCmd, supa: supaCmd, student: studentCmd, students: studentsCmd, 'gate-add': gateAddCmd }[cmd] || (async () => console.log('الأوامر: init | build | unpack | issue')))().catch(e => { console.error('✗ ' + e.message); process.exit(1); });

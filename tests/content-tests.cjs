@@ -4,7 +4,7 @@ const E = require('../js/engine.js');
 const F = require('../js/figs.js');
 // المصادر الكاملة في content-src/ (مش على GitHub). لو مش موجودة: node tools/mz.cjs unpack
 if (!require('fs').existsSync(__dirname + '/../content-src/mkt.js')) { console.log('⚠️ content-src مش موجودة — اتخطّيت اختبارات المحتوى'); process.exit(0); }
-['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'prod', 'prod-b', 'prod-c', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'y1'].forEach(f => require('../content-src/' + f + '.js'));
+['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'prod', 'prod-b', 'prod-c', 'prod-exam', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'y1'].forEach(f => require('../content-src/' + f + '.js'));
 let pass = 0, fail = 0; const fails = [];
 const t = (n, c, x) => { if (c) pass++; else { fail++; fails.push(n + (x ? ' — ' + x : '')); } };
 const S = self.MZ_CONTENT.find(s => s.id === 'mkt');
@@ -172,7 +172,7 @@ for (const X of self.MZ_CONTENT.filter(s => String(s.year || 2) === '2' && !s.on
 /* الإنتاج: الفصول والمسائل محسوبة صح */
 {
   const P = self.MZ_CONTENT.find(s => s.id === 'prod'), c = P._calc;
-  t('إنتاج: الدروس بالترتيب', P.lessons.map(l => l.id).join() === 'pr1,pr2,pr3,pr4,pr5,pr6,pr7');
+  t('إنتاج: الدروس بالترتيب', P.lessons.map(l => l.id).join() === 'pr1,pr2,pr3,pr4,pr5,pr6,pr7,pr8,prn,pr9');
   t('إنتاج: المسار الحرج للمثالين 25 و38', c.paths([['أ', 1, 2, 8], ['ب', 1, 3, 5], ['ج', 1, 4, 5], ['د', 2, 5, 8], ['هـ', 3, 5, 6], ['و', 4, 6, 8], ['ز', 3, 6, 3], ['ح', 3, 7, 3], ['ط', 5, 7, 9], ['ي', 6, 7, 5]])[0].t === 25 && c.paths([['أ', 1, 2, 8], ['ب', 2, 3, 5], ['ج', 2, 4, 5], ['د', 3, 4, 8], ['هـ', 2, 5, 6], ['و', 3, 6, 8], ['ز', 4, 6, 3], ['ح', 5, 7, 3], ['ط', 6, 7, 9], ['ي', 7, 8, 5]])[0].t === 38);
   t('إنتاج: التخصيص 44 (أ-4، ب-2، ج-3، د-1)', (r => r.total === 44 && r.best.join() === '3,1,2,0')(c.assign([[5, 11, 20, 5], [28, 6, 30, 16], [17, 20, 21, 40], [12, 26, 28, 21]])));
   const cr = c.crit(c.payoff([100, 110, 120, 130, 140], [120, 130, 140, 150, 160], 4, 5), 0.6);

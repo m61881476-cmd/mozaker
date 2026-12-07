@@ -4,7 +4,7 @@ const E = require('../js/engine.js');
 const F = require('../js/figs.js');
 // المصادر الكاملة في content-src/ (مش على GitHub). لو مش موجودة: node tools/mz.cjs unpack
 if (!require('fs').existsSync(__dirname + '/../content-src/mkt.js')) { console.log('⚠️ content-src مش موجودة — اتخطّيت اختبارات المحتوى'); process.exit(0); }
-['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'prod', 'prod-b', 'prod-c', 'extra30', 'pol', 'pol-essays', 'acc', 'acc-boards', 'models', 'acc-models', 'y1'].forEach(f => require('../content-src/' + f + '.js'));
+['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'prod', 'prod-b', 'prod-c', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'y1'].forEach(f => require('../content-src/' + f + '.js'));
 let pass = 0, fail = 0; const fails = [];
 const t = (n, c, x) => { if (c) pass++; else { fail++; fails.push(n + (x ? ' — ' + x : '')); } };
 const S = self.MZ_CONTENT.find(s => s.id === 'mkt');
@@ -154,7 +154,7 @@ for (const X of self.MZ_CONTENT) {
 /* «سمّعلي»: مقالي السياسة (الامتحان مقالي) + مقالي القانون العشرة + مطابقة الكلمات المفتاحية */
 {
   const P = self.MZ_CONTENT.find(s => s.id === 'pol'), Lw = self.MZ_CONTENT.find(s => s.id === 'law');
-  t('سياسة: 30 سؤال مقالي أو أكتر ولكل فصل 4 على الأقل', P.essays.length >= 30 && P.lessons.every(l => P.essays.filter(e => e.l === l.id).length >= 4), P.essays.length);
+  t('سياسة: المقالي للمقرر بس (الأول والتاني 4+، والتالت 3)', ['po1', 'po2'].every(l => P.essays.filter(e => e.l === l).length >= 4) && P.essays.filter(e => e.l === 'po3').length === 3 && P.essays.every(e => ['po1', 'po2', 'po3'].includes(e.l)), P.essays.length);
   t('سياسة: كل مقالي ليه إجابة و5 كلمات مفتاحية وهيكل', P.essays.every(e => e.q && e.a.length > 150 && e.k.length >= 5 && e.sk));
   t('سياسة: المقالي ظاهر في آخر كل فصل', P.lessons.every(l => l.summary.includes('## ✍️ أسئلة مقالي متوقعة')));
   t('قانون: المقالي العشرة للـ VIP وأول سؤالين تجربة (+ التأميم والتقادم للانتساب)', Lw.essays.filter(e => e.l === 'lw9').length === 10 && Lw.essays.filter(e => e.l === 'lw11').length === 10 && Lw.essays.every(e => e.vip && e.k.length >= 4 && e.a.length > 200) && Lw.essays.filter(e => e.free).length === 2);

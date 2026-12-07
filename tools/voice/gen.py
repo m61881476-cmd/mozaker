@@ -1,5 +1,5 @@
 """صوت السبورة: ملف mp3 لكل جملة منطوقة في شروحات مادة (صوت شاكر المصري).
-python3 tools/voice/gen.py acc ac1 ac5 ac2 ac3 ac4 ac9
+python3 tools/voice/gen.py acc ac1 ac5 ac2 ac3 ac4 ac9   (أو من غير دروس = كل سبورات المادة)
 - اسم الملف = FNV-1a (32 bit) على وحدات UTF-16 للنص زي ما هو في المحتوى (نفس الدالة في js/board.js).
 - بيتخطّى الجمل اللي ليها ملف بالفعل، فلو عدّلت جملة بيتعمل صوتها هي بس.
 - بيكتب lectures/voice/<المادة>/index.json = {hash: المدة بالملي ثانية}.
@@ -30,9 +30,11 @@ def lines(sid, lids):
     js = r'''
 global.self = globalThis; self.MZ_CONTENT = [];
 const fs = require('fs'), path = require('path'), src = process.argv[1];
-for (const f of ['acc.js', 'acc-boards.js']) eval(fs.readFileSync(path.join(src, f), 'utf8'));
+const ORDER = eval(fs.readFileSync(path.join(src, '..', 'tools', 'mz.cjs'), 'utf8').match(/const SRC_ORDER = (\[[^\]]*\])/)[1]);
+for (const f of ORDER) eval(fs.readFileSync(path.join(src, f), 'utf8'));
 const S = self.MZ_CONTENT.find(s => s.id === process.argv[2]);
-const out = []; for (const lid of process.argv.slice(3)) for (const sc of (S.boards[lid] || [])) for (const st of sc.s) { const say = Array.isArray(st) ? st[2] : st.say; if (say) out.push(say); }
+const L = process.argv.slice(3).length ? process.argv.slice(3) : Object.keys(S.boards || {});
+const out = []; for (const lid of L) for (const sc of (S.boards[lid] || [])) for (const st of sc.s) { const say = Array.isArray(st) ? st[2] : st.say; if (say) out.push(say); }
 process.stdout.write(JSON.stringify([...new Set(out)]));'''
     r = subprocess.run(['node', '-e', js, os.path.join(ROOT, 'content-src'), sid] + lids, capture_output=True, text=True, check=True)
     return json.loads(r.stdout)
@@ -59,7 +61,7 @@ async def main():
     todo = [(t, os.path.join(d, fnv(t) + '.mp3')) for t in says]
     need = [(t, o) for t, o in todo if not os.path.exists(o)]
     print(len(says), 'lines ·', len(need), 'to generate', flush=True)
-    sem = asyncio.Semaphore(6)
+    sem = asyncio.Semaphore(4)
     res = await asyncio.gather(*[one(sem, t, o) for t, o in need])
     bad = [need[i][0] for i, ok in enumerate(res) if not ok]
     keep = {fnv(t) for t in says}

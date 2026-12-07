@@ -9,7 +9,7 @@
   const NS = 'http://www.w3.org/2000/svg';
 
   /* المواد اللي ليها سبورة بيضا بالقلم + صوت بشري متسجل */
-  const WB_SUBJ = ['acc'];
+  const WB_SUBJ = ['acc'], NV_SUBJ = ['acc', 'law', 'eco']; /* NV_SUBJ: المواد اللي ليها صوت مسجل (lectures/voice/<المادة>) */
   /* ---------- الدروس المتاحة ---------- */
   const scenesOf = lid => { for (const s of App.BUILT || []) if (s.boards && s.boards[lid]) return s.boards[lid]; return null; };
   const norm = st => Array.isArray(st) ? { k: st[0], v: st[1], say: st[2] || '', o: st[3] || {} } : st;
@@ -216,7 +216,8 @@
       const P = this.P = { lid, scenes: scenes.map(s => ({ t: s.t, s: s.s.map(norm) })), si: Math.min(saved.si || 0, scenes.length - 1), ki: 0, drawn: 0, playing: false, tok: 0, rate: (d.settings.boardRate || 1), mute: !!d.settings.boardMute, t0: Date.now(), ended: false };
       header(view, 'شرح على البورد', { back: jsid ? { to: 'journey/' + jsid + '?s=0', label: 'الرحلة' } : { to: 'lesson/' + lid, label: 'الملخص' } });
       P.j = jsid || null; P.auto = !!auto;
-      if (WB_SUBJ.includes(l.s)) { view.classList.add('wbt'); P.nv = l.s; NV.load(l.s).then(() => { if (this.P === P) this.ui(); }); }
+      if (WB_SUBJ.includes(l.s)) view.classList.add('wbt');
+      if (NV_SUBJ.includes(l.s)) { P.nv = l.s; NV.load(l.s).then(() => { if (this.P === P) this.ui(); }); }
       view.classList.add('boardview');
       view.insertAdjacentHTML('beforeend', this.html());
       this.bind(view, P);

@@ -9,7 +9,7 @@
   const NS = 'http://www.w3.org/2000/svg';
 
   /* المواد اللي ليها سبورة بيضا بالقلم + صوت بشري متسجل */
-  const WB_SUBJ = ['acc'], NV_SUBJ = ['acc', 'law', 'eco']; /* NV_SUBJ: المواد اللي ليها صوت مسجل (lectures/voice/<المادة>) */
+  const WB_SUBJ = ['acc'], NV_SUBJ = ['acc']; /* NV_SUBJ: المواد اللي ليها صوت مسجل (lectures/voice/<المادة>) */
   /* ---------- الدروس المتاحة ---------- */
   const scenesOf = lid => { for (const s of App.BUILT || []) if (s.boards && s.boards[lid]) return s.boards[lid]; return null; };
   const norm = st => Array.isArray(st) ? { k: st[0], v: st[1], say: st[2] || '', o: st[3] || {} } : st;

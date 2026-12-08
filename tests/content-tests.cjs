@@ -4,7 +4,7 @@ const E = require('../js/engine.js');
 const F = require('../js/figs.js');
 // المصادر الكاملة في content-src/ (مش على GitHub). لو مش موجودة: node tools/mz.cjs unpack
 if (!require('fs').existsSync(__dirname + '/../content-src/mkt.js')) { console.log('⚠️ content-src مش موجودة — اتخطّيت اختبارات المحتوى'); process.exit(0); }
-['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'stat-exam', 'prod', 'prod-b', 'prod-c', 'prod-exam', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'y1', 'mkt-exam'].forEach(f => require('../content-src/' + f + '.js'));
+['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'stat-b3', 'stat-exam', 'prod', 'prod-b', 'prod-c', 'prod-exam', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'y1', 'mkt-exam'].forEach(f => require('../content-src/' + f + '.js'));
 let pass = 0, fail = 0; const fails = [];
 const t = (n, c, x) => { if (c) pass++; else { fail++; fails.push(n + (x ? ' — ' + x : '')); } };
 const S = self.MZ_CONTENT.find(s => s.id === 'mkt');

@@ -8,22 +8,28 @@
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
 
   const J = {
-    acc: { summary: 'ac9', warm: 20, teach: ['ac1', 'ac5', 'ac2', 'ac3', 'ac4', 'ac9'] }
+    acc: { summary: 'ac9', warm: 20, teach: ['ac1', 'ac5', 'ac2', 'ac3', 'ac4', 'ac9'], warmNote: 'من التكوين والتوزيع والانضمام والانفصال' },
+    mkt: { summary: 'mk9', warm: 20 }, eco: { summary: 'ec9', warm: 20 }, law: { summary: 'lw9', warm: 20 },
+    stat: { summary: 'st9', warm: 20 }, prod: { summary: 'pr9', warm: 20 }
   };
+  /* الخطوات الظاهرة: المواد اللي ليها شرح بورد متواصل بتبدأ بالسبورة، والباقي بيبدأ بالملخص */
+  const vis = cfg => cfg && cfg.teach ? [0, 1, 2, 3] : [1, 2, 3];
+  const kind = sid => App.sanadKind ? App.sanadKind(sid) : sid;
+  const nModels = s => (s && s.models || []).length;
   const STEPS = [['🎬', 'شرح السبورة'], ['📄', 'الملخص'], ['🔥', 'التسخين'], ['🏃', 'الماراثون']];
   const st = sid => { const d = D(); d.journey = d.journey || {}; return d.journey[sid] || (d.journey[sid] = { done: {}, vt: 0 }); };
-  const firstOpen = R => { for (let i = 0; i < STEPS.length; i++) if (!R.done[i]) return i; return STEPS.length - 1; };
+  const firstOpen = (R, cfg) => { for (const i of vis(cfg)) if (!R.done[i]) return i; return STEPS.length - 1; };
   const isVip = () => !self.Sub || Sub.vip();
   App.journeyOf = sid => J[sid] || null;
 
   /* كارت الرحلة (صفحة المادة / المراجعات النهائية / درس المراجعة) */
   App.journeyCard = s => {
-    if (!J[s.id]) return '';
-    const R = (D().journey || {})[s.id] || { done: {} }, n = STEPS.filter((x, i) => R.done[i]).length;
+    const cfg = J[s.id]; if (!cfg) return '';
+    const R = (D().journey || {})[s.id] || { done: {} }, V = vis(cfg), n = V.filter(i => R.done[i]).length;
     return '<a class="card tap jcard mb" href="#journey/' + s.id + '">' + Char.html('', 54)
       + '<span style="flex:1"><b>🏁 رحلة المراجعة النهائية' + (isVip() ? '' : ' <span class="pill">VIP</span>') + '</b>'
-      + '<span class="note" style="display:block">🎬 شرح السبورة ← 📄 ملخص ← 🔥 20 سؤال تسخين ← 🏃 ماراثون الـ100</span>'
-      + '<span class="jdots">' + STEPS.map((x, i) => '<i class="' + (R.done[i] ? 'on' : '') + '">' + (R.done[i] ? '✓' : x[0]) + '</i>').join('') + '<small>' + (n === STEPS.length ? 'خلصت الرحلة 🏆' : n ? 'كمّل من الخطوة ' + (n + 1) : 'ابدأ من هنا') + '</small></span></span>'
+      + '<span class="note" style="display:block">' + (cfg.teach ? '🎬 شرح السبورة ← ' : '') + '📄 ملخص ← 🔥 20 سؤال تسخين ← 🏃 ' + (nModels(s) > 1 ? nModels(s) + ' نماذج × 100 سؤال' : 'ماراثون الـ100') + '</span>'
+      + '<span class="jdots">' + V.map(i => '<i class="' + (R.done[i] ? 'on' : '') + '">' + (R.done[i] ? '✓' : STEPS[i][0]) + '</i>').join('') + '<small>' + (n === V.length ? 'خلصت الرحلة 🏆' : n ? 'كمّل من الخطوة ' + (n + 1) : 'ابدأ من هنا') + '</small></span></span>'
       + icon('chev', 'chev') + '</a>';
   };
 
@@ -32,14 +38,14 @@
     if (!s) return Router.go('finals', { replace: true });
     header(view, 'رحلة المراجعة النهائية', { back: { to: 'subject/' + sid, label: s.short } });
     if (!isVip()) { view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('رحلة المراجعة النهائية للـ VIP بس', 'الشرح والملخص الشامل و20 سؤال تسخين وماراثون نماذج الـ100 سؤال، كلهم في باقة VIP ⭐')); return; }
-    const R = st(sid), open = firstOpen(R);
-    let cur = r.q.s != null ? Math.min(+r.q.s, open) : open; if (!(cur >= 0)) cur = 0;
+    const R = st(sid), V = vis(cfg), open = firstOpen(R, cfg);
+    let cur = r.q.s != null ? Math.min(+r.q.s, open) : open; if (!(cur >= V[0])) cur = V[0];
     const go = k => { Router.go('journey/' + sid + '?s=' + k, { replace: true }); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const done = k => { if (!R.done[k]) { R.done[k] = Date.now(); Store.save(); } };
 
-    let h = '<div class="jsteps" style="--p:' + (Object.keys(R.done).length / (STEPS.length - 1) * 100) + '%">' + STEPS.map((x, i) => {
+    let h = '<div class="jsteps" style="--p:' + (Math.min(1, V.filter(i => R.done[i]).length / (V.length - 1)) * 100) + '%">' + V.map(i => { const x = STEPS[i];
       const cls = i === cur ? 'cur' : R.done[i] ? 'done' : i <= open ? '' : 'lock';
-      return '<button class="jst ' + cls + '" data-go="' + i + '"' + (cls === 'lock' ? ' aria-disabled="true"' : '') + '><span class="jb">' + (R.done[i] && i !== cur ? '✓' : x[0]) + '</span><small>' + x[1] + '</small></button>';
+      return '<button class="jst ' + cls + '" data-go="' + i + '"' + (cls === 'lock' ? ' aria-disabled="true"' : '') + '><span class="jb">' + (R.done[i] && i !== cur ? '✓' : x[0]) + '</span><small>' + (i === 3 && nModels(s) > 1 ? 'النماذج' : x[1]) + '</small></button>';
     }).join('') + '</div>';
     h += '<div class="jbody" id="jBody"></div>';
     view.insertAdjacentHTML('beforeend', h);
@@ -79,7 +85,7 @@
   /* ---------- 2) الملخص ---------- */
   function stepSummary(body, { cfg, R, go, done }) {
     const l = App.LESSONS[cfg.summary];
-    body.innerHTML = '<div class="jhead"><b>📄 الخطوة 2: الملخص الشامل</b><span class="note">اقرا للآخر بهدوء، الأرقام دي هي اللي هتشوفها في الامتحان.</span></div>'
+    body.innerHTML = '<div class="jhead"><b>📄 الخطوة ' + (vis(cfg).indexOf(1) + 1) + ': ملخص المراجعة النهائية</b><span class="note">اقرا للآخر بهدوء، الأرقام دي هي اللي هتشوفها في الامتحان.</span></div>'
       + (l && l.summary ? '<article class="card prose">' + md(l.summary) + '</article>' : '<div class="empty">الملخص لسه بيتحمّل…</div>')
       + '<div id="jEnd"></div>'
       + tip('خلصت الملخص؟ يلا نسخّن بـ <b>20 سؤال</b> على كل الدروس 🔥')
@@ -93,14 +99,14 @@
   /* ---------- 3) التسخين: 20 سؤال ---------- */
   function stepWarm(body, { sid, cfg, R, go }) {
     const w = R.warm;
-    body.innerHTML = '<div class="jhead"><b>🔥 الخطوة 3: تسخين بـ ' + cfg.warm + ' سؤال</b><span class="note">من الدروس الأربعة، بتصحيح فوري وشرح لكل سؤال.</span></div>'
-      + '<div class="card jwarm">' + Char.html('', 70) + '<div><b>قبل الماراثون لازم نسخّن 💪</b><div class="note">' + cfg.warm + ' سؤال متلخبطين من التكوين والتوزيع والانضمام والانفصال. لو غلطت، دوس <b>«🎬 اشرحلي على البورد»</b> وأنا أشرحهولك بالعصاية.</div>'
+    body.innerHTML = '<div class="jhead"><b>🔥 الخطوة ' + (vis(cfg).indexOf(2) + 1) + ': تسخين بـ ' + cfg.warm + ' سؤال</b><span class="note">من الأسئلة المتوقعة ⭐ على كل الفصول، بتصحيح فوري وشرح لكل سؤال.</span></div>'
+      + '<div class="card jwarm">' + Char.html('', 70) + '<div><b>قبل الماراثون لازم نسخّن 💪</b><div class="note">' + cfg.warm + ' سؤال متلخبطين ' + (cfg.warmNote || 'من كل فصول ' + esc(App.S(sid).name)) + '. لو غلطت، دوس <b>«🎬 اشرحلي على البورد»</b> وأنا أشرحهولك بالعصاية.</div>'
       + (w ? '<div class="jscore">آخر تسخين: <b>' + w.ok + ' من ' + w.n + '</b> (' + Math.round(w.ok / w.n * 100) + '%)</div>' : '') + '</div></div>'
       + '<button class="btn block" id="jWarm">' + icon('play') + (w ? 'سخّن تاني (' + cfg.warm + ' سؤال)' : 'ابدأ التسخين (' + cfg.warm + ' سؤال)') + '</button>'
-      + (R.done[2] ? '<button class="btn block green mt jnext pulse" id="jNext">التالي ← ماراثون الـ100 🏃</button>' : '<p class="note center mt">🔒 الماراثون بيتفتح لما تخلص التسخين</p>');
-    $('#jWarm').onclick = () => { haptic(); const qs = App.pickQuestions([sid], null, cfg.warm, false, 'all'); if (!qs.length) return toast('مفيش أسئلة لسه'); App.startQuiz(qs, 'practice', { sel: [sid], sc: 'all', journey: sid }); };
+      + (R.done[2] ? '<button class="btn block green mt jnext pulse" id="jNext">التالي ← ' + (nModels(App.S(sid)) > 1 ? 'النماذج النهائية 🏃' : 'ماراثون الـ100 🏃') + '</button>' : '<p class="note center mt">🔒 الماراثون بيتفتح لما تخلص التسخين</p>');
+    $('#jWarm').onclick = () => { haptic(); let qs = App.pickQuestions([sid], null, cfg.warm, true, 'all'); if (qs.length < cfg.warm) qs = App.pickQuestions([sid], null, cfg.warm, false, 'all'); if (!qs.length) return toast('مفيش أسئلة لسه'); App.startQuiz(qs, 'practice', { sel: [sid], sc: 'all', journey: sid }); };
     const nx = $('#jNext'); if (nx) nx.onclick = () => go(3);
-    setTimeout(() => { const c = $('.jwarm .char'); c && App.sanadDress && App.sanadDress(c, 'acc'); c && Char.act(c, 'fire'); }, 200);
+    setTimeout(() => { const c = $('.jwarm .char'); c && App.sanadDress && App.sanadDress(c, kind(sid)); c && Char.act(c, 'fire'); }, 200);
   }
   /* لما التسخين يخلص: نسجّل النتيجة ونفتح الماراثون */
   const prevFinish = App.onQuizFinish;
@@ -113,28 +119,29 @@
   /* ---------- 4) الماراثون: سند يلبس ويشرح الخطة ---------- */
   const IDLE = ['hop', 'spin', 'dance', 'moon', 'bow', 'stretch', 'nod', 'cheer', 'bigjump', 'djump', 'wiggle', 'squash', 'roll', 'cart', 'headbang', 'tiptoe', 'run', 'slide', 'bounce', 'fist', 'clap', 'think', 'salute', 'laugh', 'love', 'fire', 'rocket', 'float', 'magic', 'wobble', 'jelly', 'swing', 'pend', 'rubber', 'tada', 'heart', 'flash', 'zoom', 'pop', 'kick', 'pushup', 'karate', 'robot', 'twist', 'bigspin', 'victory', 'drum', 'guitar', 'juggle', 'wave', 'shuffle', 'bunny', 'ninja', 'flip'];
   const TAPS = ['هيه! 😄 أنا جاهز للماراثون', 'خلي بالك من فائدة المسحوبات 😉 الشهور لآخر السنة', 'المخصص بعد المعدوم، متنساش 🛟', 'التقدير بالنسبة القديمة دايمًا 🏷️', 'قرض الشريك مش في حساب التوزيع 🤝', 'يلا بينا! 🏃💨', 'أنا بحب المحاسبة 🧾💕', 'دوس عليا تاني وأعملك حركة جديدة 🤸'];
-  const SCRIPT = n => [
+  const TAPS_ALL = ['هيه! 😄 أنا جاهز للماراثون', 'ابدأ بالنموذج الأول وبعده التاني 🥇🥈', 'اقرا السؤال للآخر قبل ما تختار 👀', 'الصح والخطأ: كلمة واحدة بتقلب العبارة ⚠️', 'يلا بينا! 🏃💨', 'دوس عليا تاني وأعملك حركة جديدة 🤸'];
+  const SCRIPT = (n, cfg, k) => [
     { say: 'استنى استنى! ✋ ' + n + '…', mv: 'pop', fx: '❗' },
-    { say: 'كده إنت اتفرجت على شرحي على السبورة 🎬، وقريت الملخص 📄، وسخّنت بـ 20 سؤال 🔥', mv: 'clap', fx: '👏' },
+    { say: 'كده إنت ' + (cfg && cfg.teach ? 'اتفرجت على شرحي على السبورة 🎬، و' : '') + 'قريت ملخص المراجعة النهائية 📄، وسخّنت بـ 20 سؤال 🔥', mv: 'clap', fx: '👏' },
     { say: 'يعني جسمك سخن ومخك صاحي… بس اللي جاي أكبر 😤', mv: 'stretch' },
     { say: 'ثانية واحدة… هغيّر هدومي وألبس لبس الماراثون 🏃', cos: 'run' },
     { say: 'تاداا! 🎽 دلوقتي لازم تجهّز نفسك… عشان داخلين <b>ماراثون الـ100 سؤال</b> 💪', mv: 'tada', fx: '🎊' },
-    { say: '📋 <b>الخطة:</b> هيبقى فيه نماذج، <b>كل نموذج 100 سؤال</b> بالظبط، (أ) (ب) (ج) (د) زي الامتحان، والتصحيح في الآخر', mv: 'think', fx: '🤔' },
-    { say: '📦 النماذج <b>بتنزل أول بأول</b>، وكل نموذج جديد هيوصلك في الأخبار 🔔 وهتلاقيه هنا في محطات الماراثون', mv: 'magic', fx: '✨' },
-    { say: '🧠 النماذج معمولة بعقل الدكتور: تمرين كبير وأسئلة في التفاصيل. اللي يقفلها كلها يدخل الامتحان وهو شايف كل الأشكال', mv: 'rocket', fx: '🚀' },
+    { say: '📋 <b>الخطة:</b> قدامك <b>' + k + ' نماذج نهائية</b>، <b>كل نموذج 100 سؤال</b> بالظبط زي الامتحان، والتصحيح في الآخر', mv: 'think', fx: '🤔' },
+    { say: '🥇 ابدأ بـ <b>النموذج الأول</b>، وبعده <b>النموذج الثاني</b>. كل النماذج مفتوحة ليك دلوقتي', mv: 'magic', fx: '✨' },
+    { say: '🧠 النماذج معمولة بعقل الدكتور وشكل امتحانه: الأسئلة المتوقعة وأسئلة الدكتور نفسه. اللي يقفلها كلها يدخل الامتحان وهو شايف كل الأشكال', mv: 'rocket', fx: '🚀' },
     { say: '🧑‍🏫 وبعد التصحيح، أي سؤال مش فاهمه دوس «اشرحلي على البورد» وأنا أشرحهولك بالعصاية خطوة خطوة', mv: 'salute', fx: '🫡' },
     { say: 'وكل ما تجاوب هتلاقيني بجري جنبك على التراك 🏃 لحد خط النهاية 🏁', mv: 'run', fx: '💨' },
     { say: 'جاهز؟ 🔥', mv: 'fist', fx: '💪', count: true }
   ];
-  function stepMarathon(body, { sid, s, R, done }) {
+  function stepMarathon(body, { sid, s, cfg, R, done }) {
     const d = D(), name = (d.name || '').split(' ')[0];
-    body.innerHTML = '<div class="jhead"><b>🏃 الخطوة 4: ماراثون الـ100</b><span class="note">سند عايز يقولك حاجة مهمة قبل ما تبدأ…</span></div>'
+    body.innerHTML = '<div class="jhead"><b>🏃 الخطوة ' + (vis(cfg).indexOf(3) + 1) + ': ' + (nModels(s) > 1 ? 'النماذج النهائية' : 'ماراثون الـ100') + '</b><span class="note">سند عايز يقولك حاجة مهمة قبل ما تبدأ…</span></div>'
       + '<div class="jstage" id="jStage"><div class="jsun"></div><div class="jcloud c1"></div><div class="jcloud c2"></div><div class="jlane"><i></i><i></i><i></i><i></i><i></i></div><span class="jfinish">🏁</span>'
       + '<div class="jbub" id="jBub" aria-live="polite"></div><div class="stg" id="jS"><button class="stg-c" aria-label="سند">' + Char.html('', 150) + '</button></div><div class="jcount" id="jCnt"></div></div>'
       + '<div class="jctl"><button class="chip" id="jSkip">⏭ تخطّي الكلام</button><button class="chip" id="jReplay">↻ سند يعيد</button><button class="chip" id="jVoice"></button></div>'
       + '<div id="jPlan" class="jplan" hidden></div>';
     const S = $('#jS'), C = $('.stg .char', body), bub = $('#jBub');
-    if (App.sanadDress) App.sanadDress(C, 'acc');
+    if (App.sanadDress) App.sanadDress(C, kind(sid));
     let tok = 0, idleT = 0, voice = d.settings.jVoice !== false && !!(App.Board && App.Board.Voice && App.Board.Voice.usable && App.Board.Voice.usable());
     const alive = () => document.body.contains(S);
     const vBtn = () => { const b = $('#jVoice'); if (b) b.textContent = voice ? '🔊 صوت سند شغال' : '🔇 صوت سند مقفول'; };
@@ -164,8 +171,8 @@
     }
     async function run(full) {
       const my = ++tok; clearInterval(idleT); $('#jStage').classList.remove('go'); $('#jPlan').hidden = !full ? false : true;
-      if (full) App.sanadDress(C, 'acc');
-      const lines = full ? SCRIPT(name ? 'يا ' + name : 'يا بطل') : [{ say: 'أهلًا بيك تاني في الماراثون 🏃 محطاتك تحت، كمّل!', mv: 'wave', fx: '👋' }];
+      if (full) App.sanadDress(C, kind(sid));
+      const lines = full ? SCRIPT(name ? 'يا ' + name : 'يا بطل', cfg, nModels(s)) : [{ say: 'أهلًا بيك تاني في الماراثون 🏃 محطاتك تحت، كمّل!', mv: 'wave', fx: '👋' }];
       if (!full && (C.dataset.cos || '') !== 'run') App.sanadDress(C, 'run');
       for (const L of lines) {
         if (my !== tok || !alive()) return;
@@ -187,7 +194,7 @@
       $$('[data-soon]', P).forEach(b => b.onclick = () => { haptic(); toast('النموذج ده لسه مانزلش 🔒 هيوصلك في الأخبار أول ما ينزل', 'lock'); });
       bub.innerHTML = 'محطات الماراثون تحت 👇 اختار نموذج وابدأ!'; S.classList.add('ready');
     }
-    $('.stg-c', body).onclick = () => { haptic(); const k = IDLE[Math.floor(Math.random() * IDLE.length)]; move(k); Char.fx(C, ['⭐', '💪', '🔥', '✨', '🎉'][Math.floor(Math.random() * 5)]); bub.classList.remove('in'); void bub.offsetWidth; bub.textContent = TAPS[Math.floor(Math.random() * TAPS.length)]; bub.classList.add('in'); };
+    $('.stg-c', body).onclick = () => { haptic(); const k = IDLE[Math.floor(Math.random() * IDLE.length)]; move(k); Char.fx(C, ['⭐', '💪', '🔥', '✨', '🎉'][Math.floor(Math.random() * 5)]); bub.classList.remove('in'); void bub.offsetWidth; const T = sid === 'acc' ? TAPS : TAPS_ALL; bub.textContent = T[Math.floor(Math.random() * T.length)]; bub.classList.add('in'); };
     $('#jSkip').onclick = () => { tok++; if (App.Board) App.Board.Voice.stop(); App.sanadDress(C, 'run'); C.classList.remove('talk'); $('#jCnt').textContent = ''; showPlan(); idle(); };
     $('#jReplay').onclick = () => { if (App.Board) App.Board.Voice.stop(); run(true); };
     setTimeout(() => run(!R.done[3]), 500);
@@ -196,7 +203,7 @@
     const ms = (s.models || []), dm = D().models || {};
     let h = '<div class="jplan-h">🗺️ خطة الماراثون</div><div class="jpts">'
       + '<div><b>💯</b><span>كل نموذج <b>100 سؤال</b> (أ) (ب) (ج) (د) والتصحيح في الآخر زي الامتحان</span></div>'
-      + '<div><b>📦</b><span>النماذج <b>بتنزل أول بأول</b>، والجديد بيوصلك في الأخبار 🔔</span></div>'
+      + '<div><b>📦</b><span><b>' + (ms.length === 2 ? 'نموذجين' : ms.length + ' نماذج') + '</b> كلهم مفتوحين: ابدأ بالأول وبعده التاني</span></div>'
       + '<div><b>🎬</b><span>بعد التصحيح: <b>«اشرحلي على البورد»</b> لأي سؤال</span></div>'
       + '<div><b>🏅</b><span>90% فأكتر = ميدالية دهب 🥇، 75% فضة 🥈، 50% برونز 🥉</span></div></div>'
       + '<div class="jplan-h">🏁 محطات الماراثون</div><div class="mstations">';
@@ -209,7 +216,7 @@
     });
     const open = ms.length - locked.length;
     locked.forEach((m, i) => { h += '<button class="mstation soon" data-soon="1"><span class="ms-n">' + (open + i + 1) + '</span><span class="ms-t"><b>' + esc(m.title.replace(/\s*\(.*\)$/, '')) + ' 🔒</b><small>بينزل أول بأول… هقولك أول ما ينزل 🔔</small></span><span class="ms-m">⏳</span></button>'; });
-    if (!locked.length) h += '<div class="mstation soon"><span class="ms-n">' + (ms.length + 1) + '</span><span class="ms-t"><b>النموذج الجاي 🔒</b><small>بينزل أول بأول… هقولك أول ما ينزل 🔔</small></span><span class="ms-m">⏳</span></div>';
+    if (false) h += '<div class="mstation soon"><span class="ms-n">' + (ms.length + 1) + '</span><span class="ms-t"><b>النموذج الجاي 🔒</b><small>بينزل أول بأول… هقولك أول ما ينزل 🔔</small></span><span class="ms-m">⏳</span></div>';
     h += '</div>';
     return h;
   }

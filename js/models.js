@@ -8,7 +8,7 @@
   const st = mid => { const d = D(); d.models = d.models || {}; return d.models[mid] || (d.models[mid] = { a: {}, done: false, best: 0, last: 0, n: 0 }); };
   const find = (sid, mid) => { const s = App.S(sid); return s && (s.models || []).find(m => m.id === mid) ? { s, m: s.models.find(m => m.id === mid) } : null; };
   /* النماذج النهائية مقفولة لحد ما صاحب المنصة يفتحها (لسه بتجهز)، ولما تتفتح محتاجة اشتراك */
-  const MODELS_OPEN = false;
+  const MODELS_OPEN = true;
   App.modelsOf = sid => { const s = App.S(sid); return (s && s.models) || []; };
   const isOwner = () => !!(self.Sub && Sub.who && Sub.who() === 'owner');
   const modelOpen = (s, m) => MODELS_OPEN || s.only || m.open || isOwner();
@@ -128,14 +128,14 @@
     /* المراجعات النهائية للـ VIP بس */
     if (self.Sub && !Sub.vip()) { view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('المراجعات النهائية للـ VIP بس', 'المراجعة الشاملة لكل مادة، وماراثون الأسئلة المتوقعة، والنماذج النهائية (100 سؤال لكل مادة) كلهم في باقة VIP ⭐')); return; }
     const subs = App.SUBJ.filter(s => s.final || (s.models || []).length);
-    let h = '<div class="hero">' + Char.html('', 72) + '<div class="bubble">هنا <b>المراجعات النهائية</b> لكل المواد في مكان واحد. والنماذج النهائية لسه بتجهز، وهتفتح قرب الامتحانات للمشتركين 🔒</div></div>';
+    let h = '<div class="hero">' + Char.html('', 72) + '<div class="bubble">هنا <b>المراجعات النهائية</b> لكل المواد: <b>ملخص المراجعة</b> ← <b>20 سؤال تسخين</b> ← <b>النموذج النهائي الأول</b> ← <b>الثاني</b> (100 سؤال لكل نموذج). كله مفتوح دلوقتي 🔓</div></div>';
     subs.forEach(s => {
       h += '<div class="group-h">' + esc(s.name) + '</div><div class="group">';
-      if (App.journeyOf && App.journeyOf(s.id)) h += '<a class="row tap" href="#journey/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>رحلة المراجعة النهائية</b><small>🎬 شرح السبورة ← 📄 ملخص ← 🔥 تسخين ← 🏃 ماراثون الـ100</small></span>' + icon('chev', 'chev') + '</a>';
+      if (App.journeyOf && App.journeyOf(s.id)) h += '<a class="row tap" href="#journey/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>رحلة المراجعة النهائية</b><small>' + (App.journeyOf(s.id).teach ? '🎬 شرح السبورة ← ' : '') + '📄 ملخص ← 🔥 20 سؤال تسخين ← 🥇 النموذج الأول ← 🥈 الثاني</small></span>' + icon('chev', 'chev') + '</a>';
       if (s.final) h += '<a class="row tap" href="#final/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>المراجعة النهائية</b><small>ملخص شامل، الرسومات، وحاجات حتمًا هتيجي</small></span>' + icon('chev', 'chev') + '</a>';
       (s.models || []).forEach(m => {
         const n = m.n || m.qs.length;
-        h += modelOpen(s, m) ? '<a class="row tap" href="#model/' + s.id + '/' + m.id + '"><span class="ic bg-' + s.color + '">📝</span><span class="tx"><b>النموذج النهائي (' + n + ' سؤال)</b><small>(أ) (ب) (ج) (د) والتصحيح في الآخر</small></span>' + icon('chev', 'chev') + '</a>'
+        h += modelOpen(s, m) ? '<a class="row tap" href="#model/' + s.id + '/' + m.id + '"><span class="ic bg-' + s.color + '">📝</span><span class="tx"><b>' + esc(m.title) + '</b><small>(أ) (ب) (ج) (د) والتصحيح في الآخر</small></span>' + icon('chev', 'chev') + '</a>'
           : '<button class="row tap locked" data-soon="1"><span class="ic bg-gray">' + icon('lock') + '</span><span class="tx"><b>' + esc(m.title.replace(/\s*\(.*\)$/, '')) + '</b><small>🔒 بينزل أول بأول · هيوصلك في الأخبار أول ما ينزل</small></span><span class="pill">قريبًا</span></button>';
       });
       h += '</div>';

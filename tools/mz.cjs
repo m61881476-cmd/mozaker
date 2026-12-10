@@ -78,9 +78,9 @@ async function makeVanities(Kb, vsalt) {
   for (const n of MM) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'term', who: 'mennam', label: 'منه', exp: '2027-02-28' }, vsalt));
   /* بسملة نصر (عربي أو إنجليزي): الاشتراك العادي (99) لحد آخر الترم */
   const BN = ['بسملهنصر'].concat(combos(['basmala', 'basmalah', 'basmla', 'basmlah', 'besmala', 'basmallah', 'bassmala', 'basmalla', 'bsmala'], ['nasr', 'nassr', 'nasrr', 'nsr', 'naser']));
-  /* حبيبه سيد (عربي أو إنجليزي): باقة الترم (99) لحد آخر الترم · طلب RYVYD2 */
+  /* حبيبه سيد (عربي أو إنجليزي): اترقّت لـ VIP (200) لحد آخر الترم · طلب RYVYD2 */
   const HBS = ['حبيبهسيد', 'حبيبهالسيد'].concat(combos(['habiba', 'habibah', 'habeba', 'habeeba', 'habibaa', '7abiba', 'habba', 'hbiba', 'habieba'], ['sayed', 'sayyed', 'sayid', 'sayied', 'sayd', 'saied', 'saeed', 'said', 'elsayed', 'el sayed'.replace(' ', '')]));
-  for (const n of HBS) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'term', who: 'habiba', label: 'حبيبة', exp: '2027-02-28' }, vsalt));
+  for (const n of HBS) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'habiba', label: 'حبيبة ⭐', exp: '2027-02-28' }, vsalt));
   for (const n of BN) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'term', who: 'basmala', label: 'بسملة', exp: '2027-02-28' }, vsalt));
   /* آيه باشا (عربي أو إنجليزي): الاشتراك العادي (99) لحد آخر الترم */
   const AB = ['ايهباشا', 'ايا باشا'.replace(' ', '')].concat(combos(['aya', 'aia', 'ayah', 'aiah', 'ayaa', 'aaya'], ['basha', 'pasha', 'bacha', 'bashaa', 'pacha', 'basa']));

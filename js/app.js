@@ -29,7 +29,14 @@
     const mine = ((Store.data && Store.data.subjects) || []).map(x => Object.assign(x, { lessons: x.lessons || [], kind: x.kind || 'نظري', short: x.short || x.name, color: x.color || 'blue', icon: x.kind === 'عملي' || x.kind === 'عملي + نظري' ? 'calc' : 'book' }));
     /* دروس الانتساب (track: 'ext') مابتظهرش لطالب الانتظام، واللي ماحددش بيشوف الكل */
     const tr = Store.data && Store.data.track;
-    BUILT.forEach(s => { if (!s._all) s._all = s.lessons; s.lessons = s._all.filter(l => !l.track || !tr || l.track === tr); });
+    BUILT.forEach(s => {
+      if (!s._all) s._all = s.lessons; s.lessons = s._all.filter(l => !l.track || !tr || l.track === tr);
+      /* المراجعة النهائية والنماذج حسب النظام: الانتساب ليه مراجعته (finalExt) ونماذجه (tr: 'ext') */
+      if (s._final === undefined) s._final = s.final || null;
+      const has = id => !!id && s.lessons.some(l => l.id === id);
+      s.final = tr === 'ext' && has(s.finalExt) ? s.finalExt : has(s._final) ? s._final : has(s.finalExt) ? s.finalExt : null;
+      if (s.models) { if (!s._models) s._models = s.models; s.models = s._models.filter(m => !m.tr || m.tr === (tr || 'reg')); }
+    });
     SUBJ.push(...BUILT, ...mine.map(x => Object.assign({}, x, { tools: [], cards: [], questions: [], concepts: [], custom: true })));
     SUBJ.forEach(x => x.lessons.forEach((l, i) => { l.s = x.id; l.i = i; LESSONS[l.id] = l; }));
     const hand = [].concat(...SUBJ.map(x => (x.concepts || []).filter(c => !c.l || LESSONS[c.l]))), hk = new Set(hand.map(c => E.bare(c.k).trim()));

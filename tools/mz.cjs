@@ -12,7 +12,7 @@ const L = require('../js/license.js');
 const ENG = require('../js/engine.js');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'content-src');
 const FREE = { eco: ['ec1'], mkt: ['mk0', 'mk1'], law: ['lw1'], acc: ['ac1'], /* سنة أولى: الأسبوع الأول ببلاش (للتجربة) */ y1bus: ['yb1'], y1pol: ['yp1'], y1law: ['yl1', 'yl2'], y1eco: ['ye1'], y1math: ['ym1'] };
-const SRC_ORDER = ['mkt.js', 'mkt-b.js', 'mkt-q1.js', 'mkt-q2.js', 'mkt-kb.js', 'mkt-bd.js', 'mkt-pr.js', 'eco.js', 'eco-b1.js', 'eco-q.js', 'eco-rev.js', 'eco-islm.js', 'eco-exam.js', 'eco-ext.js', 'law.js', 'law-b1.js', 'law-q.js', 'law-b2.js', 'law-c.js', 'law-d.js', 'law-e.js', 'law-f.js', 'law-x8.js', 'law-reg2.js', 'stat.js', 'stat-b3.js', 'stat-exam.js', 'prod.js', 'prod-b.js', 'prod-c.js', 'prod-exam.js', 'extra30.js', 'pol.js', 'pol-essays.js', 'pol-cut.js', 'acc.js', 'acc-boards.js', 'models.js', 'acc-models.js', 'acc-sep.js', 'y1.js', 'mkt-fusha.js', 'mkt-exam.js', 'finals.js'];
+const SRC_ORDER = ['mkt.js', 'mkt-b.js', 'mkt-q1.js', 'mkt-q2.js', 'mkt-kb.js', 'mkt-bd.js', 'mkt-pr.js', 'eco.js', 'eco-b1.js', 'eco-q.js', 'eco-rev.js', 'eco-islm.js', 'eco-exam.js', 'eco-ext.js', 'law.js', 'law-b1.js', 'law-q.js', 'law-b2.js', 'law-c.js', 'law-d.js', 'law-e.js', 'law-f.js', 'law-x8.js', 'law-reg2.js', 'stat.js', 'stat-b3.js', 'stat-b7.js', 'stat-exam.js', 'prod.js', 'prod-b.js', 'prod-c.js', 'prod-exam.js', 'extra30.js', 'pol.js', 'pol-essays.js', 'pol-cut.js', 'acc.js', 'acc-boards.js', 'models.js', 'acc-models.js', 'acc-sep.js', 'y1.js', 'mkt-fusha.js', 'mkt-exam.js', 'finals.js', 'finals-ext.js'];
 
 const pass = () => process.env.MZ_PASS || (fs.existsSync(path.join(ROOT, '.mz-secret')) ? fs.readFileSync(path.join(ROOT, '.mz-secret'), 'utf8').match(/ADMIN_PASSWORD=(\S+)/)[1] : null);
 function readKeysJs() {
@@ -155,9 +155,9 @@ async function build() {
     const freeFigs = new Set(); S.lessons.filter(l => isFree(l.id)).forEach(l => figRefs(l.summary).forEach(f => freeFigs.add(f)));
     const pick = (o, keep) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => keep(k)));
     const F = {
-      id: S.id, year: S.year, name: S.name, short: S.short, icon: S.icon, color: S.color, kind: S.kind, tools: S.tools || [], keys: S.keys, final: S.final, partial: S.partial, rewrite: S.rewrite, only: S.only,
+      id: S.id, year: S.year, name: S.name, short: S.short, icon: S.icon, color: S.color, kind: S.kind, tools: S.tools || [], keys: S.keys, final: S.final, finalExt: S.finalExt, partial: S.partial, rewrite: S.rewrite, only: S.only,
       /* النماذج النهائية: كلها للمشتركين بس (مفيش ولا سؤال في المجاني) */
-      models: (S.models || []).map(m => ({ id: m.id, title: m.title, intro: m.intro, n: m.qs.length, open: m.open, ex: m.ex, qs: m.qs.slice(0, MODEL_FREE) })),
+      models: (S.models || []).map(m => ({ id: m.id, title: m.title, intro: m.intro, n: m.qs.length, open: m.open, tr: m.tr, ex: m.ex, qs: m.qs.slice(0, MODEL_FREE) })),
       lessons: S.lessons.map(l => isFree(l.id) ? Object.assign({}, l) : { id: l.id, title: l.title, source: l.source, exam: l.exam, track: l.track, summary: '', locked: true }),
       questions: S.questions.filter(q => isFree(q.l)), cards: S.cards.filter(c => isFree(c[2])), concepts: (S.concepts || []).filter(c => isFree(c.l)),
       essays: (S.essays || []).filter(e => isFree(e.l) || e.free),

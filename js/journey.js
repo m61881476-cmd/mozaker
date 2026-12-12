@@ -83,8 +83,8 @@
   }
 
   /* ---------- 2) الملخص ---------- */
-  function stepSummary(body, { cfg, R, go, done }) {
-    const l = App.LESSONS[cfg.summary];
+  function stepSummary(body, { sid, cfg, R, go, done }) {
+    const l = App.LESSONS[(App.S(sid) && App.S(sid).final) || cfg.summary];
     body.innerHTML = '<div class="jhead"><b>📄 الخطوة ' + (vis(cfg).indexOf(1) + 1) + ': ملخص المراجعة النهائية</b><span class="note">اقرا للآخر بهدوء، الأرقام دي هي اللي هتشوفها في الامتحان.</span></div>'
       + (l && l.summary ? '<article class="card prose">' + md(l.summary) + '</article>' : '<div class="empty">الملخص لسه بيتحمّل…</div>')
       + '<div id="jEnd"></div>'

@@ -4,7 +4,7 @@ const E = require('../js/engine.js');
 const F = require('../js/figs.js');
 // المصادر الكاملة في content-src/ (مش على GitHub). لو مش موجودة: node tools/mz.cjs unpack
 if (!require('fs').existsSync(__dirname + '/../content-src/mkt.js')) { console.log('⚠️ content-src مش موجودة — اتخطّيت اختبارات المحتوى'); process.exit(0); }
-['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'eco-ext', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'stat-b3', 'stat-exam', 'prod', 'prod-b', 'prod-c', 'prod-exam', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'y1', 'mkt-exam', 'finals'].forEach(f => require('../content-src/' + f + '.js'));
+['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'eco-ext', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'stat-b3', 'stat-b7', 'stat-exam', 'prod', 'prod-b', 'prod-c', 'prod-exam', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'y1', 'mkt-exam', 'finals', 'finals-ext'].forEach(f => require('../content-src/' + f + '.js'));
 let pass = 0, fail = 0; const fails = [];
 const t = (n, c, x) => { if (c) pass++; else { fail++; fails.push(n + (x ? ' — ' + x : '')); } };
 const S = self.MZ_CONTENT.find(s => s.id === 'mkt');
@@ -66,7 +66,7 @@ t('الكلام العادي مش أمر مذاكرة', [si('امتحني 10 ا�
 {
   const Ec = self.MZ_CONTENT.find(x => x.id === 'eco'); E.mergePlus(Ec);
   const ch = ['ec1', 'ec2', 'ec3', 'ecr', 'ec4', 'ec5'], lids = Ec.lessons.map(l => l.id);
-  t('اقتصاد: الدروس 4 فصول (الرابع درسين) + مراجعتين', lids.join() === 'ec1,ec2,ec3,ecr,ec4,ec5,ec6,ecx5,ecx6,ecx7,ecx8,ec9' && Ec.final === 'ec9');
+  t('اقتصاد: الدروس 4 فصول (الرابع درسين) + مراجعتين', lids.join() === 'ec1,ec2,ec3,ecr,ec4,ec5,ec6,ecx5,ecx6,ecx7,ecx8,ec9,ecx9' && Ec.final === 'ec9');
   t('اقتصاد: كل درس ملخصه بأقسام', Ec.lessons.every(l => l.summary.length > 2000 && (l.summary.match(/^## /gm) || []).length >= 5));
   ch.forEach(c => { const n = Ec.questions.filter(q => q.l === c).length; t('اقتصاد: 20+ سؤال على ' + c, n >= 20, String(n)); });
   t('اقتصاد: كل سؤال له شرح ودرس', Ec.questions.every(q => (ch.includes(q.l) || ['ec6', 'ecx5', 'ecx6', 'ecx7', 'ecx8'].includes(q.l)) && q.e && q.e.length > 8));
@@ -110,7 +110,7 @@ t('الكلام العادي مش أمر مذاكرة', [si('امتحني 10 ا�
 /* ---------- القانون التجاري ---------- */
 {
   const Lw = self.MZ_CONTENT.find(s => s.id === 'law');
-  t('قانون: الدروس بالترتيب والمراجعة النهائية في الآخر', !!Lw && /^lw1,lw2,lw3,lw4,lw5,lw6,lw7,lw8,lw10,lw11,lw9$/.test(Lw.lessons.map(l => l.id).join()) && Lw.final === 'lw9');
+  t('قانون: الدروس بالترتيب والمراجعة النهائية في الآخر', !!Lw && /^lw1,lw2,lw3,lw4,lw5,lw6,lw7,lw8,lw10,lw11,lw9,lwx9$/.test(Lw.lessons.map(l => l.id).join()) && Lw.final === 'lw9');
   { const F9 = Lw.lessons.find(l => l.id === 'lw9').summary; t('قانون: المراجعة النهائية فيها المقالي العشرة وشكل الامتحان', (F9.match(/^### س\d/gm) || []).length === 10 && ['505', 'اختيار من متعدد', 'الاعتياد', 'الارتزاق', 'إذن المحكمة', 'وشركاه', 'موصين', 'ملغي'].every(w => F9.includes(w))); }
   const q = Lw.questions;
   t('قانون: الفصل الأول فيه أسئلة الامتحان الأصلي الـ 29 + تكملة لـ 30', q.filter(x => x.l === 'lw1').length >= 30);
@@ -189,9 +189,10 @@ for (const X of self.MZ_CONTENT.filter(s => String(s.year || 2) === '2' && !s.on
 for (const id of ['eco', 'mkt', 'prod', 'law', 'stat', 'pol']) {
   const X = self.MZ_CONTENT.find(s => s.id === id), ms = X.models || [];
   t(id + ': فيه نموذج', ms.length >= 1);
-  if (id !== 'pol') t(id + ': نموذجين نهائيين + مراجعة نهائية', ms.length === 2 && !!X.final && X.lessons.some(l => l.id === X.final), ms.length + ' ' + X.final);
+  for (const tr of ['reg', 'ext']) if (id !== 'pol') { const mt = ms.filter(m => !m.tr || m.tr === tr); t(id + ': نموذجين نهائيين (' + tr + ')', mt.length === 2, mt.length); }
+  if (id !== 'pol') t(id + ': مراجعة نهائية للانتظام وللانتساب', !!X.final && X.lessons.some(l => l.id === X.final) && (!X.finalExt || X.lessons.some(l => l.id === X.finalExt && l.track === 'ext')), X.final + ' ' + X.finalExt);
   const key = q => String(q[0]).replace(/^\(صح أم خطأ\)\s*/, '').replace(/[^\p{L}\p{N}]/gu, '');
-  if (ms.length === 2) t(id + ': مفيش سؤال متكرر بين النموذجين', !ms[1].qs.some(q => new Set(ms[0].qs.map(key)).has(key(q))));
+  for (const tr of ['reg', 'ext']) { const mt = ms.filter(m => !m.tr || m.tr === tr); if (mt.length === 2) t(id + ': مفيش سؤال متكرر بين النموذجين (' + tr + ')', !mt[1].qs.some(q => new Set(mt[0].qs.map(key)).has(key(q)))); }
   for (const m of ms) {
     t(id + '/' + m.id + ': 100 سؤال', m.qs.length === 100, m.qs.length);
     const isTf = q => q[1].length === 2 && q[1][0] === 'صح' && q[1][1] === 'خطأ';

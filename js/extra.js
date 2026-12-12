@@ -151,7 +151,7 @@
   }
   function bindTrack(root) {
     $$('[data-tr]', root).forEach(b => b.onclick = () => {
-      const d = D(); d.track = b.dataset.tr; Store.save(); App.refreshSubjects(); haptic('success');
+      const d = D(); d.track = b.dataset.tr; d.trackV = TRV; Store.save(); App.refreshSubjects(); haptic('success');
       toast('تمام، ' + (isF() ? 'إنتي' : 'إنت') + ' ' + TR[d.track] + ' ✓ هوريك الأخبار اللي تخصّك', 'check');
       Router.render();
       const nw = News.unseen()[0];
@@ -159,6 +159,32 @@
     });
   }
   App.track = track;
+  /* اختيار النظام: شيت كبير بيتسأل لكل الناس مرة (حتى المشتركين والمسجلين)، ويتغيّر من الإعدادات أو من الرئيسية */
+  const TRV = 2, TRI = { reg: '🏫', ext: '🏠' };
+  const TR_WHAT = 'الدروس والمراجعات النهائية والنماذج والأخبار والأسايمنتات اللي تخصّك';
+  function setTrack(v, quiet) {
+    const d = D(), was = d.track; d.track = v; d.trackV = TRV; Store.save(); App.refreshSubjects(); haptic('success');
+    if (!quiet) toast((was && was !== v ? 'اتغيّرت لـ ' : 'تمام، ') + TRI[v] + ' ' + TR[v] + ' ✓ هوريك ' + TR_WHAT, 'check');
+    Router.render();
+  }
+  App.setTrack = setTrack;
+  function trackPicker() {
+    if (!Store.data) return;
+    const f = isF() || (App.bff && App.bff()), cur = track();
+    const opt = (v, t, d) => '<button class="trpick' + (cur === v ? ' on' : '') + '" data-tp="' + v + '"><span class="tp-ic">' + TRI[v] + '</span><span class="tp-tx"><b>' + t + '</b><small>' + d + '</small></span>' + (cur === v ? '<span class="pill green">اختيارك الحالي</span>' : '') + '</button>';
+    const body = '<div class="trsheet"><div class="trs-hd">' + Char.html('', 64) + '<div><b>' + (f ? 'إنتي' : 'إنت') + ' انتظام ولا انتساب؟ 🤔</b><div class="note">عشان أظبطلك ' + TR_WHAT + '. وتقدر ' + (f ? 'تغيّريه' : 'تغيّره') + ' في أي وقت من <b>الإعدادات</b>.</div></div></div>'
+      + opt('reg', 'انتظام', 'بتحضر في الكلية، ومنهج وامتحانات الانتظام')
+      + opt('ext', 'انتساب', 'منهج وامتحانات الانتساب (زي القانون مقالي بس)') + '</div>';
+    U.sheet({ title: 'نظام الدراسة', body, cancelText: cur ? 'إقفل' : 'بعدين', onOpen: a => $$('[data-tp]', a.body).forEach(b => b.onclick = () => { a.close(true); setTrack(b.dataset.tp); }) });
+  }
+  App.trackPicker = trackPicker;
+  /* كل الناس (حتى اللي اختار قبل كده) بيتسألوا مرة في النسخة دي */
+  function askTrackOnce() {
+    const d = D(); if (!d || d.trackV === TRV || sessionStorage.getItem('mz:trq')) return;
+    sessionStorage.setItem('mz:trq', '1');
+    setTimeout(() => { if (Router.cur && Router.cur.name === 'home' && !document.querySelector('.sheet') && !document.querySelector('.lock')) trackPicker(); else sessionStorage.setItem('mz:trq', ''); }, 900);
+  }
+  App.askTrackOnce = askTrackOnce;
 
   Router.on('news', (view, r) => {
     const id = r.args[0], n = id && News.get(id);
@@ -434,8 +460,8 @@
     row.insertAdjacentHTML('afterend', '<div class="row noicon"><span class="tx"><b>كلام ' + cname() + '</b><small>كتير: بيشجع أكتر · عادي · هادي: مابيتكلمش غير لما تكلمه</small></span><select id="sTalk" class="input sel">' + [['more', 'كتير'], ['normal', 'عادي'], ['quiet', 'هادي']].map(o => '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></div>');
     row.parentNode.querySelector('#sTalk').closest('.row').insertAdjacentHTML('afterend', '<button class="row tap noicon" id="sTour" style="width:100%;text-align:start"><span class="tx"><b>🧭 خلّي ' + cname() + ' يعرّفك على البرنامج</b><small>جولة سريعة بيشاورلك فيها على كل حاجة</small></span></button>');
     $('#sTour', view).onclick = () => Tour.start();
-    $('#sTour', view).insertAdjacentHTML('afterend', '<div class="row noicon"><span class="tx"><b>انتظام ولا انتساب؟</b><small>عشان الأخبار والأسايمنتات اللي تخصّك</small></span><select id="sTrack" class="input sel"><option value="">مش محدد</option><option value="reg"' + (track() === 'reg' ? ' selected' : '') + '>انتظام</option><option value="ext"' + (track() === 'ext' ? ' selected' : '') + '>انتساب</option></select></div>');
-    $('#sTrack', view).onchange = e => { D().track = e.target.value || null; Store.save(); App.refreshSubjects(); toast(e.target.value ? 'تمام ✓ ' + TR[e.target.value] : 'هوريك كل الأخبار', 'check'); };
+    $('#sTour', view).insertAdjacentHTML('afterend', '<div class="row noicon trrow"><span class="tx"><b>🎓 نظام الدراسة</b><small>بيغيّر الدروس والمراجعات النهائية والنماذج والأخبار حسب نظامك</small></span><div class="seg" id="sTrack" role="radiogroup" aria-label="نظام الدراسة">' + ['reg', 'ext'].map(v => '<button role="radio" aria-checked="' + (track() === v) + '" class="' + (track() === v ? 'on' : '') + '" data-st="' + v + '">' + TRI[v] + ' ' + TR[v] + '</button>').join('') + '</div></div>');
+    $$('#sTrack [data-st]', view).forEach(b => b.onclick = () => { if (track() === b.dataset.st) return; setTrack(b.dataset.st); });
     $('#sTalk', view).onchange = e => { D().settings.palTalk = e.target.value; Store.save(); toast(e.target.value === 'quiet' ? 'تمام، هسكت ومش هتكلم غير لما تكلمني 🤐' : e.target.value === 'more' ? 'هشجعك أكتر 💪' : 'تمام 👌', 'check'); };
   }
 
@@ -456,6 +482,7 @@
     const anchor = $('.todayline', view) || $('.nxcard', view);
     if (anchor) anchor.insertAdjacentHTML('afterend', h); else if (hero) hero.insertAdjacentHTML('beforebegin', h); else if (nav) nav.insertAdjacentHTML('afterend', h); else view.insertAdjacentHTML('afterbegin', h);
     if (!track()) { $('.mtiles', view).insertAdjacentHTML('afterend', trackAskHTML(true)); bindTrack(view); }
+    else { $('.mtiles', view).insertAdjacentHTML('afterend', '<button class="trchip" id="hTrack" aria-label="غيّر نظام الدراسة">' + TRI[track()] + ' <b>' + TR[track()] + '</b><span>· غيّر</span></button>'); $('#hTrack', view).onclick = () => { haptic(); trackPicker(); }; }
     const nw = News.unseen()[0];
     if (nw) {
       const at = $('.trask', view) || $('.mtiles', view);
@@ -890,6 +917,7 @@
     officialFinals();
     if (self.Sub) Sub.check();
     welcome();
+    askTrackOnce();
     Awards.check(true);
     if (self.Pal && Pal.el) Pal.base();
     // فاطمة: الشخصية اسمها «محمد»
@@ -897,7 +925,7 @@
     if (isB() && Store.data && !sessionStorage.getItem('mz:bhi')) { sessionStorage.setItem('mz:bhi', 1); setTimeout(() => { if (self.Pal && Pal.on() && !Tour.on) { Props.pal('wave', 5000); Pal.say(BGREET(), 'happy', 5200, true); } }, 3500); }
     if (isF() && Store.data && !sessionStorage.getItem('mz:fhi')) { sessionStorage.setItem('mz:fhi', 1); setTimeout(() => { if (self.Pal && Pal.on() && !Tour.on) { Props.pal('heart', 5000); Pal.say(FGREET(), 'happy', 5200, true); } }, 3500); }
     if (isF()) setTimeout(() => fatmaLove(), 1800);
-    if (!D().tourDone && !sessionStorage.getItem('mz:welcome')) setTimeout(() => { if (!Tour.on && !$('.award-pop') && !$('.lock') && Router.cur && Router.cur.name === 'home' && !D().tourDone) Tour.start(); }, 1400);
+    if (!D().tourDone && !sessionStorage.getItem('mz:welcome')) setTimeout(() => { if (!Tour.on && !$('.award-pop') && !$('.lock') && !document.querySelector('.sheet') && Router.cur && Router.cur.name === 'home' && !D().tourDone) Tour.start(); }, 1400);
   }
   const prevAfter = App.after;
   App.after = fresh => { prevAfter(fresh); start(); };

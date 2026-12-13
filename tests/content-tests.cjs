@@ -4,7 +4,7 @@ const E = require('../js/engine.js');
 const F = require('../js/figs.js');
 // المصادر الكاملة في content-src/ (مش على GitHub). لو مش موجودة: node tools/mz.cjs unpack
 if (!require('fs').existsSync(__dirname + '/../content-src/mkt.js')) { console.log('⚠️ content-src مش موجودة — اتخطّيت اختبارات المحتوى'); process.exit(0); }
-['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'eco-ext', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'stat-b3', 'stat-b7', 'stat-exam', 'prod', 'prod-b', 'prod-c', 'prod-exam', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'acc-final', 'y1', 'mkt-exam', 'ext-update', 'finals', 'finals-ext'].forEach(f => require('../content-src/' + f + '.js'));
+['mkt', 'mkt-b', 'mkt-q1', 'mkt-q2', 'mkt-kb', 'mkt-bd', 'mkt-pr', 'eco', 'eco-b1', 'eco-q', 'eco-rev', 'eco-islm', 'eco-exam', 'eco-ext', 'law', 'law-b1', 'law-q', 'law-b2', 'law-c', 'law-d', 'law-e', 'law-f', 'law-x8', 'law-reg2', 'stat', 'stat-b3', 'stat-b7', 'stat-exam', 'prod', 'prod-b', 'prod-c', 'prod-exam', 'extra30', 'pol', 'pol-essays', 'pol-cut', 'acc', 'acc-boards', 'models', 'acc-models', 'acc-final', 'acc-exam', 'y1', 'mkt-exam', 'ext-update', 'finals', 'finals-ext'].forEach(f => require('../content-src/' + f + '.js'));
 let pass = 0, fail = 0; const fails = [];
 const t = (n, c, x) => { if (c) pass++; else { fail++; fails.push(n + (x ? ' — ' + x : '')); } };
 const S = self.MZ_CONTENT.find(s => s.id === 'mkt');
@@ -201,6 +201,21 @@ for (const id of ['eco', 'mkt', 'prod', 'law', 'stat', 'pol']) {
     const c = [0, 0, 0, 0]; m.qs.filter(q => q[1].length === 4).forEach(q => c[q[2]]++);
     t(id + '/' + m.id + ': الإجابة الصح متوزعة على أ ب ج د', Math.max(...c) - Math.min(...c) <= 1, c.join());
   }
+}
+/* الامتحان المتوقع للمحاسبة */
+{
+  const A = self.MZ_CONTENT.find(s => s.id === 'acc'), X = A.exam;
+  t('acc exam: موجود', !!X && X.cases.length >= 8 && X.essays.length === 4);
+  const all = X.cases.flatMap(c => c.qs), c4 = [0, 0, 0, 0]; all.forEach(q => c4[q.a]++);
+  t('acc exam: 74 سؤال على الأقل', all.length >= 74, all.length);
+  t('acc exam: أماكن الإجابات متوازنة', Math.max(...c4) - Math.min(...c4) <= 2, c4.join());
+  all.forEach(q => { t('acc exam ' + q.id + ': 4 اختيارات مختلفة', q.o.length === 4 && new Set(q.o.map(o => o[0])).size === 4);
+    t('acc exam ' + q.id + ': كل اختيار غلط له سبب', q.o.every((o, j) => j === q.a ? !o[1] : !!o[1]));
+    t('acc exam ' + q.id + ': شرح', q.e && q.e.length > 8); });
+  t('acc exam: ids مش متكررة', new Set(all.map(q => q.id)).size === all.length);
+  t('acc exam: أجزاء التجربة موجودة', X.trial.every(id => X.cases.some(c => c.id === id)));
+  X.cases.forEach(c => t('acc exam ' + c.id + ': درس مربوط موجود', A.lessons.some(l => l.id === c.lesson), c.lesson));
+  X.essays.forEach(e => t('acc exam ' + e.id + ': التصحيح من 20', e.rubric.reduce((a, r) => a + r[1], 0) === 20));
 }
 console.log((fail ? '✗' : '✓') + ' ' + pass + ' نجح، ' + fail + ' فشل');
 if (fail) { console.log(fails.map(f => '  • ' + f).join('\n')); process.exit(1); }

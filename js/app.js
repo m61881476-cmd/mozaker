@@ -313,7 +313,7 @@
     header(view, s.name, { back: { to: 'subjects', label: 'المواد' }, right: s.custom ? '<button class="btn-nav" id="editS" aria-label="تعديل المادة">' + icon('edit') + '</button>' : '' });
     const p = subjectProgress(s.id), due = dueCards(s.id).length, nw = newCards(s.id).length, qs = questionsOf(s.id).length;
     const nextEx = upcomingExams().find(e => e.subject === s.id);
-    let html = (App.journeyCard ? App.journeyCard(s) : '') + (s.lessons[0] && VIDEOS[s.lessons[0].id] && !s.lessons[0].locked ? videoHTML(s.lessons[0].id, true) : '');
+    let html = (App.journeyCard ? App.journeyCard(s) : '') + (App.mockCard ? App.mockCard(s) : '') + (s.lessons[0] && VIDEOS[s.lessons[0].id] && !s.lessons[0].locked ? videoHTML(s.lessons[0].id, true) : '');
     html += '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px">' + ring(p, 64, 'var(--' + s.color + ')') + '<div style="flex:1"><b>' + esc(s.kind) + '</b><div class="note">' + (s.lessons.length === 1 ? 'درس واحد' : s.lessons.length === 2 ? 'درسين' : s.lessons.length + (s.lessons.length <= 10 ? ' دروس' : ' درس')) + ' · ' + cardsOf(s.id).length + ' بطاقة · ' + qs + ' سؤال' + (nextEx ? '<br>الامتحان ' + esc(E.inDaysText(E.daysBetween(new Date(), new Date(nextEx.date)))) : '') + '</div></div></div>';
     if (!s.custom && !s.only) html += gradeCardHTML(s);
     if (s.partial) html += '<div class="warn">' + icon('info') + ' ' + esc(s.partial) + '</div>';
@@ -422,6 +422,7 @@
         + (all ? '' : '<a class="btn block st-go" href="' + steps[ni].href + '">' + (ni === 0 ? 'يلا نبدأ: ' : 'الخطوة الجاية: ') + steps[ni].ic + ' ' + esc(steps[ni].t) + '</a>') + '</div>'; }
     html += videoHTML(l.id);
     if (isFinal && App.journeyCard) html += App.journeyCard(s);
+    if (isFinal && App.mockCard) html += App.mockCard(s);
     if (isFinal) html += '<a class="btn block mb" href="#final/' + s.id + '">🏁 افتح صفحة المراجعة النهائية (رسومات وماراثون وامتحان)</a>';
     let teachHTML = '';
     if (!isFinal && canTeach) teachHTML = '<a class="card tap teachcard mb" href="#teach/' + l.id + '">' + Char.html('', 46) + '<span style="flex:1"><b>🎓 ذاكر معايا الدرس ده</b><span class="note" style="display:block">' + esc(d.charName) + ' يشرحهولك حتة حتة ويسألك بعد كل جزء.</span></span>' + icon('chev', 'chev') + '</a>';

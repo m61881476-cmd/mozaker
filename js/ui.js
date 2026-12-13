@@ -311,7 +311,7 @@
       onScroll();
     }
   };
-  function tabOf(n) { return ({ home: 'home', chat: 'home', notes: 'home', subjects: 'subjects', subject: 'subjects', lesson: 'subjects', tool: 'subjects', fig: 'subjects', board: 'subjects', exam: 'subjects', teach: 'subjects', final: 'finals', marathon: 'finals', finals: 'finals', model: 'finals', search: 'subjects', review: 'review', quiz: 'subjects', sent: 'home', take: 'home', res: 'home', plan: 'plan', stats: 'plan', settings: 'settings' })[n] || 'home'; }
+  function tabOf(n) { return ({ home: 'home', chat: 'home', notes: 'home', subjects: 'subjects', subject: 'subjects', lesson: 'subjects', tool: 'subjects', fig: 'subjects', board: 'subjects', exam: 'subjects', teach: 'subjects', final: 'finals', marathon: 'finals', finals: 'finals', model: 'finals', mock: 'finals', search: 'subjects', review: 'review', quiz: 'subjects', sent: 'home', take: 'home', res: 'home', plan: 'plan', stats: 'plan', settings: 'settings' })[n] || 'home'; }
   addEventListener('hashchange', () => Router.render());
   /* سحبة الرجوع: من حافة الشاشة اليمين لجوه (زي الآيفون بس بالعربي) */
   (function edgeBack() {

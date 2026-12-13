@@ -126,12 +126,13 @@
   Router.on('finals', view => {
     header(view, 'المراجعات النهائية');
     /* المراجعات النهائية للـ VIP بس */
-    if (self.Sub && !Sub.vip()) { view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('المراجعات النهائية للـ VIP بس', 'المراجعة الشاملة لكل مادة، وماراثون الأسئلة المتوقعة، والنماذج النهائية (100 سؤال لكل مادة) كلهم في باقة VIP ⭐')); return; }
+    if (self.Sub && !Sub.vip()) { view.insertAdjacentHTML('beforeend', (App.mockCard ? App.SUBJ.map(s => App.mockCard(s)).join('') : '') + Sub.vipWallHTML('المراجعات النهائية للـ VIP بس', 'المراجعة الشاملة لكل مادة، وماراثون الأسئلة المتوقعة، والنماذج النهائية (100 سؤال لكل مادة) كلهم في باقة VIP ⭐')); return; }
     const subs = App.SUBJ.filter(s => s.final || (s.models || []).length);
     let h = '<div class="hero">' + Char.html('', 72) + '<div class="bubble">هنا <b>المراجعات النهائية</b> لكل المواد: <b>ملخص المراجعة</b> ← <b>20 سؤال تسخين</b> ← <b>النموذج النهائي الأول</b> ← <b>الثاني</b> (100 سؤال لكل نموذج). كله مفتوح دلوقتي 🔓</div></div>';
     subs.forEach(s => {
       h += '<div class="group-h">' + esc(s.name) + '</div><div class="group">';
       if (App.journeyOf && App.journeyOf(s.id)) h += '<a class="row tap" href="#journey/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>رحلة المراجعة النهائية</b><small>' + (App.journeyOf(s.id).teach ? '🎬 شرح السبورة ← ' : '') + '📄 ملخص ← 🔥 20 سؤال تسخين ← 🥇 النموذج الأول ← 🥈 الثاني</small></span>' + icon('chev', 'chev') + '</a>';
+      if (s.exam && (!s.exam.tr || (D().track || 'reg') === s.exam.tr)) h += '<a class="row tap" href="#mock/' + s.id + '"><span class="ic bg-' + s.color + '">🎯</span><span class="tx"><b>الامتحان المتوقع</b><small>تمارين الدكتور الكبيرة + مقالي بنموذج إجابة · شرح كل سؤال على البورد</small></span>' + icon('chev', 'chev') + '</a>';
       if (s.final) h += '<a class="row tap" href="#final/' + s.id + '"><span class="ic bg-' + s.color + '">🏁</span><span class="tx"><b>المراجعة النهائية</b><small>ملخص شامل، الرسومات، وحاجات حتمًا هتيجي</small></span>' + icon('chev', 'chev') + '</a>';
       (s.models || []).forEach(m => {
         const n = m.n || m.qs.length;

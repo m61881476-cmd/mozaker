@@ -232,7 +232,6 @@
     let more = '';
     if (BUILT.length) html += nextStepHTML() + '<div class="todayline"><span>🔥 <b>' + st + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + ' ورا بعض</span><span>⏱ <b>' + mins + '</b> من ' + goal + ' دقيقة النهارده</span>' + (exs[0] && S(exs[0].subject) ? '<span>📅 ' + esc(S(exs[0].subject).short) + ' بعد <b>' + E.daysBetween(new Date(), new Date(exs[0].date)) + '</b> يوم</span>' : '') + '</div>';
 
-    more += '<form class="ask" id="askForm" role="search"><input id="askIn" placeholder="قولّي عايز تعمل إيه… «امتحني 10 أسئلة»" autocomplete="off" enterkeyhint="send" aria-label="اكتب طلبك"><button class="send" aria-label="إرسال">' + icon('send') + '</button></form>';
     more += '<div class="chips">' + (BUILT.length ? ['ذاكرلي', 'امتحني 10 أسئلة', 'إيه أهم الأسئلة المتوقعة؟', 'وريني الرسومات', 'قسملي خطة', 'مراجعة نهائية'] : ['عايز أراجع', 'امتحني 10 أسئلة', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'شغل بومودورو']).map(t => '<button class="chip" data-say="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
     more += '<div class="stats3">'
       + (due || !newCards().length ? '<a class="stat" href="#review">' + icon('cards', 'c-blue') + '<span class="n">' + due + '</span><span class="l">بطاقة مستحقة</span></a>' : '<a class="stat" href="#review?mode=new">' + icon('cards', 'c-blue') + '<span class="n">' + newCards().length + '</span><span class="l">بطاقة جديدة</span></a>')
@@ -263,13 +262,26 @@
     if (SUBJ.length) html += '<div class="group-h">المواد <a href="#subjects">الكل</a></div><div class="subjects">' + SUBJ.map(subjCard).join('') + '</div>';
     more += '<div class="group"><a class="row tap" href="#notes"><span class="ic bg-yellow">' + icon('note') + '</span><span class="tx"><b>ملاحظاتي</b><small>' + d.notes.length + ' ملاحظة</small></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#stats"><span class="ic bg-purple">' + icon('chart') + '</span><span class="tx"><b>تقدمي ونقط ضعفي</b></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#chat"><span class="ic bg-teal">' + icon('chat') + '</span><span class="tx"><b>كلّم ' + esc(d.charName) + '</b><small>اسأله بالعامية</small></span>' + icon('chev', 'chev') + '</a></div>';
     if (more) html += BUILT.length ? '<details class="more"><summary>🧰 حاجات تانية (البطاقات، الخطة، اسأل سند…)</summary>' + more + '</details>' : more;
-    view.insertAdjacentHTML('beforeend', html);
+    view.insertAdjacentHTML('beforeend', html + askBar());
     view.querySelector('[data-go]').onclick = () => Router.go('settings');
-    $('#askForm').onsubmit = e => { e.preventDefault(); const v = $('#askIn').value.trim(); if (v) { App.pendingSay = v; Router.go('chat'); } };
+    bindAskBar(view);
     $$('[data-say]').forEach(b => b.onclick = () => { App.pendingSay = b.dataset.say; Router.go('chat'); });
     $$('[data-addsubj]', view).forEach(b => b.onclick = () => App.subjectSheet());
     setTimeout(() => Char.act(view.querySelector('.hero .char'), 'nod'), 450);
   });
+  /* شريط «اسأل سند» ثابت تحت في الرئيسية والمواد */
+  function askBar() {
+    const n = esc(D().charName);
+    return '<form class="sbar" id="sbar" role="search"><span class="sbar-m"><img src="icons/char.png" alt="" draggable="false"></span><input id="sbarIn" placeholder="اسأل ' + n + ' أي حاجة…" autocomplete="off" enterkeyhint="send" aria-label="اسأل ' + n + '">' + (App.think && App.think.quickSheet ? '<button type="button" class="sbar-q" id="sbarQ" aria-label="اختصارات سريعة">⚡</button>' : '') + '<button class="send" aria-label="إرسال" disabled>' + icon('send') + '</button></form>';
+  }
+  function bindAskBar(view) {
+    const f = $('#sbar', view); if (!f) return;
+    const inp = $('#sbarIn', f), sb = $('.send', f), go = t => { App.pendingSay = t; Router.go('chat'); };
+    inp.oninput = () => { sb.disabled = !inp.value.trim(); };
+    f.onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (v) { haptic(); go(v); } };
+    $('.sbar-m', f).onclick = () => Router.go('chat');
+    const q = $('#sbarQ', f); if (q) q.onclick = () => { haptic(); App.think.quickSheet(go); };
+  }
   function subjCard(s) {
     const p = subjectProgress(s.id), due = dueCards(s.id).length;
     return '<a class="subj" href="#subject/' + s.id + '">' + subjIcon(s) + '<b>' + esc(s.name) + '</b><small>' + (s.lessons.length === 1 ? 'درس واحد' : s.lessons.length === 2 ? 'درسين' : s.lessons.length + (s.lessons.length <= 10 ? ' دروس' : ' درس')) + ' · ' + cardsOf(s.id).length + ' بطاقة' + (due ? ' · <span class="c-blue">' + due + ' مستحقة</span>' : '') + '</small><div class="bar"><i style="width:' + Math.round(p * 100) + '%;background:var(--' + s.color + ')"></i></div></a>';
@@ -280,8 +292,9 @@
     header(view, 'المواد', { sub: SUBJ.length ? SUBJ.length + (SUBJ.length > 2 && SUBJ.length < 11 ? ' مواد' : ' مادة') : 'ضيف موادك ومحاضراتها بنفسك', right: '<button class="btn-nav" data-addsubj aria-label="مادة جديدة">' + icon('plus') + '</button>' });
     if (!SUBJ.length) { view.insertAdjacentHTML('beforeend', '<div class="empty">' + Char.html('', 90) + '<p><b>لسه مفيش مواد</b><br>ضيف أول مادة، وبعدين ضيف محاضراتها.</p><button class="btn" data-addsubj>' + icon('plus') + 'ضيف مادة</button></div>'); $$('[data-addsubj]', view).forEach(b => b.onclick = () => App.subjectSheet()); return; }
     view.insertAdjacentHTML('beforeend', '<form class="ask" id="sForm"><input id="sIn" placeholder="دوّر في كل الملخصات والبطاقات…" type="search" enterkeyhint="search" aria-label="بحث"><button class="send" aria-label="بحث">' + icon('search') + '</button></form><div class="subjects">' + SUBJ.map(subjCard).join('') + '</div>');
-    view.insertAdjacentHTML('beforeend', '<button class="btn block tint mt" data-addsubj>' + icon('plus') + 'ضيف مادة</button>');
+    view.insertAdjacentHTML('beforeend', '<button class="btn block tint mt" data-addsubj>' + icon('plus') + 'ضيف مادة</button>' + askBar());
     $$('[data-addsubj]', view).forEach(b => b.onclick = () => App.subjectSheet());
+    bindAskBar(view);
     $('#sForm').onsubmit = e => { e.preventDefault(); const v = $('#sIn').value.trim(); if (v) Router.go('search?q=' + encodeURIComponent(v)); };
   });
   Router.on('search', (view, r) => {

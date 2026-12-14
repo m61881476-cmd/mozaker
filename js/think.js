@@ -194,7 +194,7 @@
   document.addEventListener('click', e => {
     const p = e.target.closest('.tkp'); if (!p) return; haptic();
     const msg = p.closest('.msg'), tpl = msg && msg.querySelector('.tk-tpl'); if (!tpl) return;
-    const sh = U.sheet({ title: 'ملخص التفكير', body: '<div class="tks">' + tpl.innerHTML + '</div>', wide: true });
+    const sh = U.sheet({ title: 'سند فكّر إزاي', body: '<div class="tks">' + tpl.innerHTML + '</div>', wide: true });
     if (LIVE && LIVE.msg === msg) LIVE.sheet = sh;
   });
   App.think = {
@@ -207,30 +207,30 @@
       if (f.q.id === 'connect') { box.insertAdjacentHTML('beforeend', '<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">ماشي 🔌 هفتحلك الربط.</div></div>'); save('ماشي 🔌 هفتحلك الربط.'); return App.connect.open(); }
       if (this.busy) return; this.busy = true;
       const { q, s } = f, t = tr(), steps = q.steps(s, t), X = (TH[q.id] || (() => ({ th: [], tools: [] })))(s, t), t0 = Date.now();
-      const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"><div class="tkp" role="button" tabindex="0" aria-label="افتح ملخص التفكير"><span class="tkp-star">✳</span><span class="tkp-w">بيفكر</span><span class="tkp-cur"></span><span class="tkp-chev">‹</span></div><template class="tk-tpl"></template></div></div>');
+      const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"><div class="tkp" role="button" tabindex="0" aria-label="افتح ملخص التفكير"><span class="tkp-m"><img src="icons/char.png" alt="" draggable="false"></span><span class="tkp-w">سند بيفكر</span><span class="tkp-cur"></span><span class="tkp-chev">‹</span><span class="tkp-bar"><i></i></span></div><template class="tk-tpl"></template></div></div>');
       box.appendChild(row);
-      const msg = row.querySelector('.msg'), tpl = msg.querySelector('.tk-tpl'), cur = msg.querySelector('.tkp-cur'), wEl = msg.querySelector('.tkp-w'), ch = row.querySelector('.char');
+      const msg = row.querySelector('.msg'), tpl = msg.querySelector('.tk-tpl'), cur = msg.querySelector('.tkp-cur'), wEl = msg.querySelector('.tkp-w'), bar = msg.querySelector('.tkp-bar i'), ch = row.querySelector('.char');
       const items = []; let word = WORDS[0];
       LIVE = { msg, sheet: null };
       const draw = () => { const h = tlHTML(items, true, word); tpl.innerHTML = h; const sh = LIVE && LIVE.msg === msg && LIVE.sheet; if (sh && !sh.closed) { const b = sh.body.querySelector('.tks'); if (b) { const atEnd = sh.body.scrollHeight - sh.body.scrollTop - sh.body.clientHeight < 60; b.innerHTML = h; if (atEnd) sh.body.scrollTop = sh.body.scrollHeight; } } };
       const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       Char.act && Char.act(ch, 'think'); down(); draw();
-      let wi = 0; const rot = setInterval(() => { word = WORDS[(++wi) % WORDS.length]; wEl.textContent = word; const n = document.querySelector('.sheet.on .tks-now span'); if (n && LIVE && LIVE.msg === msg) n.textContent = word; }, 1400);
+      let wi = 0; const rot = setInterval(() => { word = WORDS[(++wi) % WORDS.length]; wEl.textContent = 'سند ' + word; const n = document.querySelector('.sheet.on .tks-now span'); if (n && LIVE && LIVE.msg === msg) n.textContent = word; }, 1400);
       (async () => {
         await wait(700);
         for (let i = 0; i < steps.length; i++) {
           const [title, logs] = steps[i];
           if (X.th[i]) { items.push({ k: 'th', x: X.th[i] }); draw(); await wait(600); }
-          const st = { k: 'st', x: title, l: [], on: true }; items.push(st); cur.textContent = title; draw(); await wait(500);
+          const st = { k: 'st', x: title, l: [], on: true }; items.push(st); cur.textContent = title; bar.style.width = Math.round((i + .5) / (steps.length + 1) * 100) + '%'; draw(); await wait(500);
           for (const l of logs) { st.l.push(l); draw(); await wait(400); }
           if (X.tools && X.tools[i]) { const tl = { k: 'tool', ic: X.tools[i][0], x: X.tools[i][1], done: false }; items.push(tl); draw(); await wait(450); tl.done = true; draw(); }
           st.on = false; draw(); await wait(150);
         }
-        const wr = { k: 'st', x: 'بيكتب الإجابة', l: [], on: true }; items.push(wr); cur.textContent = wr.x; draw(); await wait(700); wr.on = false;
+        const wr = { k: 'st', x: 'بيكتب الإجابة', l: [], on: true }; items.push(wr); cur.textContent = wr.x; bar.style.width = '96%'; draw(); await wait(700); wr.on = false;
         clearInterval(rot);
         const secs = Math.max(2, Math.round((Date.now() - t0) / 1000));
         const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).join('') + (s ? NEXT(q.id, s).map(x => '<button class="chip tk-nx" data-say="' + esc(x) + '">' + esc(x) + '</button>').join('') : '');
-        const html = '<div class="tkp done" role="button" tabindex="0" aria-label="افتح ملخص التفكير"><span class="tkp-star">✳</span><span class="tkp-w">فكّر لمدة ' + secs + ' ثانية</span><span class="tkp-chev">‹</span></div><template class="tk-tpl">' + tlHTML(items, false) + '</template><div class="tk-ans">' + q.ans(s, t) + (go ? '<div class="acts">' + go + '</div>' : '') + '</div>';
+        const html = '<div class="tkp done" role="button" tabindex="0" aria-label="افتح ملخص التفكير"><span class="tkp-m"><b>✓</b><img src="icons/char.png" alt="" draggable="false"></span><span class="tkp-w">سند فكّر ' + secs + ' ثانية</span><span class="tkp-chev">‹</span></div><template class="tk-tpl">' + tlHTML(items, false) + '</template><div class="tk-ans">' + q.ans(s, t) + (go ? '<div class="acts">' + go + '</div>' : '') + '</div>';
         msg.innerHTML = html;
         const sh = LIVE && LIVE.sheet; if (sh && !sh.closed) { const b = sh.body.querySelector('.tks'); if (b) b.innerHTML = tlHTML(items, false); }
         LIVE = null;

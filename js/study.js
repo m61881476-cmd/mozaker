@@ -239,7 +239,8 @@
     on() { return !!this.el && !this.off; },
     bounds() {
       const tb = $('.tabbar'), th = tb && getComputedStyle(tb).display !== 'none' ? tb.offsetHeight : 0, side = $('.side'), sw = side && getComputedStyle(side).display !== 'none' ? side.offsetWidth : 0;
-      return { x0: 8, x1: Math.max(8, innerWidth - sw - this.size - 8), y0: 60, yb: innerHeight - th - this.size * 1.343 - 6 };
+      const bar = $('#view .sbar') || $('#view .cmp'), bh = bar ? bar.offsetHeight + 16 : 0;
+      return { x0: 8, x1: Math.max(8, innerWidth - sw - this.size - 8), y0: 60, yb: innerHeight - th - bh - this.size * 1.343 - 6 };
     },
     mount() {
       if (this.el) return this.sync();

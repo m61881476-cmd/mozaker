@@ -1426,11 +1426,11 @@ details.more[open]{padding-bottom:10px}
 .tk-steps:before{content:"";position:absolute;inset-inline-start:4px;top:6px;bottom:6px;width:2px;background:var(--sep);border-radius:2px}
 .tk-s{position:relative;animation:viewIn .35s var(--ease) both}
 .tk-s>i{position:absolute;inset-inline-start:-18px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--fg3);box-shadow:0 0 0 3px var(--bg2)}
-.tk-s.on>i{background:#ff7a1a;animation:tkp 1s ease-in-out infinite}
+.tk-s.on>i{background:var(--accent);animation:tkp 1s ease-in-out infinite}
 .tk-s b{display:block;font-size:14.5px}
 .tk-s small{display:block;color:var(--fg2);font-size:13px;line-height:1.6;animation:viewIn .3s var(--ease) both}
 .tk-now{display:flex;align-items:center;gap:7px;color:var(--fg2);font-size:13.5px}
-.tk-now i{width:9px;height:9px;border-radius:50%;background:#ff7a1a;animation:tkp 1s ease-in-out infinite}
+.tk-now i{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:tkp 1s ease-in-out infinite}
 .tk-now span{animation:tkw 1.1s ease-in-out infinite}
 @keyframes tkp{50%{transform:scale(1.35);opacity:.6}}
 @keyframes tkw{0%,100%{opacity:.55}50%{opacity:1}}
@@ -1468,12 +1468,11 @@ details.more[open]{padding-bottom:10px}
 .cn-hype{display:flex;gap:10px;align-items:flex-start;text-align:start;background:var(--fill);border-radius:16px;padding:10px 12px;margin-bottom:10px}.cn-hype p{margin:0;line-height:1.8}
 .cn-latest{text-align:start}
 :root[data-motion=reduce] .tk-s.on>i,:root[data-motion=reduce] .tk-now i,:root[data-motion=reduce] .cn-orb{animation:none}
-/* «سند بيفكر» زي Claude: شريط بيلمع + ملخص التفكير */
+/* «سند بيفكر»: شارة سند + شريط تقدّم + ملخص التفكير */
 .msg.tk{min-width:0}
 .tkp{display:inline-flex;align-items:center;gap:7px;max-width:100%;border-radius:12px;padding:6px 10px;margin:-2px -4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
 .tkp:active,.tkp:hover{background:var(--fill)}
-.tkp-star{flex:none;color:#d97757;font-size:17px;line-height:1;display:inline-block;animation:tkspin 2.4s linear infinite}
-.tkp.done .tkp-star{animation:none;opacity:.8}
+.tkp-star{display:none}
 .tkp-w{flex:none;font-weight:600;font-size:14.5px;background:linear-gradient(90deg,var(--fg2) 0%,var(--fg2) 35%,var(--fg) 50%,var(--fg2) 65%,var(--fg2) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tkshim 1.8s linear infinite}
 .tkp.done .tkp-w{animation:none;background:none;color:var(--fg2);-webkit-background-clip:initial;background-clip:initial}
 .tkp-cur{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg3);font-size:13.5px}
@@ -1488,11 +1487,11 @@ details.more[open]{padding-bottom:10px}
 .tks-r>i{position:absolute;inset-inline-end:-19px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--fg3);box-shadow:0 0 0 4px var(--bg2)}
 .tks-th p{margin:0;color:var(--fg2);font-size:14.5px;line-height:1.75}
 .tks-st b{display:block;font-size:15px}.tks-st small{display:block;color:var(--fg2);font-size:13.5px;line-height:1.7}
-.tks-st.on>i{background:#d97757;animation:tkp 1s ease-in-out infinite}
+.tks-st.on>i{background:var(--accent);animation:tkp 1s ease-in-out infinite}
 .tks-tool{display:flex;align-items:center;gap:10px;border-radius:12px;background:var(--fill);padding:8px 12px;animation:viewIn .35s var(--ease) both}
 .tks-tool b{flex:1;font-size:14px}.tks-tool span{font-size:16px}.tks-tool em{font-style:normal;color:var(--green);font-weight:700}
 .tks-now{position:relative;display:flex;align-items:center;gap:8px;color:var(--fg2);font-size:14px;justify-content:flex-end}
-.tks-now i{position:absolute;inset-inline-end:-19px;width:9px;height:9px;border-radius:50%;background:#d97757;animation:tkp 1s ease-in-out infinite}
+.tks-now i{position:absolute;inset-inline-end:-19px;width:9px;height:9px;border-radius:50%;background:var(--accent);animation:tkp 1s ease-in-out infinite}
 .tks-now span{animation:tkw 1.4s ease-in-out infinite}
 :root[data-motion=reduce] .tkp-star,:root[data-motion=reduce] .tkp-w{animation:none}
 /* المحادثة: أنضف وأبسط */
@@ -1511,3 +1510,26 @@ details.more[open]{padding-bottom:10px}
 .qk{padding:2px 2px 8px}.qk-h{font-weight:700;margin:12px 0 6px;font-size:14.5px}.qk-h:first-child{margin-top:0}
 .qk-l{display:flex;flex-wrap:wrap;gap:7px}.qk-l .chip{box-shadow:none;background:var(--fill);white-space:normal}
 .qrow[hidden]{display:none}
+
+/* شارة سند وهو بيفكر */
+.tkp{position:relative;overflow:hidden;gap:9px;padding:7px 12px 9px;background:color-mix(in srgb,var(--accent) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 18%,transparent);margin:0 0 2px}
+.tkp.done{background:transparent;box-shadow:none;padding:6px 8px;margin:-2px -4px 0}
+.tkp-m{flex:none;position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--bg2))}
+.tkp-m img{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 4%;image-rendering:pixelated;animation:tkbob 1.2s ease-in-out infinite}
+.tkp-m:before{content:"";position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 55%,var(--accent) 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));animation:tkspin 1.1s linear infinite}
+.tkp.done .tkp-m:before{display:none}.tkp.done .tkp-m img{animation:none}
+.tkp-m b{position:absolute;bottom:-3px;inset-inline-start:-3px;width:13px;height:13px;border-radius:50%;background:var(--green);color:#fff;font-size:8.5px;line-height:13px;text-align:center;box-shadow:0 0 0 2px var(--bg2)}
+.tkp-bar{position:absolute;inset:auto 0 0 0;height:2.5px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tkp-bar i{display:block;height:100%;width:4%;background:var(--accent);border-radius:2px;transition:width .6s var(--ease)}
+@keyframes tkbob{50%{transform:translateY(-1.5px)}}
+:root[data-motion=reduce] .tkp-m:before,:root[data-motion=reduce] .tkp-m img{animation:none}
+
+/* شريط «اسأل سند» */
+.sbar{position:sticky;z-index:6;bottom:calc(var(--tab-h) + var(--safe-b) + 10px);display:flex;align-items:center;gap:6px;margin:18px 0 0;padding:6px;border-radius:26px;background:var(--bg2);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 8px 28px rgba(0,0,0,.12),0 0 0 .5px var(--sep)}
+.sbar-m{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--bg2));cursor:pointer}
+.sbar-m img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 4%;image-rendering:pixelated}
+.sbar input{flex:1;min-width:0;border:0;background:none;outline:none;padding:8px 4px;font-size:16px;color:var(--fg)}
+.sbar-q{flex:none;width:36px;height:36px;border-radius:50%;background:var(--fill);font-size:16px;display:grid;place-items:center}
+.sbar .send{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none;transition:transform .15s,background .2s}
+.sbar .send:disabled{background:var(--fill);color:var(--fg3)}
+@media (min-width:900px){.sbar{bottom:18px}}

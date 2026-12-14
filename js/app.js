@@ -228,6 +228,7 @@
     const p = plan(); const todayItems = p[today()] || [];
     const weak = E.weakness(d.attempts.filter(a => LESSONS[a.l]).map(a => ({ subject: a.s, lesson: a.l, ok: a.ok, t: a.t })), { min: 3 }).filter(w => w.score < 0.7).slice(0, 3);
     let html = '<div class="hero">' + Char.html('', 86) + '<div class="bubble" id="homeBubble">' + (BUILT.length ? sanadNudge() : homeBubble()) + '</div></div>';
+    if (App.connect) html += App.connect.card();
     let more = '';
     if (BUILT.length) html += nextStepHTML() + '<div class="todayline"><span>🔥 <b>' + st + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + ' ورا بعض</span><span>⏱ <b>' + mins + '</b> من ' + goal + ' دقيقة النهارده</span>' + (exs[0] && S(exs[0].subject) ? '<span>📅 ' + esc(S(exs[0].subject).short) + ' بعد <b>' + E.daysBetween(new Date(), new Date(exs[0].date)) + '</b> يوم</span>' : '') + '</div>';
 
@@ -943,7 +944,7 @@
     header(view, d.charName, { back: { to: 'home', label: 'الرئيسية' }, right: '<button class="btn-nav" id="clr" aria-label="مسح المحادثة">' + icon('trash') + '</button>' });
     view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><form class="ask" id="chatF" style="position:sticky;bottom:calc(var(--tab-h) + var(--safe-b) + 10px);margin-top:10px"><input id="chatIn" placeholder="اكتب بالعامية…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك"><button class="send" aria-label="إرسال">' + icon('send') + '</button></form><div class="chips" style="margin-top:0" id="sugg"></div>');
     const box = $('#chatBox');
-    const sugg = BUILT.length ? ['ذاكرلي', 'إيه أهم الأسئلة المتوقعة؟', 'وريني الرسومات', 'قسملي خطة', 'مراجعة نهائية', 'امتحني 5 أسئلة', 'إيه أضعف حاجة عندي؟', 'يعني إيه المزيج التسويقي؟'] : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
+    const sugg = BUILT.length ? ['شكل امتحان المحاسبة إيه؟', 'إيه آخر الأخبار؟', 'الفرق بين الانتظام والانتساب', 'ذاكرلي', 'إيه أهم الأسئلة المتوقعة؟', 'وريني الرسومات', 'قسملي خطة', 'مراجعة نهائية', 'امتحني 5 أسئلة', 'إيه أضعف حاجة عندي؟', 'يعني إيه المزيج التسويقي؟'] : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
     $('#sugg').innerHTML = sugg.map(s => '<button class="chip" data-say="' + esc(s) + '">' + esc(s) + '</button>').join('');
     const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) addBot(Brain.hello(), [], false); else d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); };
     function addMe(text, save = true) { box.insertAdjacentHTML('beforeend', '<div class="msg me">' + esc(text) + '</div>'); if (save) { d.chat.push({ who: 'me', text, t: now() }); Store.save(); } }
@@ -957,6 +958,7 @@
     }
     const say = text => {
       addMe(text);
+      if (App.think && App.think.match(text)) return App.think.run(text, box, html => { d.chat.push({ who: 'bot', text: html, t: now() }); Store.save(); });
       if (App.cook && App.cook.match(text)) return App.cook.run(text, box, html => { d.chat.push({ who: 'bot', text: html, t: now() }); Store.save(); });
       const thinking = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot" style="letter-spacing:3px">…</div></div>'); box.appendChild(thinking);
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });

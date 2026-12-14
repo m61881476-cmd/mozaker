@@ -1420,3 +1420,51 @@ details.more[open]{padding-bottom:10px}
 .xm-rub label:last-child{border-bottom:0}.xm-rub input{width:20px;height:20px;margin-top:4px;accent-color:var(--green);flex:none}.xm-rub b{margin-inline-start:auto;white-space:nowrap;color:var(--fg2)}
 @media (max-width:520px){.xm-grid{grid-template-columns:repeat(6,1fr)}.xm-stats{grid-template-columns:repeat(2,1fr)}}
 .xm-root{padding-bottom:72px}
+/* «سند بيفكر» */
+.msg.tk{min-width:230px}
+.tk-steps{position:relative;display:grid;gap:9px;padding-inline-start:18px;margin:2px 0 8px}
+.tk-steps:before{content:"";position:absolute;inset-inline-start:4px;top:6px;bottom:6px;width:2px;background:var(--sep);border-radius:2px}
+.tk-s{position:relative;animation:viewIn .35s var(--ease) both}
+.tk-s>i{position:absolute;inset-inline-start:-18px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--fg3);box-shadow:0 0 0 3px var(--bg2)}
+.tk-s.on>i{background:#ff7a1a;animation:tkp 1s ease-in-out infinite}
+.tk-s b{display:block;font-size:14.5px}
+.tk-s small{display:block;color:var(--fg2);font-size:13px;line-height:1.6;animation:viewIn .3s var(--ease) both}
+.tk-now{display:flex;align-items:center;gap:7px;color:var(--fg2);font-size:13.5px}
+.tk-now i{width:9px;height:9px;border-radius:50%;background:#ff7a1a;animation:tkp 1s ease-in-out infinite}
+.tk-now span{animation:tkw 1.1s ease-in-out infinite}
+@keyframes tkp{50%{transform:scale(1.35);opacity:.6}}
+@keyframes tkw{0%,100%{opacity:.55}50%{opacity:1}}
+.tk-sum{margin:0 0 8px;border-radius:12px;background:var(--fill);padding:6px 10px}
+.tk-sum summary{cursor:pointer;font-size:13.5px;color:var(--fg2);list-style:none}.tk-sum summary::-webkit-details-marker{display:none}
+.tk-sum[open] summary{margin-bottom:8px}.tk-sum .tk-s>i{background:var(--green)}
+.tk-done{animation:viewIn .4s var(--ease) both}
+.tk-a{margin:6px 0;line-height:1.75}
+.tk-ol{margin:6px 0;padding-inline-start:20px;line-height:1.8}
+.tk-t{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+.tk-t th,.tk-t td{border-bottom:1px solid var(--sep);padding:5px 6px;text-align:start;vertical-align:top}
+.tk-t th{color:var(--accent)}.tk-t td:first-child{font-weight:700;white-space:nowrap}
+.tk-news{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--sep);color:inherit;text-decoration:none}
+.tk-news:last-child{border-bottom:0}.tk-news span:first-child{font-size:20px}.tk-news small{display:block;color:var(--fg2);font-size:13px;line-height:1.6}
+/* الربط */
+.cn-card{border:1.5px solid color-mix(in srgb,var(--green) 40%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--green) 10%,var(--bg2)),var(--bg2))}
+.cn-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}.cn-h .note{display:block;margin-top:2px}
+.cn-ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--green) 18%,transparent)}
+.cn-n{margin-top:8px;font-size:12.5px}
+.cn-on{display:flex;gap:12px;align-items:center}
+.cn-dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 color-mix(in srgb,var(--green) 60%,transparent);animation:cnp 2s infinite}
+@keyframes cnp{70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.cn-q{text-align:center}.cn-q p{font-size:16px;line-height:1.8;margin:10px 0}
+.cn-perm{text-align:start;background:var(--fill);border-radius:14px;padding:10px 12px;margin:0 0 14px;display:grid;gap:4px;font-size:14.5px}
+.cn-run{padding:6px 2px}
+.cn-orb{width:84px;height:84px;margin:4px auto 14px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:radial-gradient(circle,color-mix(in srgb,var(--green) 28%,transparent),transparent 70%);animation:cnorb 1.6s ease-in-out infinite}
+@keyframes cnorb{50%{transform:scale(1.08)}}
+.cn-done{text-align:center;animation:viewIn .45s var(--ease) both}
+.cn-done>b{display:block;font-size:24px;margin:6px 0}
+.cn-check{width:84px;height:84px;margin:4px auto}.cn-check svg{width:100%;height:100%}
+.cn-check circle{fill:none;stroke:var(--green);stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:cnd .6s ease forwards}
+.cn-check path{fill:none;stroke:var(--green);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:cnd .4s .5s ease forwards}
+@keyframes cnd{to{stroke-dashoffset:0}}
+.cn-chip{display:inline-block;border-radius:99px;padding:4px 14px;background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-weight:700;font-size:14px;margin-bottom:12px}
+.cn-hype{display:flex;gap:10px;align-items:flex-start;text-align:start;background:var(--fill);border-radius:16px;padding:10px 12px;margin-bottom:10px}.cn-hype p{margin:0;line-height:1.8}
+.cn-latest{text-align:start}
+:root[data-motion=reduce] .tk-s.on>i,:root[data-motion=reduce] .tk-now i,:root[data-motion=reduce] .cn-orb{animation:none}

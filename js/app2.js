@@ -207,6 +207,7 @@
       + '<label class="row"><span class="ic bg-blue">' + icon('quiz') + '</span><span class="tx"><b>أسئلة الامتحان الافتراضية</b></span><select id="sQc">' + [5, 10, 20, 30].map(v => '<option' + (v === d.settings.quizCount ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>'
       + '<label class="row"><span class="ic bg-red">' + icon('timer') + '</span><span class="tx"><b>الامتحان بوقت افتراضيًا</b></span>' + sw('sTimer', d.settings.timer) + '</label>'
       + '<label class="row"><span class="ic bg-orange">' + icon('clock') + '</span><span class="tx"><b>مدة البريك</b></span><select id="sBrk">' + [3, 5, 10, 15].map(v => '<option' + (v === d.settings.brk ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label></div>';
+    if (App.connect) html += '<div class="group-h">الربط</div><div class="group"><label class="row"><span class="ic bg-green">🔌</span><span class="tx"><b>أخبار جروبات المذاكرة</b><small>سند يتابعلك أي جديد عن الامتحانات والمقرر</small></span>' + sw('sConn', App.connect.on()) + '</label></div>';
     html += '<div class="group-h">الشكل</div><div class="group"><div class="row noicon" style="display:block"><div class="seg" style="margin:4px 0">' + [['system', 'تلقائي'], ['light', 'فاتح'], ['dark', 'غامق']].map(([k, t]) => '<button data-th="' + k + '" class="' + ((pre.theme || 'system') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></div>'
       + '<div class="row noicon"><span class="tx"><b>اللون</b></span><span style="display:flex;gap:10px">' + [['', '#0a84ff'], ['purple', '#8e44ec'], ['green', '#30a14e'], ['orange', '#f97316'], ['pink', '#e11d64'], ['teal', '#0e9aa7']].map(([k, c]) => '<button data-ac="' + k + '" aria-label="لون" style="width:28px;height:28px;border-radius:50%;background:' + c + ';box-shadow:' + ((pre.accent || '') === k ? '0 0 0 2px var(--bg2),0 0 0 4px ' + c : 'none') + '"></button>').join('') + '</span></div>'
       + '<label class="row noicon"><span class="tx"><b>حجم الخط</b></span><select id="sFs">' + [[14, 'صغير'], [16, 'عادي'], [17, 'كبير'], [19, 'أكبر']].map(([v, t]) => '<option value="' + v + '"' + (v === (pre.fs || 16) ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>'
@@ -231,6 +232,7 @@
     view.insertAdjacentHTML('beforeend', html);
     const set = (k, v) => { d.settings[k] = v; Store.save(); };
     $('#sGoal').onchange = e => set('goal', +e.target.value); $('#sQc').onchange = e => set('quizCount', +e.target.value); $('#sBrk').onchange = e => set('brk', +e.target.value);
+    const sc = $('#sConn'); if (sc) sc.onchange = e => { if (e.target.checked) { e.target.checked = false; App.connect.open(); } else { App.connect.off(); toast('اتفصل الربط 👌', 'info'); } };
     $('#sTimer').onchange = e => set('timer', e.target.checked); $('#sSound').onchange = e => set('sound', e.target.checked); $('#sHap').onchange = e => set('haptics', e.target.checked); $('#sBuddy').onchange = e => { set('buddy', e.target.checked); if (self.Pal) Pal.sync(); };
     $$('[data-th]').forEach(b => b.onclick = () => { Pre.set({ theme: b.dataset.th === 'system' ? null : b.dataset.th }); Router.render(); });
     $$('[data-ac]').forEach(b => b.onclick = () => { Pre.set({ accent: b.dataset.ac || null }); Router.render(); });
@@ -353,7 +355,7 @@
   App.Lock = Lock;
 
   /* ---------- التشغيل ---------- */
-  App.VERSION = '3.61.0';
+  App.VERSION = '3.62.0';
   App.after = (fresh) => {
     App.refreshSubjects(); App.migrate();
     document.removeEventListener('keydown', Lock.keyH);

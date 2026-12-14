@@ -174,7 +174,7 @@
     const opt = (v, t, d) => '<button class="trpick' + (cur === v ? ' on' : '') + '" data-tp="' + v + '"><span class="tp-ic">' + TRI[v] + '</span><span class="tp-tx"><b>' + t + '</b><small>' + d + '</small></span>' + (cur === v ? '<span class="pill green">اختيارك الحالي</span>' : '') + '</button>';
     const body = '<div class="trsheet"><div class="trs-hd">' + Char.html('', 64) + '<div><b>' + (f ? 'إنتي' : 'إنت') + ' انتظام ولا انتساب؟ 🤔</b><div class="note">عشان أظبطلك ' + TR_WHAT + '. وتقدر ' + (f ? 'تغيّريه' : 'تغيّره') + ' في أي وقت من <b>الإعدادات</b>.</div></div></div>'
       + opt('reg', 'انتظام', 'بتحضر في الكلية، ومنهج وامتحانات الانتظام')
-      + opt('ext', 'انتساب', 'منهج وامتحانات الانتساب (زي القانون مقالي بس)') + '</div>';
+      + opt('ext', 'انتساب', 'منهج وامتحانات الانتساب') + '</div>';
     U.sheet({ title: 'نظام الدراسة', body, cancelText: cur ? 'إقفل' : 'بعدين', onOpen: a => $$('[data-tp]', a.body).forEach(b => b.onclick = () => { a.close(true); setTrack(b.dataset.tp); }) });
   }
   App.trackPicker = trackPicker;

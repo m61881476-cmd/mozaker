@@ -625,7 +625,9 @@
     const pre = r.q;
     if (pre.go) {
       const lid0 = pre.l && LESSONS[pre.l] ? pre.l : null, sel0 = lid0 ? [LESSONS[lid0].s] : pre.s ? pre.s.split(',').filter(S) : SUBJ.map(s => s.id);
-      const st0 = !!pre.star, sc0 = pre.sc || 'all'; return startQuiz(pickQuestions(sel0, lid0, +pre.n || D().settings.quizCount || 10, st0, sc0), pre.mode === 'exam' ? 'exam' : 'practice', { lid: lid0, sel: sel0, star: st0, sc: sc0 });
+      const st0 = !!pre.star, sc0 = pre.sc || 'all';
+      if (pre.tf || pre.mc) { const pool = pickQuestions(sel0, lid0, 99999, st0, sc0), tf = pool.filter(q => q.type === 'tf').slice(0, +pre.tf || 0), mc = pool.filter(q => q.type === 'mcq').slice(0, +pre.mc || 0); if (tf.length + mc.length) return startQuiz(tf.concat(mc), pre.mode === 'exam' ? 'exam' : 'practice', { lid: lid0, sel: sel0, star: st0, sc: sc0 }); }
+      return startQuiz(pickQuestions(sel0, lid0, +pre.n || D().settings.quizCount || 10, st0, sc0), pre.mode === 'exam' ? 'exam' : 'practice', { lid: lid0, sel: sel0, star: st0, sc: sc0 });
     }
     header(view, 'امتحني', { sub: 'أسئلة اختيار وصح وغلط وأكمل ومسائل، وبتركز على الحاجات اللي بتغلط فيها' });
     const lid = pre.l && LESSONS[pre.l] ? pre.l : null;

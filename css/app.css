@@ -1468,3 +1468,30 @@ details.more[open]{padding-bottom:10px}
 .cn-hype{display:flex;gap:10px;align-items:flex-start;text-align:start;background:var(--fill);border-radius:16px;padding:10px 12px;margin-bottom:10px}.cn-hype p{margin:0;line-height:1.8}
 .cn-latest{text-align:start}
 :root[data-motion=reduce] .tk-s.on>i,:root[data-motion=reduce] .tk-now i,:root[data-motion=reduce] .cn-orb{animation:none}
+/* «سند بيفكر» زي Claude: شريط بيلمع + ملخص التفكير */
+.msg.tk{min-width:0}
+.tkp{display:inline-flex;align-items:center;gap:7px;max-width:100%;border-radius:12px;padding:6px 10px;margin:-2px -4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s}
+.tkp:active,.tkp:hover{background:var(--fill)}
+.tkp-star{flex:none;color:#d97757;font-size:17px;line-height:1;display:inline-block;animation:tkspin 2.4s linear infinite}
+.tkp.done .tkp-star{animation:none;opacity:.8}
+.tkp-w{flex:none;font-weight:600;font-size:14.5px;background:linear-gradient(90deg,var(--fg2) 0%,var(--fg2) 35%,var(--fg) 50%,var(--fg2) 65%,var(--fg2) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tkshim 1.8s linear infinite}
+.tkp.done .tkp-w{animation:none;background:none;color:var(--fg2);-webkit-background-clip:initial;background-clip:initial}
+.tkp-cur{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg3);font-size:13.5px}
+.tkp-cur:not(:empty):before{content:"· "}
+.tkp-chev{flex:none;color:var(--fg3);font-size:16px}
+.tk-ans{margin-top:8px;animation:viewIn .4s var(--ease) both}
+@keyframes tkspin{to{transform:rotate(360deg)}}
+@keyframes tkshim{0%{background-position:100% 0}100%{background-position:-150% 0}}
+.tks{position:relative;display:grid;gap:12px;padding:4px 4px 8px;padding-inline-end:22px}
+.tks:before{content:"";position:absolute;inset-inline-end:7px;top:10px;bottom:10px;width:1.5px;background:var(--sep)}
+.tks-r{position:relative;animation:viewIn .35s var(--ease) both}
+.tks-r>i{position:absolute;inset-inline-end:-19px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--fg3);box-shadow:0 0 0 4px var(--bg2)}
+.tks-th p{margin:0;color:var(--fg2);font-size:14.5px;line-height:1.75}
+.tks-st b{display:block;font-size:15px}.tks-st small{display:block;color:var(--fg2);font-size:13.5px;line-height:1.7}
+.tks-st.on>i{background:#d97757;animation:tkp 1s ease-in-out infinite}
+.tks-tool{display:flex;align-items:center;gap:10px;border-radius:12px;background:var(--fill);padding:8px 12px;animation:viewIn .35s var(--ease) both}
+.tks-tool b{flex:1;font-size:14px}.tks-tool span{font-size:16px}.tks-tool em{font-style:normal;color:var(--green);font-weight:700}
+.tks-now{position:relative;display:flex;align-items:center;gap:8px;color:var(--fg2);font-size:14px;justify-content:flex-end}
+.tks-now i{position:absolute;inset-inline-end:-19px;width:9px;height:9px;border-radius:50%;background:#d97757;animation:tkp 1s ease-in-out infinite}
+.tks-now span{animation:tkw 1.4s ease-in-out infinite}
+:root[data-motion=reduce] .tkp-star,:root[data-motion=reduce] .tkp-w{animation:none}

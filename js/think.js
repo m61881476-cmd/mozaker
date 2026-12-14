@@ -106,39 +106,75 @@
     return '<b>آخر الأخبار' + (tr() ? ' (' + TRN[tr()] + ')' : '') + ' 👇</b>' + N.map(n => '<a class="tk-news" href="#news/' + esc(n.id) + '"><span>' + (n.icon || '📣') + '</span><span><b>' + esc(n.title) + '</b><small>' + esc(n.short || '') + '</small></span></a>').join('');
   }
 
-  /* ---------- واجهة التفكير ---------- */
+  /* ---------- أفكار سند وأدواته لكل نوع سؤال (بتظهر في «ملخص التفكير») ---------- */
+  const TH = {
+    form: (s, t) => ({ th: ['الطالب بيسأل عن شكل امتحان ' + s.n + '. أول حاجة لازم أعرف هو انتظام ولا انتساب، لأن الشكل بيختلف بين المسارين في مواد كتير.', t ? 'مسجّل إنه ' + TRN[t] + '، يبقى هجيب الكلام اللي يخص ' + TRN[t] + ' بس ومش هخلطه بالتاني.' : 'مساره مش محدد، فهقوله الاتنين وأوضح الفرق بينهم.', 'هراجع آخر حاجة اتقالت عن امتحان ' + s.n + ': كلام الدكتور في المحاضرة، والتحديثات اللي فريق مذاكِر راجعها.', 'هتأكد إن كل معلومة هقولها تخص مساره فعلًا. دي أكتر حاجة بتلخبط الطلبة.', 'هكتبها مختصرة: الشكل والدرجات وأهم حاجة يركز عليها، وأحطله زرار يفتح المراجعة على طول.'],
+      tools: [null, ['👤', 'مسار الطالب: ' + (t ? TRN[t] : 'مش محدد')], ['📰', 'آخر أخبار امتحان ' + s.n], ['⚖️', 'مقارنة: انتظام ↔ انتساب'], ['📄', 'المراجعة النهائية · ' + s.n]] }),
+    cut: (s, t) => ({ th: ['عايز يعرف المقرر والملغي في ' + s.n + '. الملغي بيختلف بين الانتظام والانتساب، فلازم أحدد مساره الأول.', t ? 'هو ' + TRN[t] + '. هجيب لستة ' + TRN[t] + ' بس.' : 'مساره مش محدد، هقوله الاتنين.', 'هراجع لستة الملغي من كلام الدكتور وآخر تحديث في الجروب.', 'هتأكد إن مفيش حاجة اتلغت للمسار التاني وأنا بنسبها لمساره.', 'هرتبها في سطرين واضحين.'],
+      tools: [null, ['👤', 'مسار الطالب: ' + (t ? TRN[t] : 'مش محدد')], ['✂️', 'لستة الملغي · ' + s.n], ['⚖️', 'مقارنة: انتظام ↔ انتساب'], null] }),
+    first: (s, t) => ({ th: ['عايز يعرف يبدأ بإيه قبل الامتحان' + (s ? ' في ' + s.n : '') + '. الترتيب الصح بيعتمد على شكل الامتحان ووزن كل جزء.', t ? 'هو ' + TRN[t] + '، فهرتب على شكل امتحان ' + TRN[t] + '.' : 'مساره مش محدد، هرتب ترتيب عام.', 'الجزء اللي عليه درجات أكتر لازم ياخد وقته الأول.', 'هبص على مستواه في الأسئلة اللي حلها قبل كده عشان أعرف هو فين.', 'هطلعله خطة قصيرة ينفذها على طول.'],
+      tools: [null, ['👤', 'مسار الطالب: ' + (t ? TRN[t] : 'مش محدد')], ['📊', 'أوزان أجزاء الامتحان' + (s ? ' · ' + s.n : '')], ['📈', 'مستواك في الأسئلة'], ['🗓️', 'الخطة']] }),
+    days: (s, t) => ({ th: ['الوقت ضيق والطالب قلقان. محتاج أطمّنه وأديله أقصر طريق للدرجة.', t ? 'هو ' + TRN[t] + '، فالمراجعة اللي هوجهه ليها لازم تكون بتاعة ' + TRN[t] + '.' : 'مساره مش محدد، هفكره يحدده.', 'المراجعة النهائية فيها كل اللي هييجي في صفحات قليلة، والنماذج بتوريه مستواه بسرعة.', 'هقسمها على يومين بحيث آخر ليلة تبقى خفيفة.'],
+      tools: [null, ['👤', 'مسار الطالب: ' + (t ? TRN[t] : 'مش محدد')], ['🏁', 'المراجعات النهائية'], ['🗓️', 'خطة يومين']] }),
+    diff: () => ({ th: ['عايز الفرق بين الانتظام والانتساب. أحسن طريقة إني أعدي على المواد الست مادة مادة.', 'هراجع شكل امتحان كل مادة للمسارين من آخر الأخبار.', 'فيه مواد زي بعض (التسويق والإنتاج) ومواد مختلفة جدًا (القانون والاقتصاد). لازم أوضح ده.', 'جدول هيبقى أوضح حاجة.'],
+      tools: [null, ['📚', 'شكل امتحان 6 مواد × مسارين'], ['⚖️', 'مقارنة المادة بالمادة'], ['🧾', 'جدول المقارنة']] }),
+    joinsep: () => ({ th: ['سؤال محاسبة: الفرق بين الانضمام والانفصال. الخطوات نفسها شبه بعض، والفرق في مين بياخد إيه.', 'هراجع درس الانضمام ودرس الانفصال: التقدير والشهرة والاحتياطي والجاري.', 'هقارن بحل الدكتور في تمرين 5 عشان المثال يبقى من كلامه.', 'هحطها في جدول بالحالات اللي بتيجي في الامتحان.'],
+      tools: [null, ['📖', 'درس الانضمام · درس الانفصال'], ['🧮', 'تمرين 5 · حل الدكتور'], ['🧾', 'جدول المقارنة']] }),
+    news: (s, t) => ({ th: ['عايز آخر الأخبار. لازم أجيبله أخبار مساره بس عشان ميتلخبطش.', t ? 'هو ' + TRN[t] + '، هفلتر أخبار ' + TRN[t] + '.' : 'مساره مش محدد، هجيب أخبار المسارين.', 'هدوّر في أخبار جروبات المذاكرة اللي فريق مذاكِر راجعها.', 'هرتبها من الأحدث للأقدم وأجيب أهم 4.'],
+      tools: [null, ['👤', 'مسار الطالب: ' + (t ? TRN[t] : 'مش محدد')], ['📰', 'أخبار جروبات المذاكرة'], ['🗂️', 'ترتيب من الأحدث']] })
+  };
+
+  /* ---------- واجهة التفكير (زي Claude): شريط «بيفكر…» بيلمع، ولو دوست عليه يفتح «ملخص التفكير» وإنت شايف كل خطوة ---------- */
+  const tlHTML = (items, live, word) => items.map(it => it.k === 'th' ? '<div class="tks-r tks-th"><i></i><p>' + esc(it.x) + '</p></div>'
+    : it.k === 'tool' ? '<div class="tks-tool"><span>' + it.ic + '</span><b>' + esc(it.x) + '</b><em>' + (it.done ? '✓' : '…') + '</em></div>'
+    : '<div class="tks-r tks-st' + (it.on ? ' on' : '') + '"><i></i><b>' + esc(it.x) + '</b>' + (it.l || []).map(l => '<small>' + esc(l) + '</small>').join('') + '</div>').join('')
+    + (live ? '<div class="tks-now"><i></i><span>' + word + '</span></div>' : '');
+  let LIVE = null;
+  document.addEventListener('click', e => {
+    const p = e.target.closest('.tkp'); if (!p) return; haptic();
+    const msg = p.closest('.msg'), tpl = msg && msg.querySelector('.tk-tpl'); if (!tpl) return;
+    const sh = U.sheet({ title: 'ملخص التفكير', body: '<div class="tks">' + tpl.innerHTML + '</div>', wide: true });
+    if (LIVE && LIVE.msg === msg) LIVE.sheet = sh;
+  });
   App.think = {
     busy: false,
     find(text) { const t = E.norm(text); for (const q of Q) if (q.re.test(t)) { const s = subjOf(t); if (q.need && !s) continue; return { q, s }; } return null; },
     match(text) { return !!this.find(text); },
     run(text, box, save) {
       const f = this.find(text); if (!f) return;
-      if (f.q.id === 'connect') { save('ماشي 🔌 هفتحلك الربط.'); box.insertAdjacentHTML('beforeend', '<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">ماشي 🔌 هفتحلك الربط.</div></div>'); return App.connect.open(); }
+      if (f.q.id === 'connect') { box.insertAdjacentHTML('beforeend', '<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">ماشي 🔌 هفتحلك الربط.</div></div>'); save('ماشي 🔌 هفتحلك الربط.'); return App.connect.open(); }
       if (this.busy) return; this.busy = true;
-      const { q, s } = f, t = tr(), steps = q.steps(s, t), t0 = Date.now();
-      const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"><div class="tk-steps"></div><div class="tk-now"><i></i><span>بيفكر</span></div></div></div>');
+      const { q, s } = f, t = tr(), steps = q.steps(s, t), X = (TH[q.id] || (() => ({ th: [], tools: [] })))(s, t), t0 = Date.now();
+      const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"><div class="tkp" role="button" tabindex="0" aria-label="افتح ملخص التفكير"><span class="tkp-star">✳</span><span class="tkp-w">بيفكر</span><span class="tkp-cur"></span><span class="tkp-chev">‹</span></div><template class="tk-tpl"></template></div></div>');
       box.appendChild(row);
-      const list = $('.tk-steps', row), now = $('.tk-now span', row), ch = row.querySelector('.char');
+      const msg = row.querySelector('.msg'), tpl = msg.querySelector('.tk-tpl'), cur = msg.querySelector('.tkp-cur'), wEl = msg.querySelector('.tkp-w'), ch = row.querySelector('.char');
+      const items = []; let word = WORDS[0];
+      LIVE = { msg, sheet: null };
+      const draw = () => { const h = tlHTML(items, true, word); tpl.innerHTML = h; const sh = LIVE && LIVE.msg === msg && LIVE.sheet; if (sh && !sh.closed) { const b = sh.body.querySelector('.tks'); if (b) { const atEnd = sh.body.scrollHeight - sh.body.scrollTop - sh.body.clientHeight < 60; b.innerHTML = h; if (atEnd) sh.body.scrollTop = sh.body.scrollHeight; } } };
       const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-      Char.act && Char.act(ch, 'think'); down();
-      let wi = 0; const rot = setInterval(() => { now.textContent = WORDS[(++wi) % WORDS.length]; }, 1100);
+      Char.act && Char.act(ch, 'think'); down(); draw();
+      let wi = 0; const rot = setInterval(() => { word = WORDS[(++wi) % WORDS.length]; wEl.textContent = word; const n = document.querySelector('.sheet.on .tks-now span'); if (n && LIVE && LIVE.msg === msg) n.textContent = word; }, 1400);
       (async () => {
         await wait(700);
-        for (const [title, logs] of steps) {
-          list.insertAdjacentHTML('beforeend', '<div class="tk-s on"><i></i><b>' + title + '</b></div>'); down();
-          await wait(650);
-          for (const l of logs) { list.lastElementChild.insertAdjacentHTML('beforeend', '<small>' + esc(l) + '</small>'); down(); await wait(520); }
-          list.lastElementChild.classList.remove('on');
-          await wait(250);
+        for (let i = 0; i < steps.length; i++) {
+          const [title, logs] = steps[i];
+          if (X.th[i]) { items.push({ k: 'th', x: X.th[i] }); draw(); await wait(600); }
+          const st = { k: 'st', x: title, l: [], on: true }; items.push(st); cur.textContent = title; draw(); await wait(500);
+          for (const l of logs) { st.l.push(l); draw(); await wait(400); }
+          if (X.tools && X.tools[i]) { const tl = { k: 'tool', ic: X.tools[i][0], x: X.tools[i][1], done: false }; items.push(tl); draw(); await wait(450); tl.done = true; draw(); }
+          st.on = false; draw(); await wait(150);
         }
+        const wr = { k: 'st', x: 'بيكتب الإجابة', l: [], on: true }; items.push(wr); cur.textContent = wr.x; draw(); await wait(700); wr.on = false;
         clearInterval(rot);
         const secs = Math.max(2, Math.round((Date.now() - t0) / 1000));
         const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).join('');
-        const html = '<details class="tk-sum"><summary>💭 فكّر لمدة ' + secs + ' ثواني</summary><div class="tk-steps">' + list.innerHTML + '</div></details>' + q.ans(s, t) + (go ? '<div class="acts">' + go + '</div>' : '');
-        row.querySelector('.msg').innerHTML = html; row.querySelector('.msg').classList.add('tk-done');
+        const html = '<div class="tkp done" role="button" tabindex="0" aria-label="افتح ملخص التفكير"><span class="tkp-star">✳</span><span class="tkp-w">فكّر لمدة ' + secs + ' ثانية</span><span class="tkp-chev">‹</span></div><template class="tk-tpl">' + tlHTML(items, false) + '</template><div class="tk-ans">' + q.ans(s, t) + (go ? '<div class="acts">' + go + '</div>' : '') + '</div>';
+        msg.innerHTML = html;
+        const sh = LIVE && LIVE.sheet; if (sh && !sh.closed) { const b = sh.body.querySelector('.tks'); if (b) b.innerHTML = tlHTML(items, false); }
+        LIVE = null;
         Char.act && Char.act(ch, 'happy'); beep && beep('ok'); down();
         save(html); this.busy = false;
-      })().catch(() => { clearInterval(rot); this.busy = false; });
+      })().catch(() => { clearInterval(rot); LIVE = null; this.busy = false; });
     }
   };
 

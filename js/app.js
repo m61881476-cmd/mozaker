@@ -942,11 +942,13 @@
   Router.on('chat', view => {
     const d = D();
     header(view, d.charName, { back: { to: 'home', label: 'الرئيسية' }, right: '<button class="btn-nav" id="clr" aria-label="مسح المحادثة">' + icon('trash') + '</button>' });
-    view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><form class="ask" id="chatF" style="position:sticky;bottom:calc(var(--tab-h) + var(--safe-b) + 10px);margin-top:10px"><input id="chatIn" placeholder="اكتب بالعامية…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك"><button class="send" aria-label="إرسال">' + icon('send') + '</button></form><div class="chips" style="margin-top:0" id="sugg"></div>');
+    view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="اختصارات سريعة">⚡</button>' : '') + '<input id="chatIn" placeholder="اسأل سند أي حاجة…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك"><button class="send" aria-label="إرسال" disabled>' + icon('send') + '</button></form></div>');
     const box = $('#chatBox');
-    const sugg = BUILT.length ? ['شكل امتحان المحاسبة إيه؟', 'إيه آخر الأخبار؟', 'الفرق بين الانتظام والانتساب', 'ذاكرلي', 'إيه أهم الأسئلة المتوقعة؟', 'وريني الرسومات', 'قسملي خطة', 'مراجعة نهائية', 'امتحني 5 أسئلة', 'إيه أضعف حاجة عندي؟', 'يعني إيه المزيج التسويقي؟'] : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
+    const QK = App.think && App.think.quick ? App.think.quick() : null;
+    const sugg = BUILT.length ? (QK ? QK.top.concat(['امتحني 5 أسئلة', 'ذاكرلي']) : ['ذاكرلي', 'امتحني 5 أسئلة', 'قسملي خطة']) : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
     $('#sugg').innerHTML = sugg.map(s => '<button class="chip" data-say="' + esc(s) + '">' + esc(s) + '</button>').join('');
-    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) addBot(Brain.hello(), [], false); else d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); };
+    const grid = () => { if (!QK || d.chat.length) return; $('#sugg').hidden = true; box.insertAdjacentHTML('beforeend', '<div class="qgrid">' + QK.grid.slice(0, 4).map(g => '<button class="qcard2" data-say="' + esc(g[1]) + '"><span>' + g[0] + '</span><b>' + esc(g[1]) + '</b></button>').join('') + '</div>'); };
+    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); };
     function addMe(text, save = true) { box.insertAdjacentHTML('beforeend', '<div class="msg me">' + esc(text) + '</div>'); if (save) { d.chat.push({ who: 'me', text, t: now() }); Store.save(); } }
     function addBot(text, acts = [], save = true, mood) {
       const links = acts.filter(a => a.href), says = acts.filter(a => a.say);
@@ -957,6 +959,7 @@
       window.scrollTo({ top: document.body.scrollHeight, behavior: save ? 'smooth' : 'auto' });
     }
     const say = text => {
+      const g = box.querySelector('.qgrid'); if (g) { g.remove(); $('#sugg').hidden = false; }
       addMe(text);
       if (App.think && App.think.match(text)) return App.think.run(text, box, html => { d.chat.push({ who: 'bot', text: html, t: now() }); Store.save(); });
       if (App.cook && App.cook.match(text)) return App.cook.run(text, box, html => { d.chat.push({ who: 'bot', text: html, t: now() }); Store.save(); });
@@ -966,7 +969,10 @@
       setTimeout(() => { thinking.remove(); addBot(r.text, r.acts || [], true, r.mood); if (r.after) r.after(); if (App.Awards) App.Awards.check(); }, wait);
     };
     renderAll();
-    $('#chatF').onsubmit = e => { e.preventDefault(); const v = $('#chatIn').value.trim(); if (!v) return; $('#chatIn').value = ''; say(v); };
+    const inp = $('#chatIn'), sendB = $('#chatF .send');
+    inp.oninput = () => { sendB.disabled = !inp.value.trim(); };
+    $('#chatF').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; sendB.disabled = true; say(v); };
+    const qb = $('#qkBtn'); if (qb) qb.onclick = () => { haptic(); App.think.quickSheet(t => say(t)); };
     view.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) { e.preventDefault(); say(b.dataset.say); } });
     $('#clr').onclick = async () => { if (await confirmBox('تمسح المحادثة؟', { ok: 'امسح', danger: true })) { d.chat = []; d.chatCtx = null; Brain.ctx = null; Store.save(); renderAll(); } };
     if (App.pendingSay) { const t = App.pendingSay; App.pendingSay = null; setTimeout(() => say(t), 250); }

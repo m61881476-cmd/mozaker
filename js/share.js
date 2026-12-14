@@ -69,6 +69,10 @@
   const num = v => { const n = +v; return isFinite(n) ? n : 0; };
   const str = (v, d = '') => (v == null || typeof v === 'object' ? d : String(v)).slice(0, 400);
   const safeId = v => { const t = str(v); return /^[A-Za-z0-9-]{1,40}$/.test(t) ? t : 'x' + t.replace(/[^A-Za-z0-9]/g, '').slice(0, 30); };
+  /* لو أرقام الـ payload مش منطقية، اللينك بيترفض خالص */
+  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const okRes = r => !!r && typeof r === 'object' && Array.isArray(r.r) && int(r.of, 1, 500) && int(r.ok, 0, r.of) && r.r.length === r.of && (r.s == null || int(r.s, 0, 86400)) && (r.at == null || int(r.at, 0, 4e12));
+  const okEx = x => !!x && typeof x === 'object' && Array.isArray(x.q) && x.q.length >= 1 && x.q.length <= 500 && (x.lim == null || int(x.lim, 0, 6 * 3600)) && (x.at == null || int(x.at, 0, 4e12)) && x.q.every(a => Array.isArray(a) && (!Array.isArray(a[2]) || a[2].length <= 8));
   function cleanRes(r) {
     return { v: 1, id: safeId(r.id), t: str(r.t, 'امتحان'), n: str(r.n, 'صاحبك').slice(0, 60), at: num(r.at), s: num(r.s), ok: num(r.ok), of: Math.max(1, num(r.of)),
       r: (Array.isArray(r.r) ? r.r : []).slice(0, 300).map(x => Array.isArray(x) ? [x[0] ? 1 : 0, str(x[1]), str(x[2]), str(x[3])] : [0, '', '', '']) };
@@ -79,7 +83,7 @@
       q: (Array.isArray(x.q) ? x.q : []).slice(0, 500).filter(Array.isArray).map(a => [QK.includes(a[0]) ? a[0] : 'm', str(a[1]), Array.isArray(a[2]) ? a[2].slice(0, 8).map(o => str(o)) : 0, typeof a[3] === 'object' && a[3] !== null ? 0 : a[3], str(a[4]).slice(0, 4000), str(a[5]).slice(0, 20), str(a[6]).slice(0, 20), a[7] ? 1 : 0, Array.isArray(a[8]) ? a[8].slice(0, 20).map(o => str(o)) : 0, num(a[9])]) };
   }
   function sentRow(x) {
-    const rs = x.results || [], best = rs.length ? Math.max(...rs.map(r => num(r.ok) / Math.max(1, num(r.of)))) : null;
+    const rs = (x.results || []).filter(okRes), best = rs.length ? Math.max(...rs.map(r => num(r.ok) / Math.max(1, num(r.of)))) : null;
     return '<a class="row tap" href="#sent/' + x.id + '"><span class="ic bg-purple">' + icon('share') + '</span><span class="tx"><b>' + esc(x.t) + '</b><small>' + num(x.n) + ' سؤال · ' + esc(E.prettyDate(x.at)) + ' · ' + (rs.length ? rs.length + ' حلّوه' + ' (أعلى ' + Math.round(best * 100) + '%)' : 'لسه محدش بعت نتيجة') + '</small></span>' + icon('chev', 'chev') + '</a>';
   }
   function bindPaste() {
@@ -103,7 +107,7 @@
       return bindPaste();
     }
     header(view, x.t, { back: { to: 'sent', label: 'المبعوتة' } });
-    const rs = (x.results || []).map(cleanRes).sort((a, b) => b.at - a.at);
+    const rs = (x.results || []).filter(okRes).map(cleanRes).sort((a, b) => b.at - a.at);
     let h = '<div class="card mb"><div class="note">' + num(x.n) + ' سؤال · ' + (x.m === 'e' ? 'امتحان بوقت ' + Math.round(x.lim / 60) + ' دقيقة' : 'تدريب بتصحيح فوري') + ' · اتبعت ' + esc(E.prettyDate(x.at)) + '</div><div class="btns mt"><button class="btn sm" id="again">' + icon('share') + 'ابعت اللينك تاني</button><a class="btn sm tint" href="#take?d=' + x.code + '">جرّب تحله</a><button class="btn sm gray" id="del">' + icon('trash') + 'امسح</button></div></div>';
     h += '<div class="group-h">النتايج (' + rs.length + ')</div>';
     h += rs.length ? '<div class="group">' + rs.map((r2, i) => '<button class="row tap" data-r="' + i + '">' + App.ring(r2.ok / r2.of, 40, r2.ok / r2.of >= 0.75 ? 'var(--green)' : r2.ok / r2.of >= 0.5 ? 'var(--orange)' : 'var(--red)') + '<span class="tx"><b>' + esc(r2.n) + ' — ' + r2.ok + '/' + r2.of + '</b><small>' + esc(E.prettyDate(r2.at)) + (r2.s ? ' · ' + mm(r2.s) : '') + '</small></span>' + icon('chev', 'chev') + '</button>').join('') + '</div>'
@@ -124,7 +128,7 @@
   Router.on('take', async (view, r) => {
     header(view, 'امتحان من صاحبك', { back: { to: 'home', label: 'الرئيسية' } });
     const box = U.el('<div><div class="empty">' + Char.html('', 70) + '<p>بفتح الامتحان…</p></div></div>'); view.appendChild(box);
-    let ex; try { ex = await E.unpackData(r.q.d); if (!ex || typeof ex !== 'object' || !Array.isArray(ex.q)) throw 0; ex = cleanEx(ex); if (!ex.q.length) throw 0; } catch (e) {
+    let ex; try { ex = await E.unpackData(r.q.d); if (!okEx(ex)) throw 0; ex = cleanEx(ex); if (!ex.q.length) throw 0; } catch (e) {
       box.innerHTML = '<div class="empty">' + Char.html('', 80) + '<p><b>اللينك ده مش سليم 😕</b><br>غالبًا اتقص وهو بيتبعت. اطلب من صاحبك يبعته تاني بزرار «نسخ اللينك».</p></div>'; return;
     }
     if (Router.cur.raw !== r.raw) return;
@@ -164,7 +168,7 @@
   Router.on('res', async (view, r) => {
     header(view, 'نتيجة صاحبك', { back: { to: 'sent', label: 'المبعوتة' } });
     const box = U.el('<div><div class="empty">' + Char.html('', 70) + '<p>بفتح النتيجة…</p></div></div>'); view.appendChild(box);
-    let res; try { res = await E.unpackData(r.q.d); if (!res || typeof res !== 'object' || !Array.isArray(res.r)) throw 0; res = cleanRes(res); } catch (e) {
+    let res; try { res = await E.unpackData(r.q.d); if (!okRes(res)) throw 0; res = cleanRes(res); } catch (e) {
       box.innerHTML = '<div class="empty">' + Char.html('', 80) + '<p><b>اللينك ده مش سليم 😕</b><br>اطلب منه يبعته تاني.</p></div>'; return;
     }
     if (Router.cur.raw !== r.raw) return;

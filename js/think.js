@@ -202,7 +202,8 @@
     fix,
     find(text) { const t = fix(text); for (const q of Q) if (q.re.test(t)) { const s = subjOf(t); if (q.need && !s) continue; return { q, s }; } return null; },
     match(text) { return !!this.find(text); },
-    run(text, box, save) {
+    run(text, box, save, opts) {
+      const wait = ms => new Promise(r => setTimeout(r, opts && opts.quick ? ms * 0.35 : ms));
       const f = this.find(text); if (!f) return;
       if (f.q.id === 'connect') { box.insertAdjacentHTML('beforeend', '<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">ماشي 🔌 هفتحلك الربط.</div></div>'); save('ماشي 🔌 هفتحلك الربط.'); return App.connect.open(); }
       if (this.busy) return; this.busy = true;
@@ -215,7 +216,7 @@
       const draw = () => { const h = tlHTML(items, true, word); tpl.innerHTML = h; const sh = LIVE && LIVE.msg === msg && LIVE.sheet; if (sh && !sh.closed) { const b = sh.body.querySelector('.tks'); if (b) { const atEnd = sh.body.scrollHeight - sh.body.scrollTop - sh.body.clientHeight < 60; b.innerHTML = h; if (atEnd) sh.body.scrollTop = sh.body.scrollHeight; } } };
       const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       Char.act && Char.act(ch, 'think'); down(); draw();
-      let wi = 0; const rot = setInterval(() => { word = WORDS[(++wi) % WORDS.length]; wEl.textContent = 'سند ' + word; const n = document.querySelector('.sheet.on .tks-now span'); if (n && LIVE && LIVE.msg === msg) n.textContent = word; }, 1400);
+      const LN = (App.Voice && App.Voice.LINES) || WORDS.map(w => 'سند ' + w + '…'); let wi = 0; const rot = setInterval(() => { word = LN[(++wi) % LN.length]; wEl.textContent = word; if (App.Voice && App.Voice.ui) { App.Voice.ui.line = word; App.Voice.draw(); } const n = document.querySelector('.sheet.on .tks-now span'); if (n && LIVE && LIVE.msg === msg) n.textContent = word; }, 1400);
       (async () => {
         await wait(700);
         for (let i = 0; i < steps.length; i++) {

@@ -324,7 +324,7 @@ function result() {
   $('#app').innerHTML = bar('نتيجتك', 1) + '<div class="wrap">' + h + footer() + '</div>';
 }
 function cta(lead) { return '<div class="cta"><img src="' + IMG + '" alt=""><div><b>🔓 الامتحان الكامل جوه مذاكِر</b><p>' + (lead ? lead + ' ' : '') + 'الكامل فيه <b>' + D.full.n + ' سؤال</b> على ' + D.full.big + ' تمارين كبيرة (الانضمام والانفصال بحل الدكتور وتوزيع 3 شركاء والنظري)، و<b>' + D.full.essays + ' تمارين مقالية بنموذج إجابة وتصحيح بالدرجات</b>، و<b>شرح كل سؤال على البورد</b>، واختيارات بترتيب جديد كل محاولة.</p><a class="btn pri" href="' + D.app + '" target="_blank" rel="noopener">افتح الامتحان الكامل في مذاكِر ←</a></div></div>'; }
-function footer() { return '<div class="foot">صُنع بـ ❤️ في <a href="https://m61881476-cmd.github.io/mozaker/" target="_blank" rel="noopener">مذاكِر</a> · التمارين من محاضرات الدكتور وتمارين الكتاب والشرائح، و3 تمارين إضافية على باقي أفكار المنهج</div>'; }
+function footer() { return '<div class="foot"><a href="acc-2027.html">🆕 جرّب محاكاة امتحان 2027 (40 سؤال بتصحيح فوري وشرح)</a><br>صُنع بـ ❤️ في <a href="https://m61881476-cmd.github.io/mozaker/" target="_blank" rel="noopener">مذاكِر</a> · التمارين من محاضرات الدكتور وتمارين الكتاب والشرائح، و3 تمارين إضافية على باقي أفكار المنهج</div>'; }
 function share() {
   const n = qset().length, sc = score(), e = D.essays.find(x => x.id === S.essay), es = e ? e.rubric.reduce((s, r, i) => s + (S.rub[e.id + i] ? r[1] : 0), 0) : 0;
   const txt = 'جبت ' + sc + ' من ' + n + ' في الامتحان المتوقع لمحاسبة شركات الأشخاص' + (S.only || !e ? '' : ' و' + es + ' من 20 في المقالي') + ' على مذاكِر 🔥 تقدر تقفله؟\n' + location.href.split('#')[0];

@@ -6,6 +6,8 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const AR = n => String(n);
+  /* موبايل ضعيف (رامات قليلة أو معالج بسيط): نشيل الضباب ورا الشريط والحركات المتتابعة عشان يفضل ناعم */
+  try { const n = navigator, lite = (n.deviceMemory && n.deviceMemory <= 3) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4); if (lite) document.documentElement.dataset.lite = '1'; } catch (e) { /* */ }
 
   /* ---------- أيقونات (خطوط بسيطة على طريقة SF Symbols) ---------- */
   const P = {

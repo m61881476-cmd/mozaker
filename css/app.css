@@ -1734,3 +1734,38 @@ details.more>summary{color:var(--fg)}
 :root[data-motion="reduce"] .wn-d{stroke-dashoffset:0;opacity:1;animation:none!important}
 :root[data-motion="reduce"] .wn-dot,:root[data-motion="reduce"] .wn-cap{animation:none!important;opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.wn-d{stroke-dashoffset:0;opacity:1;animation:none!important}.wn-dot,.wn-cap{animation:none!important;opacity:1;transform:none}}
+
+/* ===== v3.64.6: حركة أنعم وأخف (تنقل، دوسات، شيتات، قوايم) — transform و opacity بس ===== */
+:root{--soft:cubic-bezier(.22,1,.36,1);--press:cubic-bezier(.2,.8,.2,1)}
+.view.enter{animation:viewIn .32s var(--soft) both}
+.view.back{animation:viewBack .32s var(--soft) both}
+@keyframes viewIn{from{opacity:0;transform:translate3d(-12px,0,0)}to{opacity:1;transform:none}}
+@keyframes viewBack{from{opacity:0;transform:translate3d(12px,0,0)}to{opacity:1;transform:none}}
+/* الدوسة: نفس الضغطة الخفيفة في كل الكروت والأزرار، وترجع بنعومة */
+.card.tap,.prio,.nxcard,.mtile,.subj,.newsbar,.trchip,.btn,.chip,.wn-go,a.row,button.row,.stat,.finalcard,.tabbar a{transition:transform .22s var(--press),background-color .2s,opacity .2s,box-shadow .2s}
+.card.tap:active,.prio:active,.nxcard:active,.newsbar:active,.finalcard:active,.stat:active{transform:scale(.98)}
+.subj:active{transform:none;background:var(--fill)!important}
+.btn:active,.chip:active,.mtile:active,.trchip:active{transform:scale(.96);filter:none}
+.prio-go,.nx-go{transition:transform .22s var(--press)}
+.prio:active .prio-go,.nxcard:active .nx-go{transform:scale(.94)}
+/* الشيت والخلفية بتاعته */
+.sheet{transition:transform .38s var(--soft)}
+.scrim{transition:opacity .3s ease}
+details.more>summary::after{display:inline-block;transition:transform .25s var(--soft)}
+details.more[open]>summary::after{content:"▾";transform:rotate(180deg)}
+details.more[open]>*:not(summary){animation:moreIn .3s var(--soft) both}
+@keyframes moreIn{from{opacity:0;transform:translate3d(0,-6px,0)}}
+/* القوايم: تظهر ورا بعض بفرق صغير أول ما الصفحة تفتح */
+.view.enter .subjects>.subj,.view.enter .group>.row{animation:rowIn .36s var(--soft) both}
+.view.enter .subjects>.subj:nth-child(2),.view.enter .group>.row:nth-child(2){animation-delay:.03s}
+.view.enter .subjects>.subj:nth-child(3),.view.enter .group>.row:nth-child(3){animation-delay:.06s}
+.view.enter .subjects>.subj:nth-child(4),.view.enter .group>.row:nth-child(4){animation-delay:.09s}
+.view.enter .subjects>.subj:nth-child(5),.view.enter .group>.row:nth-child(5){animation-delay:.12s}
+.view.enter .subjects>.subj:nth-child(n+6),.view.enter .group>.row:nth-child(n+6){animation-delay:.15s}
+@keyframes rowIn{from{opacity:0;transform:translate3d(0,6px,0)}}
+/* الموبايلات الضعيفة: من غير ضباب ولا تتابع */
+:root[data-lite] .tabbar,:root[data-lite] .nav.scrolled{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--bg2)!important}
+:root[data-lite] .view.enter .subjects>.subj,:root[data-lite] .view.enter .group>.row{animation:none}
+:root[data-lite] .view.enter,:root[data-lite] .view.back{animation-duration:.22s}
+:root[data-motion="reduce"] .view.enter .subjects>.subj,:root[data-motion="reduce"] .view.enter .group>.row,:root[data-motion="reduce"] details.more[open]>*:not(summary){animation:none}
+@media (prefers-reduced-motion:reduce){.view.enter .subjects>.subj,.view.enter .group>.row,details.more[open]>*:not(summary){animation:none}.card.tap:active,.btn:active,.chip:active,.mtile:active{transform:none}}

@@ -219,6 +219,8 @@
     if (mins >= d.settings.goal) return 'خلصت هدف النهارده (' + mins + ' دقيقة) 👏 أي حاجة زيادة دي بونص.';
     return greeting() + ' يا ' + n + '! أنا ' + esc(d.charName) + '، معاك في المذاكرة. قولّي عايز تعمل إيه، أو ابدأ من الخطة تحت.';
   }
+  /* غرفة امتحان الإنتاج (try/prod-hub.html): كارت واحد بيظهر في الرئيسية وصفحة المادة والمراجعات النهائية، للباقتين ولكل الناس، لحد يوم الامتحان */
+  App.hubCard = () => today() > '2026-12-22' ? '' : '<a class="card tap prio mb" href="try/prod-hub.html"><span class="prio-tag">🔥 أولوية · امتحان الإنتاج ' + (today() === '2026-12-22' ? 'النهارده' : today() === '2026-12-21' ? 'بكرة' : 'التلات') + '</span><b>غرفة امتحان الإنتاج 🏭</b><span class="note">عد تنازلي، و3 امتحانات بالشرح (المتوقع 2027، وامتحان 2023 الحقيقي، والمحاكاة)، وكروت القوانين، وفخاخ الدكتور</span><span class="prio-go">ادخل ←</span></a>';
   Router.on('home', view => {
     const d = D();
     const nav = header(view, greeting() + (d.name ? '، ' + d.name : ''), { right: '<button class="btn-nav" data-go="settings" aria-label="الإعدادات">' + icon('gear') + '</button>' });
@@ -229,7 +231,7 @@
     const weak = E.weakness(d.attempts.filter(a => LESSONS[a.l]).map(a => ({ subject: a.s, lesson: a.l, ok: a.ok, t: a.t })), { min: 3 }).filter(w => w.score < 0.7).slice(0, 3);
     let html = '<div class="hero">' + Char.html('', 86) + '<div class="bubble" id="homeBubble">' + (BUILT.length ? sanadNudge() : homeBubble()) + '</div></div>';
     if (today() < '2026-12-19') html += '<a class="card tap prio mb" href="try/acc-2027.html"><span class="prio-tag">🔥 أولوية · امتحان المحاسبة ' + (today() === '2026-12-19' ? 'النهارده' : 'بكرة') + '</span><b>محاكاة امتحان المحاسبة 2027</b><span class="note">40 سؤال بتصحيح فوري، ولو غلطت سَنَد يشرحلك ليه خطوة خطوة</span><span class="prio-go">ابدأ دلوقتي ←</span></a>';
-    else if (today() <= '2026-12-22') html += '<a class="card tap prio mb" href="try/prod-expected-2027.html"><span class="prio-tag">🔥 أولوية · امتحان الإنتاج ' + (today() === '2026-12-22' ? 'النهارده' : today() === '2026-12-21' ? 'بكرة' : 'التلات') + '</span><b>الامتحان المتوقع للإنتاج 2027</b><span class="note">على أسلوب امتحان 2023: مقالي و70 عبارة صح وغلط، وبعد كل عبارة الشرح وطريقة الحل (والمحاكاة الأولى في try/prod-2027)</span><span class="prio-go">ابدأ دلوقتي ←</span></a>';
+    else if (App.hubCard) html += App.hubCard();
     if (App.connect) html += App.connect.card();
     let more = '';
     if (BUILT.length) html += nextStepHTML() + '<div class="todayline"><span>🔥 <b>' + st + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + ' ورا بعض</span><span>⏱ <b>' + mins + '</b> من ' + goal + ' دقيقة النهارده</span>' + (exs[0] && S(exs[0].subject) ? '<span>📅 ' + esc(S(exs[0].subject).short) + ' بعد <b>' + E.daysBetween(new Date(), new Date(exs[0].date)) + '</b> يوم</span>' : '') + '</div>';
@@ -329,7 +331,7 @@
     header(view, s.name, { back: { to: 'subjects', label: 'المواد' }, right: s.custom ? '<button class="btn-nav" id="editS" aria-label="تعديل المادة">' + icon('edit') + '</button>' : '' });
     const p = subjectProgress(s.id), due = dueCards(s.id).length, nw = newCards(s.id).length, qs = questionsOf(s.id).length;
     const nextEx = upcomingExams().find(e => e.subject === s.id);
-    let html = (App.journeyCard ? App.journeyCard(s) : '') + (App.mockCard ? App.mockCard(s) : '') + (s.lessons[0] && VIDEOS[s.lessons[0].id] && !s.lessons[0].locked ? videoHTML(s.lessons[0].id, true) : '');
+    let html = (s.id === 'prod' && App.hubCard ? App.hubCard() : '') + (App.journeyCard ? App.journeyCard(s) : '') + (App.mockCard ? App.mockCard(s) : '') + (s.lessons[0] && VIDEOS[s.lessons[0].id] && !s.lessons[0].locked ? videoHTML(s.lessons[0].id, true) : '');
     html += '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px">' + ring(p, 64, 'var(--' + s.color + ')') + '<div style="flex:1"><b>' + esc(s.kind) + '</b><div class="note">' + (s.lessons.length === 1 ? 'درس واحد' : s.lessons.length === 2 ? 'درسين' : s.lessons.length + (s.lessons.length <= 10 ? ' دروس' : ' درس')) + ' · ' + cardsOf(s.id).length + ' بطاقة · ' + qs + ' سؤال' + (nextEx ? '<br>الامتحان ' + esc(E.inDaysText(E.daysBetween(new Date(), new Date(nextEx.date)))) : '') + '</div></div></div>';
     if (!s.custom && !s.only) html += gradeCardHTML(s);
     if (s.partial) html += '<div class="warn">' + icon('info') + ' ' + esc(s.partial) + '</div>';

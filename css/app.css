@@ -1781,3 +1781,6 @@ html.kb .tabbar{transform:translateY(130%);opacity:0;pointer-events:none}
 html.kb .pal,html.kb .buddy{opacity:0!important;pointer-events:none!important}
 html.kb .view{padding-bottom:16px}
 @media (min-width:900px){:root{--tab-h:0px}}
+/* v3.65.2: زرار «البيانات» العايم مايغطيش آخر زرار في الصفحة */
+.view:has(.ex-fab:not([hidden])){padding-bottom:calc(var(--tab-h) + var(--safe-b) + 92px)}
+html.kb .ex-fab{display:none}

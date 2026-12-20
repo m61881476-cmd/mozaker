@@ -74,3 +74,11 @@ html,body{overflow-x:hidden}
 .tabbar a svg.i{width:22px;height:22px}
 .tabbar a.on{color:var(--fg);background:var(--fill);font-weight:700}
 .view{padding-bottom:calc(var(--tab-h) + var(--safe-b) + 48px)}
+
+/* صفحة المادة والمراجعات: كل الكروت الملونة بقت بيضا بشارة صغيرة */
+.jcard,.subbar,.finalcard,.teachcard,.quizcard,.solcard,.mockcard{background:var(--bg2)!important;border:0!important;box-shadow:0 0 0 .5px var(--sep)!important}
+.jcard .char,.subbar .char,.finalcard .char,.teachcard .char,.mockcard .char{width:44px!important}
+.subbar b,.jcard b,.mockcard b{color:var(--fg)}
+.warn{background:var(--bg2);box-shadow:0 0 0 .5px var(--sep);border-radius:16px;color:var(--fg2)}
+.quizcard .go{background:var(--btn);color:var(--btn-ink)}
+.seg,.tabs{border-radius:12px}

@@ -1837,3 +1837,6 @@ html.kb .ex-fab{display:none}
 .mst{align-self:flex-end}
 .qgrid{margin-top:8px}
 .qcard2{background:var(--bg2);border:0;box-shadow:0 0 0 .5px var(--sep)}
+/* الكلام اللي بيعدّي ورا خانة الكتابة والاقتراحات بيختفي بهدوء بدل ما يتلخبط معاهم */
+.cmp{padding-top:10px}
+.cmp::before{content:"";position:absolute;inset:-8px -16px calc(-1 * (var(--tab-h) + var(--safe-b) + 8px));background:linear-gradient(to bottom,transparent,var(--bg) 24px);z-index:-1;pointer-events:none}

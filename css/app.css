@@ -1784,3 +1784,56 @@ html.kb .view{padding-bottom:16px}
 /* v3.65.2: زرار «البيانات» العايم مايغطيش آخر زرار في الصفحة */
 .view:has(.ex-fab:not([hidden])){padding-bottom:calc(var(--tab-h) + var(--safe-b) + 92px)}
 html.kb .ex-fab{display:none}
+
+/* ===== v3.66.0: رسالة «بعد الامتحان» (js/brief.js) =====
+   كارت بسيط: رسمة بخط الإيد بتترسم مرة، عنوان عريض، سطرين، ونقطة متسطّرة بتفتح الخطوة الجاية. فوقه خط «جديد». */
+.bc-home{margin:0 0 14px}
+.bc-wrap{display:flex;flex-direction:column;gap:6px;transition:opacity .25s,transform .25s}
+.bc-wrap.out{opacity:0;transform:translateY(-6px)}
+.chat>.bc-wrap{margin-bottom:6px}
+.bc-new{display:flex;align-items:center;gap:10px;color:#d97757}
+.bc-new svg{flex:1;height:8px}.bc-new path{fill:none;stroke:currentColor;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.bc-new span{font-size:14px;font-weight:600}
+.bc-when{margin:0;text-align:center;font-size:13px;color:var(--fg2)}
+.bc{position:relative;padding:18px 18px 16px;border-radius:24px;background:var(--bg2);box-shadow:0 0 0 .5px var(--sep);animation:bcIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bcIn{from{opacity:0;transform:translateY(10px)}}
+.bc-x{position:absolute;top:12px;inset-inline-end:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--fg2);background:var(--fill2)}
+.bc-x:active{transform:scale(.9)}
+.bc-art{display:block;margin:0 0 10px;color:var(--fg)}
+.bc-art .ln{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.bc-art .fl{fill:#7fae8f;opacity:.9}
+.bc.draw .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:bcInk .7s ease-out forwards}
+.bc.draw .a2{animation-delay:.3s}.bc.draw .a3{animation-delay:.55s}.bc.draw .a4{animation-delay:.8s}
+.bc.draw .fl{opacity:0;animation:bcTint .5s ease-out .9s forwards}
+@keyframes bcInk{to{stroke-dashoffset:0}}@keyframes bcTint{to{opacity:.9}}
+.bc h3{margin:0 0 6px;font-size:19px;font-weight:700;line-height:1.4}
+.bc-tx{margin:0;font-size:16px;line-height:1.75}
+.bc ul{margin:12px 0 0;padding:0 20px 0 0;list-style:disc}
+.bc li{font-size:16px;line-height:1.75}
+.bc-bt{color:var(--fg);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;text-decoration-color:var(--fg3)}
+.bc-bt:active{opacity:.6}
+.bc li span{display:block;margin-top:4px}
+.bc-bell{margin-top:14px;width:100%;padding:11px 14px;border-radius:99px;background:var(--fill2);font-size:14.5px;font-weight:600;color:var(--fg)}
+:root[data-motion=reduce] .bc.draw .ln{stroke-dashoffset:0;animation:none}:root[data-motion=reduce] .bc.draw .fl{opacity:.9;animation:none}
+@media (prefers-reduced-motion:reduce){.bc.draw .ln{stroke-dashoffset:0;animation:none}.bc.draw .fl{opacity:.9;animation:none}}
+
+/* ===== v3.66.0: المحادثة مع سَنَد أنضف وأهدى =====
+   كلام سَنَد من غير فقاعة (زي ورقة)، صورته جنب أول رسالة بس، ورسالتك فقاعة رمادي على الشمال.
+   الدخول طلوع صغير وظهور من غير نطّ. */
+.chat{gap:16px}
+.bot-row{align-self:stretch;max-width:100%;align-items:flex-start;gap:10px;animation:chatIn .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes chatIn{from{opacity:0;transform:translate3d(0,8px,0)}}
+.bot-row .char{width:30px;margin-top:2px}
+.bot-row+.bot-row:not(.typing-row) .char{visibility:hidden;height:0}
+.msg.bot{flex:1;min-width:0;max-width:100%;background:none;box-shadow:none;border-radius:0;padding:3px 0 0;font-size:16.5px;line-height:1.8;animation:none}
+.msg.bot .acts{margin-top:12px}
+.msg .tu{background:var(--bg2)}
+.msg .fig{background:var(--bg2)}
+.tk-s>i{box-shadow:0 0 0 3px var(--bg)}
+.msg.typing{padding:8px 0;background:none}
+.msg.me,[dir=rtl] .msg.me{align-self:flex-end;background:var(--fill);color:var(--fg);border-radius:22px;border-end-end-radius:8px;padding:10px 15px;font-size:16px;line-height:1.65;max-width:82%}
+.msg.me.sent{transform-origin:0 100%;animation:sentFly2 .46s cubic-bezier(.2,.9,.25,1) both}
+@keyframes sentFly2{0%{opacity:0;transform:translate(4px,28px) scale(.8)}50%{opacity:1}}
+.mst{align-self:flex-end}
+.qgrid{margin-top:8px}
+.qcard2{background:var(--bg2);border:0;box-shadow:0 0 0 .5px var(--sep)}

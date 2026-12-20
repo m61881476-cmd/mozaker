@@ -1,9 +1,11 @@
 /* مذاكِر — service worker: نسخة كاملة من البرنامج للشغل من غير نت + كاش للخطوط */
-const VERSION = 'mozaker-3.65.2';
+const VERSION = 'mozaker-3.66.0';
+/* رسالة «بعد الامتحان» وإشعارها (js/brief.js) */
+try { importScripts('./js/brief.js'); } catch (e) { /* */ }
 const RUNTIME = 'mozaker-runtime-v1';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './favicon.ico', './css/app.css',
-  './js/engine.js', './js/ui.js', './js/figs.js', './js/license.js', './js/keys.js', './js/content/free.js', './js/sub.js', './content/paid.mz', './js/extra.js', './js/sanad.js', './js/journey.js', './js/asgsol.js', './js/whatsnew.js', './js/gate.js', './js/track.js', './data/news.json', './js/board.js', './js/app.js', './js/study.js', './js/models.js', './js/exam.js', './js/think.js', './js/voice.js', './js/recite.js', './js/share.js', './js/app2.js',
+  './js/engine.js', './js/ui.js', './js/figs.js', './js/license.js', './js/keys.js', './js/content/free.js', './js/sub.js', './content/paid.mz', './js/extra.js', './js/sanad.js', './js/journey.js', './js/asgsol.js', './js/whatsnew.js', './js/brief.js', './js/gate.js', './js/track.js', './data/news.json', './js/board.js', './js/app.js', './js/study.js', './js/models.js', './js/exam.js', './js/think.js', './js/voice.js', './js/recite.js', './js/share.js', './js/app2.js',
   './icons/char.png', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/badge-96.png'
 ];
 const CDN = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
@@ -12,7 +14,7 @@ self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAIT
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== VERSION && k !== RUNTIME).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k !== VERSION && k !== RUNTIME && k !== 'mz-meta').map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -41,5 +43,18 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil((async () => { const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); if (all.length) return all[0].focus(); return self.clients.openWindow('./#plan?tab=timer'); })());
+  e.waitUntil((async () => { const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }); if (all.length) return all[0].focus(); return self.clients.openWindow((e.notification.data && e.notification.data.url) || './#plan?tab=timer'); })());
+});
+/* أندرويد (مذاكِر متثبّت والإشعارات شغالة): شيك في الخلفية كل كام ساعة، ولو امتحان خلص من غير ما تفتح: إشعار «خلّصت … 👏» مرة واحدة */
+self.addEventListener('periodicsync', e => {
+  if (e.tag !== 'mz-brief' || !self.MZBrief) return;
+  e.waitUntil((async () => {
+    if (Notification.permission !== 'granted') return;
+    const B = self.MZBrief, p = (await B.meta('profile')) || {};
+    if (p.year && p.year !== '2') return;
+    const c = B.card(p.name || ''); if (!c || await B.meta('notified-' + c.id)) return;
+    const n = B.notice(c);
+    await self.registration.showNotification(n.title, { body: n.body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', lang: 'ar', dir: 'rtl', tag: 'mz-brief', data: { url: './#home' } });
+    await B.meta('notified-' + c.id, 1);
+  })());
 });

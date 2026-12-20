@@ -111,3 +111,15 @@
   });
   App.WhatsNew = { show, pending, ITEMS };
 })();
+
+/* الكيبورد: أول ما تدوس على خانة كتابة بنخفي الشريط اللي تحت (html.kb) عشان الشاشة ماتتنططش، ونرجّعه لما تخلص */
+(function () {
+  'use strict';
+  const typing = el => el && (el.isContentEditable || (el.tagName === 'TEXTAREA') || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color)$/i.test(el.type)));
+  const root = document.documentElement;
+  document.addEventListener('focusin', e => { if (typing(e.target)) root.classList.add('kb'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) root.classList.remove('kb'); }, 120));
+  /* أندرويد ساعات بيقفل الكيبورد بزرار الرجوع والخانة لسه عليها التركيز: نعرف من مقاس الشاشة */
+  const vv = window.visualViewport; let top = 0;
+  if (vv) vv.addEventListener('resize', () => { top = Math.max(top, vv.height); if (root.classList.contains('kb') && vv.height > top * 0.9) { const a = document.activeElement; if (typing(a)) a.blur(); } });
+})();

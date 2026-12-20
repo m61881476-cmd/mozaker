@@ -1604,7 +1604,7 @@ details.more[open]{padding-bottom:10px}
 :root{--r:20px;--r-lg:22px;--shadow:0 0 0 .5px var(--sep);--btn:#111;--btn-ink:#fff}
 :root[data-theme="dark"]{--btn:#fff;--btn-ink:#000}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--btn:#fff;--btn-ink:#000}}
-html,body{overflow-x:hidden}
+body{overflow-x:clip}
 :root[data-theme="dark"] /* كروت هادية */
 .card,.group,.subj,.mtile,details.more,.bubble{box-shadow:0 0 0 .5px var(--sep)!important}
 .card{border-radius:22px}
@@ -1769,3 +1769,15 @@ details.more[open]>*:not(summary){animation:moreIn .3s var(--soft) both}
 :root[data-lite] .view.enter,:root[data-lite] .view.back{animation-duration:.22s}
 :root[data-motion="reduce"] .view.enter .subjects>.subj,:root[data-motion="reduce"] .view.enter .group>.row,:root[data-motion="reduce"] details.more[open]>*:not(summary){animation:none}
 @media (prefers-reduced-motion:reduce){.view.enter .subjects>.subj,.view.enter .group>.row,details.more[open]>*:not(summary){animation:none}.card.tap:active,.btn:active,.chip:active,.mtile:active{transform:none}}
+
+/* ===== v3.65.0: الشريط العايم والكيبورد =====
+   الشريط اللي تحت بقى عايم وأطول (64 + 10 من تحت)، فكل حاجة ثابتة تحت (بار الأسئلة، شريط الكتابة…) لازم تقف فوقه.
+   ولما الكيبورد يفتح الشريط بيختفي والبارات تنزل فوق الكيبورد على طول، من غير نط. */
+:root{--tab-h:76px}
+.view{padding-bottom:calc(var(--tab-h) + var(--safe-b) + 24px)}
+.tabbar{transition:transform .25s var(--soft,ease),opacity .2s}
+html.kb{--tab-h:0px}
+html.kb .tabbar{transform:translateY(130%);opacity:0;pointer-events:none}
+html.kb .pal,html.kb .buddy{opacity:0;pointer-events:none}
+html.kb .view{padding-bottom:16px}
+@media (min-width:900px){:root{--tab-h:0px}}

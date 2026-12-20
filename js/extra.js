@@ -492,6 +492,19 @@
     }
   }
 
+  /* ================= الرئيسية الأخف =================
+     فوق: سند ← غرفة الامتحان ← «يلا نذاكر» ← المواد. الباقي (الأخبار والاشتراك والجوايز والربط…)
+     بينزل أول «حاجات تانية» من غير ما يتشال، فكل حاجة لسه بتتفتح زي ما هي. */
+  function tidyHome(view) {
+    const more = $('details.more', view); if (!more) return;
+    const sum = $('summary', more); if (sum) sum.textContent = '🧰 حاجات تانية (الاشتراك، الأخبار، الجوايز، الخطة…)';
+    let top = $('.more-top', more);
+    if (!top) { top = document.createElement('div'); top.className = 'more-top'; (sum || more.firstChild) ? (sum ? sum.after(top) : more.prepend(top)) : more.appendChild(top); }
+    ['.todayline', '.mtiles', '.trchip', '.newsbar', '.cn-card'].forEach(q => { const el = $(q, view); if (el && !more.contains(el)) top.appendChild(el); });
+    const subj = $('.subjects', view), ask = $('.trask', view);
+    if (subj && ask && !more.contains(ask)) subj.after(ask);
+  }
+
   /* ================= المواد: الجاية قريب ================= */
   const SOON = App.YEAR === '1' ? [['🧾', 'مبادئ المحاسبة'], ['🔤', 'دراسات تجارية بلغة أجنبية']] : [['🏭', 'إدارة الإنتاج'], ['⚖️', 'القانون التجاري'], ['🧾', 'محاسبة شركات الأشخاص'], ['📊', 'الإحصاء']];
   function subjectsExtra(view) {
@@ -701,7 +714,7 @@
   App.afterRender = (view, r) => {
     try {
       if (!Store.data) return;
-      if (r.name === 'home' && $('.hero', view)) { homeExtra(view); if (isF()) fatmaHome(view); else if (isB()) bffHome(view); }
+      if (r.name === 'home' && $('.hero', view)) { homeExtra(view); if (isF()) fatmaHome(view); else if (isB()) bffHome(view); tidyHome(view); }
       else if (r.name === 'subjects') subjectsExtra(view);
       else if (r.name === 'settings') settingsExtra(view);
       if (r.name === 'lesson' || r.name === 'teach') setTimeout(() => watchImportant(view), 800); else if (io) { io.disconnect(); io = null; }

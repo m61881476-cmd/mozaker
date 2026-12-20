@@ -1597,3 +1597,96 @@ details.more[open]{padding-bottom:10px}
 .bot-row,.bot-row .msg{min-width:0}
 .msg .tu{min-width:0;max-width:100%}
 .vt-data{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* ===== v3.64.4: الشكل الأنضف (زي دُفعة) ===== */
+/* مذاكِر — معاينة الشكل الأبسط (زي دُفعة): نفس كل الصفحات والمميزات، بس كروت هادية بيضا، أزرار سودا مدوّرة،
+   شريط تبويب عايم، والرئيسية مرتبة: الأهم فوق والباقي تحت في «حاجات تانية». ملف CSS بس + ترتيب خفيف في clean.js */
+:root{--r:20px;--r-lg:22px;--shadow:0 0 0 .5px var(--sep);--btn:#111;--btn-ink:#fff}
+:root[data-theme="dark"]{--btn:#fff;--btn-ink:#000}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--btn:#fff;--btn-ink:#000}}
+html,body{overflow-x:hidden}
+:root[data-theme="dark"] /* كروت هادية */
+.card,.group,.subj,.mtile,details.more,.bubble{box-shadow:0 0 0 .5px var(--sep)!important}
+.card{border-radius:22px}
+.group{border-radius:20px}
+
+/* الأزرار: سودا مدوّرة زي دُفعة */
+.btn:not(.tint):not(.gray):not(.danger):not(.green){background:var(--btn);color:var(--btn-ink)}
+.btn{border-radius:999px}
+.btn.sm{border-radius:999px}
+
+/* سند فوق: أصغر وأهدى */
+.hero{margin:0 0 14px;align-items:center}
+.hero .char{width:62px!important}
+.bubble{font-size:15px;padding:10px 14px;margin-bottom:0;border-radius:18px}
+.view h1,.lg-title{font-size:28px}
+
+/* كارت الأولوية: أبيض، وشارة صغيرة، وزرار أسود */
+.prio{border:0!important;background:var(--bg2)!important;animation:none!important;box-shadow:0 0 0 .5px var(--sep)!important}
+.prio-tag{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)}
+.prio b{font-size:18px;color:var(--fg)}
+.prio .note{font-size:14px}
+.prio-go{background:var(--btn);color:var(--btn-ink);border-radius:999px;padding:10px 20px}
+
+/* «يلا نذاكر»: كارت أبيض بدل التدرّج */
+.nxcard{background:var(--bg2)!important;color:var(--fg)!important;box-shadow:0 0 0 .5px var(--sep)!important;border-radius:22px}
+.nxcard .note{color:var(--fg2)}
+.nxcard .nx-k{color:var(--orange);opacity:1}
+.nxcard .nx-go{background:var(--btn);color:var(--btn-ink);animation:none}
+.nx-dots i{background:var(--fill)}
+.nx-dots i.now{background:var(--btn);color:var(--btn-ink);box-shadow:none}
+.nx-dots u{background:var(--sep)}
+.nxcard.done{background:var(--bg2)!important}
+.todayline{opacity:1;color:var(--fg2);font-size:13px;margin:0 0 16px}
+
+/* القايمة: صف واحد بيتسحب بدل 6 مربعات */
+.mtiles{display:flex!important;gap:8px;overflow-x:auto;margin:0 -16px 16px!important;padding:2px 16px 4px;scrollbar-width:none}
+.mtiles::-webkit-scrollbar{display:none}
+.mtile{flex:none;flex-direction:row!important;gap:6px!important;min-height:0!important;padding:8px 14px!important;border-radius:999px!important;background:var(--bg2)!important}
+.mtile .mt-ic{font-size:17px!important}
+.mtile b{font-size:14px;font-weight:600}
+.mtile small{font-size:11.5px;color:var(--fg2)}
+.mtile.hot{background:color-mix(in srgb,var(--orange) 12%,var(--bg2))!important}
+
+/* الأخبار والمسار والربط: من غير ألوان زيادة */
+.newsbar,.trask,.cn-card{background:var(--bg2)!important;border:0!important;box-shadow:0 0 0 .5px var(--sep)!important}
+.newsbar .char{width:40px}
+.nb-k{color:var(--orange)}
+
+/* المواد: قايمة بسيطة (صف لكل مادة) بدل المربعات الكبيرة */
+.subjects{grid-template-columns:1fr!important;gap:0!important;background:var(--bg2);border-radius:20px;overflow:hidden;box-shadow:0 0 0 .5px var(--sep)}
+.subj{flex-direction:row!important;align-items:center;gap:12px!important;min-height:0!important;padding:12px 14px!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+.subj:not(:last-child){border-bottom:.5px solid var(--sep)}
+.subj .ic{width:38px;height:38px;border-radius:11px;flex:none}
+.subj b{font-size:16px;flex:1}
+.subj small{white-space:nowrap}
+.subj .bar{display:none}
+
+/* «اسأل سند» ثابت ونضيف */
+.sbar{box-shadow:0 0 0 .5px var(--sep),0 8px 24px -14px rgba(0,0,0,.3)!important}
+.sbar .send{background:var(--btn);color:var(--btn-ink)}
+
+/* شريط التبويب: عايم ومدوّر زي دُفعة */
+.tabbar{inset:auto 12px calc(var(--safe-b) + 10px) 12px!important;height:64px!important;padding:6px!important;border-radius:32px;gap:2px;box-shadow:0 0 0 .5px var(--sep),0 10px 30px -10px rgba(0,0,0,.25);border:0!important}
+.tabbar a{border-radius:26px;font-size:11px;transition:background .25s,color .25s}
+.tabbar a svg.i{width:22px;height:22px}
+.tabbar a.on{color:var(--fg);background:var(--fill);font-weight:700}
+.view{padding-bottom:calc(var(--tab-h) + var(--safe-b) + 48px)}
+
+/* صفحة المادة والمراجعات: كل الكروت الملونة بقت بيضا بشارة صغيرة */
+.jcard,.subbar,.finalcard,.teachcard,.quizcard,.solcard,.mockcard{background:var(--bg2)!important;border:0!important;box-shadow:0 0 0 .5px var(--sep)!important}
+.jcard .char,.subbar .char,.finalcard .char,.teachcard .char,.mockcard .char{width:44px!important}
+.subbar b,.jcard b,.mockcard b{color:var(--fg)}
+.warn{background:var(--bg2);box-shadow:0 0 0 .5px var(--sep);border-radius:16px;color:var(--fg2)}
+.quizcard .go{background:var(--btn);color:var(--btn-ink)}
+.seg,.tabs{border-radius:12px}
+
+/* رئيسية أخف: الحاجات الجانبية جوه «حاجات تانية» */
+details.more .more-top{display:flex;flex-direction:column;gap:10px;margin:2px 0 12px}
+details.more .more-top .mtiles{margin:0 -12px!important;padding:2px 12px 4px}
+details.more .more-top .card,details.more .more-top .todayline{margin:0!important}
+details.more .more-top .trchip{align-self:flex-start}
+details.more>summary{color:var(--fg)}
+.prio-tag{font-weight:700}
+:root[data-theme="dark"] .prio-tag{background:color-mix(in srgb,var(--orange) 22%,transparent)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prio-tag{background:color-mix(in srgb,var(--orange) 22%,transparent)}}

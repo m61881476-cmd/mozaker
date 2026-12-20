@@ -1840,3 +1840,11 @@ html.kb .ex-fab{display:none}
 /* الكلام اللي بيعدّي ورا خانة الكتابة والاقتراحات بيختفي بهدوء بدل ما يتلخبط معاهم */
 .cmp{padding-top:10px}
 .cmp::before{content:"";position:absolute;inset:-8px -16px calc(-1 * (var(--tab-h) + var(--safe-b) + 8px));background:linear-gradient(to bottom,transparent,var(--bg) 24px);z-index:-1;pointer-events:none}
+/* v3.67: علامة المادة الحالية وحالتها (جاهزة / بتتجهز) فوق الكارت */
+.bc-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding-inline-end:40px}
+.bc-tag{padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.bc-st{padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600}
+.bc-st.ready{color:#2f8a4e;background:color-mix(in srgb,#34c759 16%,transparent)}
+.bc-st.prep{color:#b4691d;background:color-mix(in srgb,#ff9500 16%,transparent)}
+.bc-st.prep:before{content:"";display:inline-block;width:6px;height:6px;margin-inline-end:6px;border-radius:50%;background:currentColor;vertical-align:middle;animation:bcBeat 1.2s ease-in-out infinite}
+@keyframes bcBeat{50%{opacity:.3}}

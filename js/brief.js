@@ -59,7 +59,7 @@
   const get = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
   const add = (k, id) => { try { localStorage.setItem(k, JSON.stringify([...new Set([...get(k), id])].slice(-30))); } catch (e) { /* */ } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const D = () => self.Store && Store.data;
+  const D = () => U.Store && U.Store.data;
   const name = () => { const d = D(); return d && d.name ? String(d.name).split(' ')[0] : ''; };
   const force = () => { const m = /[?&]brief=(\w+)/.exec(location.search); return m ? m[1] : ''; };
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -102,13 +102,15 @@
     bind(where.querySelector('[data-bc]'), c);
     B.meta('notified-' + c.id, 1);
   }
-  const prev = App.afterRender;
-  App.afterRender = (view, r) => {
-    if (prev) prev(view, r);
-    const c = current(); if (!c || !r) return;
+  function place(view, r) {
+    const c = current(); if (!c || !r || !view) return;
     if (r.name === 'home') { const h = view.querySelector('.hero'); if (h) { const box = document.createElement('div'); box.className = 'bc-home'; h.before(box); put(box, c); } }
     if (r.name === 'chat') put(view.querySelector('#chatBox'), c);
-  };
+  }
+  const prev = App.afterRender;
+  App.afterRender = (view, r) => { if (prev) prev(view, r); place(view, r); };
+  /* الصفحة اللي اترسمت قبل ما الملف ده يتحمّل */
+  setTimeout(() => { if (Router && Router.cur) place(document.getElementById('view'), Router.cur); }, 0);
   /* بعد «امسح المحادثة» الكارت بيرجع أول الشات لو لسه ماتقفلش */
   new MutationObserver(() => { if (!Router || !Router.cur || Router.cur.name !== 'chat') return; const box = document.getElementById('chatBox'); if (box && box.children.length && !box.querySelector('[data-bc]')) { const c = current(); if (c) put(box, c); } }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
 

@@ -38,7 +38,9 @@
     };
   }
   /** المادة اللي شغالين عليها دلوقتي: أقرب امتحان لسه ماخلصش */
-  const current = now => EXAMS.filter(x => endOf(x) > (now || Date.now())).sort((a, b) => endOf(a) - endOf(b))[0];
+  /* ?at=… في العنوان بيجرّب أي وقت (للصفحة بس) */
+  const nowAt = () => { try { const m = /[?&]at=([^&#]+)/.exec(G.location && G.location.search || ''); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
+  const current = now => EXAMS.filter(x => endOf(x) > (now || nowAt())).sort((a, b) => endOf(a) - endOf(b))[0];
   /** كارت المادة الحالية (على طول): علامتها، جاهزة ولا بتتجهز (data/focus.json)، «بالتوفيق» يوم الامتحان، و«خلّصت …» بعد الساعة 12 */
   function focus(name, ready, now) {
     now = now || Date.now(); ready = ready || {};
@@ -95,7 +97,8 @@
       const j = await r.json(); if (!j || !j.ready) return;
       const changed = JSON.stringify(j.ready) !== JSON.stringify(READY);
       READY = j.ready; localStorage.setItem('mz:focusReady', JSON.stringify(READY));
-      if (changed) refresh();
+      const c = current(), w = document.querySelector('[data-bc]');
+      if (changed && (!c || !w || w.dataset.bc !== c.id)) refresh();
     } catch (e) { /* من غير نت: آخر نسخة */ }
   }
   function refresh() { document.querySelectorAll('[data-bc]').forEach(w => w.remove()); document.querySelectorAll('.bc-home').forEach(w => w.remove()); if (Router && Router.cur) place(document.getElementById('view'), Router.cur); }

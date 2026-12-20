@@ -1778,6 +1778,6 @@ details.more[open]>*:not(summary){animation:moreIn .3s var(--soft) both}
 .tabbar{transition:transform .25s var(--soft,ease),opacity .2s}
 html.kb{--tab-h:0px}
 html.kb .tabbar{transform:translateY(130%);opacity:0;pointer-events:none}
-html.kb .pal,html.kb .buddy{opacity:0;pointer-events:none}
+html.kb .pal,html.kb .buddy{opacity:0!important;pointer-events:none!important}
 html.kb .view{padding-bottom:16px}
 @media (min-width:900px){:root{--tab-h:0px}}

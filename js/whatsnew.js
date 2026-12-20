@@ -4,6 +4,7 @@
    تضيف جديد: حط عنصر في أول ITEMS بـ id جديد وتاريخ النهارده، و art من: phone, clock, paper, target, laptop. */
 (function () {
   'use strict';
+  const U = self.UI || {}, Char = U.Char, Router = U.Router;
   const ITEMS = [
     { id: 'look-3644', date: '2026-12-20', art: 'phone', title: 'مذاكِر بقى أنضف وأبسط', body: 'الرئيسية فيها المهم بس: الامتحان الجاي، «يلا نذاكر»، والمواد. والباقي في «حاجات تانية». وبقى فيه وضع غامق مريح بالليل.', cap: 'أبسط… وبالليل غامق 🌙' },
     { id: 'prod-hub', date: '2026-12-20', until: '2026-12-22', art: 'clock', href: 'try/prod-hub.html', tag: 'إدارة الإنتاج', title: 'غرفة امتحان الإنتاج', body: 'عد تنازلي للتلات، و3 امتحانات بالشرح، وكروت القوانين، وفخاخ الدكتور، كلها في مكان واحد.', cap: 'كل اللي تحتاجه في مكان واحد' },
@@ -52,7 +53,7 @@
   const svg = a => '<svg viewBox="0 0 240 150" width="230" height="144" aria-hidden="true"><defs><filter id="wnwob"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>'
     + '<g filter="url(#wnwob)" fill="none" stroke="#f5f1e8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' + (ART[a] || ART.laptop) + '</g>' + (ART[a + 'Dot'] || ART.laptopDot) + '</svg>';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const hap = () => { try { self.haptic && haptic(); } catch (e) { /* */ } };
+  const hap = () => { try { U.haptic && U.haptic(); } catch (e) { /* */ } };
 
   let el = null, list = [], k = 0;
   function close() { if (!el) return; const e = el; el = null; e.classList.add('out'); setTimeout(() => e.remove(), 320); }
@@ -66,7 +67,7 @@
     const op = sh.querySelector('.wn-open'); op.hidden = !u.href;
     sh.querySelector('.wn-dots').innerHTML = list.length > 1 ? list.map((x, j) => '<button class="' + (j === k ? 'on' : '') + '" data-j="' + j + '" aria-label="صفحة ' + (j + 1) + ' من ' + list.length + '"></button>').join('') + '<small>' + (k + 1) + ' من ' + list.length + '</small>' : '';
     sh.classList.remove('paused'); sh.querySelector('.wn-pp').innerHTML = PAUSE;
-    const c = sh.querySelector('.wn-char .char'); if (c && self.Char && Char.act) setTimeout(() => { try { Char.act(c, 'happy'); } catch (e) { /* */ } }, 400);
+    const c = sh.querySelector('.wn-char .char'); if (c && Char && Char.act) setTimeout(() => { try { Char.act(c, 'happy'); } catch (e) { /* */ } }, 400);
   }
   const PAUSE = '<svg viewBox="0 0 20 20" width="15" height="15"><path d="M7 4.5v11M13 4.5v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const PLAY = '<svg viewBox="0 0 20 20" width="15" height="15"><path d="M7 4.5v11l9-5.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -78,7 +79,7 @@
     el = document.createElement('div'); el.className = 'wn';
     el.innerHTML = '<div class="wn-scrim"></div><div class="wn-sheet" role="dialog" aria-modal="true" aria-label="الجديد في مذاكِر" tabindex="-1">'
       + '<div class="wn-top"><button class="wn-pp" aria-label="وقّف الرسمة">' + PAUSE + '</button><div class="wn-art"></div>'
-      + '<div class="wn-say"><span class="wn-char">' + (self.Char ? Char.html('', 46) : '') + '</span><span class="wn-cap"></span></div></div>'
+      + '<div class="wn-say"><span class="wn-char">' + (Char ? Char.html('', 46) : '') + '</span><span class="wn-cap"></span></div></div>'
       + '<div class="wn-tx"></div><button class="wn-go"></button><div class="wn-row"><button class="wn-open">افتحه دلوقتي</button><div class="wn-dots"></div></div></div>';
     document.body.appendChild(el);
     const sh = el.querySelector('.wn-sheet');
@@ -106,7 +107,7 @@
   let hid = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hid = Date.now(); return; }
-    if (hid && Date.now() - hid > 60e3 && self.Router && Router.cur && Router.cur.name === 'home') setTimeout(show, 600);
+    if (hid && Date.now() - hid > 60e3 && Router && Router.cur && Router.cur.name === 'home') setTimeout(show, 600);
   });
   App.WhatsNew = { show, pending, ITEMS };
 })();

@@ -66,7 +66,7 @@
     sh.querySelector('.wn-go').textContent = last ? 'تمام' : 'التالي';
     const op = sh.querySelector('.wn-open'); op.hidden = !u.href;
     sh.querySelector('.wn-dots').innerHTML = list.length > 1 ? list.map((x, j) => '<button class="' + (j === k ? 'on' : '') + '" data-j="' + j + '" aria-label="صفحة ' + (j + 1) + ' من ' + list.length + '"></button>').join('') + '<small>' + (k + 1) + ' من ' + list.length + '</small>' : '';
-    sh.classList.remove('paused'); sh.querySelector('.wn-pp').innerHTML = PAUSE;
+    sh.classList.remove('paused'); sh.querySelector('.wn-pp').innerHTML = PAUSE; sh.querySelector('.wn-pp').setAttribute('aria-label', 'وقّف الرسمة');
     const c = sh.querySelector('.wn-char .char'); if (c && Char && Char.act) setTimeout(() => { try { Char.act(c, 'happy'); } catch (e) { /* */ } }, 400);
   }
   const PAUSE = '<svg viewBox="0 0 20 20" width="15" height="15"><path d="M7 4.5v11M13 4.5v11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';

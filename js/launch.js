@@ -197,6 +197,22 @@
   const rides = new Set();
   const mountRides = root => { (root || document).querySelectorAll('canvas.tc-ride:not([data-on])').forEach(c => { c.dataset.on = 1; rides.add(ride(c, { still: false })); }); };
 
+  /* ================= بعد ما الهدية تخلص: كارت لغير المشتركين «جربت؟ كمّل» (جوه التطبيق بس، مفيش إشعار) ================= */
+  const nowT = () => { try { const m = /[?&]at=([^&#]+)/.exec(location.search || ''); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
+  const ENDED = 'prod';
+  function afterCard() {
+    if (isSub() || !self.Sub || !Sub.trialUntil) return '';
+    const u = Date.parse(Sub.trialUntil(ENDED) || ''), t = nowT(); if (!u || t < u || t - u > 5 * 864e5) return '';
+    const d = D(); if ((d.launched || {})['after-' + ENDED]) return '';
+    const used = !!((d.launched || {})[ID] === 'go' || (d.journey || {})[ENDED] || Object.keys(d.marathon || {}).includes(ENDED));
+    const P = Sub.PRICE || 99;
+    return '<div class="card mb aftcard"><button class="aft-x" aria-label="اقفل">×</button><span class="tc-tag">🎓 خلّصت الإنتاج</span>'
+      + '<b>' + (used ? 'جربت مراجعة الإنتاج ببلاش، إيه رأيك؟ 👀' : 'الهدية خلصت مع الامتحان 🤍') + '</b>'
+      + '<span class="note">الجاي: <b>القانون السبت 26/12</b>، وبعده التسويق والإحصاء والاقتصاد. الاشتراك <b>' + P + ' ج للترم كامل</b> بيفتح كل المواد وفصولها وامتحاناتها لحد آخر الترم.</span>'
+      + '<div class="btns"><a class="btn sm" href="#subscribe">اشترك وكمّل</a><a class="btn sm tint" href="#lesson/lw1">جرّب الفصل الأول ببلاش</a></div></div>';
+  }
+  document.addEventListener('click', e => { const x = e.target.closest('.aft-x'); if (!x) return; const d = D(); d.launched = d.launched || {}; d.launched['after-' + ENDED] = 1; Store.save(); const c = x.closest('.aftcard'); c && c.remove(); });
+
   /* بيظهر أول ما الرئيسية تترسم (بعد كارت المادة)، وقبل «الجديد» */
   let tried = false;
   const prev = App.afterRender;
@@ -207,6 +223,7 @@
       const hero = view.querySelector('.hero, .fcard, .card'); const h = App.trialCard();
       if (h) { if (hero) hero.insertAdjacentHTML('afterend', h); else view.insertAdjacentHTML('afterbegin', h); }
     }
+    if (r && r.name === 'home' && view && !view.querySelector('.aftcard')) { const h = afterCard(); if (h) { const hero = view.querySelector('.hero, .fcard, .card'); if (hero) hero.insertAdjacentHTML('afterend', h); else view.insertAdjacentHTML('afterbegin', h); } }
     if (view) mountRides(view);
     if (r && r.name === 'home' && !tried) { tried = true; setTimeout(() => { try { if (D() && D().tourDone !== false) show(); } catch (e) {} }, 700); }
     /* لو الشيت اتقفل وهو برا الرئيسية: الشرح التوضيحي أول ما يرجع لها */

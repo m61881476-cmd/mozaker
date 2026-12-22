@@ -2037,8 +2037,8 @@ html.kb .ex-fab{display:none}
 .n-bar{display:flex;height:38px;background:#fff;color:#111;font-weight:800;font-size:14px;transform:translateY(100%);animation:snUp .4s .25s forwards}
 .n-tag{flex:none;display:flex;align-items:center;padding:0 14px;background:#d70015;color:#fff;font-size:15px}
 .n-run{flex:1;overflow:hidden;display:flex;align-items:center;white-space:nowrap}
-.n-run span{display:inline-block;padding-left:20px;animation:nRun 14s linear infinite}
-@keyframes nRun{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+.n-mv{display:flex;width:max-content;animation:nRun 16s linear infinite;will-change:transform}.n-mv span{padding-inline-end:24px}
+@keyframes nRun{from{transform:translateX(0)}to{transform:translateX(50%)}}
 /* آخر الترم: 6 من 6 */
 .sn-party>i{position:absolute;top:-12px;left:var(--x);width:8px;height:12px;background:var(--c);border-radius:2px;animation:pFall 2.6s calc(var(--k)*.08s) linear infinite}
 @keyframes pFall{to{transform:translateY(190px) rotate(540deg)}}

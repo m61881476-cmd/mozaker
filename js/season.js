@@ -76,7 +76,7 @@
     board: m => '<div class="sn-sc sn-board" aria-hidden="true"><div class="b-frame">' + Array.from({ length: 18 }, (_, i) => '<i style="--k:' + i + '"></i>').join('')
       + '<div class="b-in"><small>قريبًا جدًا… لأ، دلوقتي!</small><b>' + esc(full(m)) + '</b></div></div><div class="b-legs"><span></span><span></span></div></div>',
     /* رسم بياني بيترسم لوحده والنقط بتطلع */
-    chart: () => '<svg class="sn-sc sn-chart" viewBox="0 0 320 150" aria-hidden="true"><g stroke="rgba(255,255,255,.18)"><path d="M40 20v104h250"/><path d="M40 98h250M40 72h250M40 46h250" stroke-dasharray="3 6"/></g>'
+    chart: () => '<svg class="sn-sc sn-chart" viewBox="0 0 320 150" aria-hidden="true"><g stroke="rgba(255,255,255,.18)" fill="none"><path d="M40 20v104h250"/><path d="M40 98h250M40 72h250M40 46h250" stroke-dasharray="3 6"/></g>'
       + '<g class="c-bars">' + [30, 52, 40, 70, 58].map((h, i) => '<rect x="' + (58 + i * 46) + '" y="' + (124 - h) + '" width="22" height="' + h + '" rx="3" style="--k:' + i + '"/>').join('') + '</g>'
       + '<path class="c-line" pathLength="1" d="M48 112C90 104 104 80 140 84S200 52 226 50 270 28 286 26"/>'
       + [[48, 112], [140, 84], [226, 50], [286, 26]].map((p, i) => '<circle class="c-dot" cx="' + p[0] + '" cy="' + p[1] + '" r="5" style="--k:' + i + '"/>').join('')

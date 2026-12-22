@@ -2015,8 +2015,8 @@ html.kb .ex-fab{display:none}
 .b-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .b-in small{color:#ffcc00;font-weight:700;font-size:12px;opacity:0;animation:snFade .3s 1.4s forwards}
 .b-in b{font-size:34px;font-weight:900;letter-spacing:1px}
-.b-in b span{display:inline-block;color:#3a1a24;animation:bLit .35s calc(.45s + var(--k)*.16s) forwards}
-@keyframes bLit{to{color:#fff;text-shadow:0 0 6px #ff2d55,0 0 18px #ff2d55}}
+.b-in b{color:#3a1a24;animation:bLit 1.4s .45s forwards}
+@keyframes bLit{0%,18%,34%{color:#3a1a24;text-shadow:none}10%,26%,44%,100%{color:#fff;text-shadow:0 0 6px #ff2d55,0 0 18px #ff2d55}}
 .b-legs{display:flex;gap:120px}.b-legs span{width:6px;height:40px;background:#3a1a24}
 /* الإحصاء: رسم بياني */
 .sn-chart .c-bars rect{fill:rgba(255,255,255,.14);transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:cBar .5s calc(.3s + var(--k)*.1s) cubic-bezier(.2,.9,.3,1.3) forwards}

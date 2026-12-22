@@ -74,7 +74,7 @@
       + '<text class="g-txt" x="250" y="40" text-anchor="middle">الجلسة اتفتحت</text></svg>',
     /* لوحة إعلانات لمباتها بتنور، وحروف الاسم بتولع واحدة واحدة */
     board: m => '<div class="sn-sc sn-board" aria-hidden="true"><div class="b-frame">' + Array.from({ length: 18 }, (_, i) => '<i style="--k:' + i + '"></i>').join('')
-      + '<div class="b-in"><small>قريبًا جدًا… لأ، دلوقتي!</small><b>' + [...full(m)].map((ch, i) => '<span style="--k:' + i + '">' + (ch === ' ' ? '&nbsp;' : esc(ch)) + '</span>').join('') + '</b></div></div><div class="b-legs"><span></span><span></span></div></div>',
+      + '<div class="b-in"><small>قريبًا جدًا… لأ، دلوقتي!</small><b>' + esc(full(m)) + '</b></div></div><div class="b-legs"><span></span><span></span></div></div>',
     /* رسم بياني بيترسم لوحده والنقط بتطلع */
     chart: () => '<svg class="sn-sc sn-chart" viewBox="0 0 320 150" aria-hidden="true"><g stroke="rgba(255,255,255,.18)"><path d="M40 20v104h250"/><path d="M40 98h250M40 72h250M40 46h250" stroke-dasharray="3 6"/></g>'
       + '<g class="c-bars">' + [30, 52, 40, 70, 58].map((h, i) => '<rect x="' + (58 + i * 46) + '" y="' + (124 - h) + '" width="22" height="' + h + '" rx="3" style="--k:' + i + '"/>').join('') + '</g>'

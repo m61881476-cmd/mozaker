@@ -20,7 +20,7 @@
   /** يجهّز الكلام للقراية: من غير HTML وإيموجي ورموز، والأرقام والعمليات تتقري صح */
   function spoken(html) {
     const div = document.createElement('div'); div.innerHTML = String(html || '');
-    div.querySelectorAll('.acts,.says,table,.tk-tpl,template,.tkp,.tu-skip').forEach(n => n.remove());
+    div.querySelectorAll('.acts,.says,table,.tk-tpl,template,.tkp,.th,.tu-skip').forEach(n => n.remove());
     div.querySelectorAll('br,p,div,li,tr').forEach(n => n.insertAdjacentText('afterend', '\n'));
     return (div.textContent || '')
       .replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '')

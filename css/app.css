@@ -1907,3 +1907,63 @@ html.kb .ex-fab{display:none}
 .aftcard b{font-size:18px}.aftcard .note{color:#ece8ff;font-size:14px;line-height:1.7}.aftcard .note b{font-size:inherit;color:#ffd36a}
 .aftcard .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.aftcard .btn.tint{background:rgba(255,255,255,.18);color:#fff}
 .aft-x{position:absolute;top:10px;inset-inline-end:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;line-height:1}
+
+/* ===== v3.70: «بيفكر» زي دُفعة بالظبط + إجابة أنضف =====
+   دواير بتنبض + كلمة بتلمع وتتغير، والخطوات على خط ونقطة الخطوة الحالية بتنبض بلون سند،
+   وبعدها سطر «فكّر 3 ثواني ‹» يفتح ويقفل في مكانه. الإجابة كلام عادي: عناوين صغيرة بدل الكروت،
+   وزراير بشكل واحد، والأسئلة المرتبطة بقت تحت جنب خانة الكتابة. */
+.th{--c:var(--accent);margin:0 0 6px}
+.th-h{display:flex;align-items:center;gap:8px;min-height:28px;padding:0;border:0;background:none;font:inherit;font-size:14.5px;color:var(--fg2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.th-h:disabled{cursor:default;color:var(--fg2);opacity:1}
+.th-w{font-weight:500;background:linear-gradient(90deg,var(--fg3) 0%,var(--fg3) 35%,var(--fg) 50%,var(--fg3) 65%,var(--fg3) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:thSh 1.6s linear infinite,thIn .4s var(--spring) both}
+@keyframes thSh{from{background-position:100% 0}to{background-position:-150% 0}}
+@keyframes thIn{from{opacity:0;transform:translateY(5px)}}
+.th-orb{position:relative;width:16px;height:16px;flex:none}
+.th-orb i{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--c);opacity:0;animation:thOrb 1.8s ease-out infinite}
+.th-orb i:nth-child(2){animation-delay:.6s}.th-orb i:nth-child(3){animation-delay:1.2s}
+@keyframes thOrb{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.1);opacity:0}}
+.th-done{font-weight:500}
+.th-chev{font-style:normal;font-size:18px;line-height:1;transition:transform .4s var(--spring)}
+.th.open .th-chev{transform:rotate(-90deg)}
+.th-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .52s var(--spring)}
+.th.open .th-b{grid-template-rows:1fr}
+.th-b>div{overflow:hidden}
+.th-ol{list-style:none;margin:6px 0 4px;padding:0;padding-inline-start:14px;border-inline-start:1.5px solid var(--sep);display:grid;gap:8px}
+.th-ol li{position:relative;display:grid;gap:2px;animation:thIn .45s var(--spring) both}
+.th-ol li::before{content:"";position:absolute;inset-inline-start:-19px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--fg3)}
+.th-ol li.cur::before{background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent);animation:thPu 1s ease-in-out infinite}
+@keyframes thPu{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 10%,transparent)}}
+.th-ol li b{font-size:14px;font-weight:600;color:var(--fg);line-height:1.5}
+.th-ol li.cur b{color:var(--c)}
+.th-log{font-size:13px;color:var(--fg2);line-height:1.6;animation:thIn .35s var(--spring) both}
+.th-log::before{content:"↳ ";color:var(--fg3)}
+.msg.tk{min-width:0}
+.tk-ans{margin-top:4px}
+/* الاسم فوق أول رسالة من سند، والصورة دايرة صغيرة */
+.chat .bot-row .msg.bot:not(.typing)::before{content:var(--nm,"سَنَد");display:block;font-size:13px;font-weight:600;color:var(--fg2);margin:2px 0 4px;line-height:1.4}
+.chat .bot-row+.bot-row .msg.bot::before{display:none}
+.chat .bot-row>.char{width:30px;height:30px;flex:none;border-radius:50%;background:var(--bg2);box-shadow:0 0 0 .5px var(--sep);overflow:hidden;padding:5px 4px 0;margin-top:0}
+/* الإجابة: من غير كروت جوه الكلام */
+.msg.bot .tu{background:none;padding:0;border-radius:0;margin-top:12px;white-space:pre-line}
+.msg.bot .tu b{display:block;color:var(--fg);font-size:15px;font-weight:700;margin-bottom:1px}
+.msg.bot .tu.mine{border-inline-start:3px solid var(--orange);padding-inline-start:10px}
+.msg.bot .note{font-size:13.5px;color:var(--fg2);line-height:1.65}
+.msg.bot .note.mt{margin-top:12px}
+.msg.bot .tk-a{margin:8px 0}
+.msg.bot .tk-ol{margin:8px 0;padding-inline-start:20px}
+.msg.bot .tk-ol li{margin-bottom:4px}
+.msg.bot .tk-t{font-size:14px;margin:10px 0}
+.msg.bot .tk-t th{color:var(--fg2);font-weight:600}
+/* الزراير كلها شكل واحد */
+.msg.bot .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.msg.bot .acts .btn,.msg.bot .acts .btn.tint,.msg.bot .acts .btn.green,.msg.bot .acts .btn.wa{min-height:0;padding:8px 14px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:14.5px;font-weight:600;box-shadow:none;transition:transform .3s var(--spring)}
+.msg.bot .acts .btn:active{transform:scale(.95)}
+.msg.bot .says{display:none}
+/* الرد بيظهر حتة ورا حتة */
+.rv{animation:thIn .4s var(--ease) both}
+.rv>*{animation:thIn .45s var(--ease) both;animation-delay:calc(var(--ri,0) * 60ms)}
+/* الاقتراحات تحت: بتطلع واحدة ورا التانية بعد كل رد */
+.qrow.qfl .chip{animation:thIn .4s var(--spring) both;animation-delay:calc(var(--ri,0) * 50ms)}
+.msg.typing .tline{display:none}
+:root[data-motion=reduce] .th-w,:root[data-motion=reduce] .th-orb i,:root[data-motion=reduce] .th-ol li.cur::before,:root[data-motion=reduce] .rv,:root[data-motion=reduce] .rv>*,:root[data-motion=reduce] .qrow.qfl .chip{animation:none}
+@media (prefers-reduced-motion:reduce){.th-w,.th-orb i,.th-ol li.cur::before,.rv,.rv>*,.qrow.qfl .chip{animation:none}}

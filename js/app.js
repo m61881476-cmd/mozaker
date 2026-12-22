@@ -958,6 +958,8 @@
   });
 
   /* ---------- المحادثة ---------- */
+  /* الرد بيظهر بهدوء حتة ورا حتة (فقرة، نقطة، زرار) بدل ما ينط مرة واحدة */
+  App.reveal = el => { if (!el || document.documentElement.dataset.motion === 'reduce') return; el.classList.add('rv'); [...el.children].slice(0, 14).forEach((c, i) => c.style.setProperty('--ri', i)); };
   Router.on('chat', view => {
     const d = D();
     header(view, d.charName, { back: { to: 'home', label: 'الرئيسية' }, right: '<button class="btn-nav" id="clr" aria-label="مسح المحادثة">' + icon('trash') + '</button>' });
@@ -965,9 +967,12 @@
     const box = $('#chatBox');
     const QK = App.think && App.think.quick ? App.think.quick() : null;
     const sugg = BUILT.length ? (QK ? QK.top.concat(['امتحني 5 أسئلة', 'ذاكرلي']) : ['ذاكرلي', 'امتحني 5 أسئلة', 'قسملي خطة']) : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
-    $('#sugg').innerHTML = sugg.map(s => '<button class="chip" data-say="' + esc(s) + '">' + esc(s) + '</button>').join('');
+    /* الاقتراحات اللي تحت: بعد كل رد بتبقى الأسئلة المرتبطة بيه (زي دُفعة)، ولو مفيش بترجع العادية */
+    const setFollow = list => { const el = $('#sugg'), L = list && list.length ? list : sugg; el.innerHTML = L.map((s, i) => '<button class="chip" style="--ri:' + i + '" data-say="' + esc(s) + '">' + esc(s) + '</button>').join(''); el.scrollLeft = 0; el.classList.remove('qfl'); void el.offsetWidth; el.classList.add('qfl'); };
+    box.style.setProperty('--nm', JSON.stringify(String(d.charName || 'سَنَد')));
+    setFollow(null);
     const grid = () => { if (!QK || d.chat.length) return; $('#sugg').hidden = true; box.insertAdjacentHTML('beforeend', '<div class="qgrid">' + QK.grid.slice(0, 4).map(g => '<button class="qcard2" data-say="' + esc(g[1]) + '"><span>' + g[0] + '</span><b>' + esc(g[1]) + '</b></button>').join('') + '</div>'); };
-    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); };
+    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else { d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); const lb = d.chat.slice().reverse().find(m => m.who === 'bot'); setFollow(lb ? lb.follow || (lb.acts || []).filter(a => a.say).map(a => a.say) : null); } };
     /* رسالتك بتطلع من خانة الكتابة لليمين، وتحتها «Sending…» وبعدين «Seen» بنقطة برتقاني */
     function addMe(text, save = true) {
       if (!save) { box.insertAdjacentHTML('beforeend', '<div class="msg me">' + esc(text) + '</div>'); return null; }
@@ -977,11 +982,12 @@
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       return { el, seen() { box.querySelectorAll('.mst').forEach(x => { if (x !== st && x.classList.contains('on')) x.remove(); }); st.classList.add('on'); st.querySelector('span').textContent = 'Seen'; } };
     }
+    const linksHTML = links => links.length ? '<div class="acts">' + links.map(a => '<a class="btn' + (a.wa ? ' wa' : '') + '" href="' + esc(a.href) + '"' + (/^https?:/.test(a.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a.label) + '</a>').join('') + '</div>' : '';
     function addBot(text, acts = [], save = true, mood) {
       const links = acts.filter(a => a.href), says = acts.filter(a => a.say);
-      const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">' + text + (links.length ? '<div class="acts">' + links.map((a, i) => '<a class="btn ' + (a.wa ? 'green' : i ? 'tint' : '') + '" href="' + esc(a.href) + '"' + (/^https?:/.test(a.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a.label) + '</a>').join('') + '</div>' : '') + (says.length ? '<div class="says">' + says.map(a => '<button class="chip" data-say="' + esc(a.say) + '">' + esc(a.label || a.say) + '</button>').join('') + '</div>' : '') + '</div></div>');
+      const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">' + text + linksHTML(links) + '</div></div>');
       box.appendChild(row);
-      if (save) { d.chat.push({ who: 'bot', text, acts, t: now() }); Store.save(); }
+      if (save) { d.chat.push({ who: 'bot', text, acts, t: now() }); Store.save(); setFollow(says.map(a => a.say)); App.reveal(row.querySelector('.msg')); }
       if (mood) Char.act(row.querySelector('.char'), mood);
       window.scrollTo({ top: document.body.scrollHeight, behavior: save ? 'smooth' : 'auto' });
       return row;
@@ -1012,18 +1018,34 @@
       await sleep(reduced() ? 0 : 650); if (me) me.seen();
       const call = !!(fromVoice && App.Voice && App.Voice.on());
       const quick = r => { const stop = typing(); return sleep(call ? 600 : 850).then(() => { stop(); const row = addBot(r.text, r.acts || [], true, r.mood); return { html: r.speak || r.text, el: row.querySelector('.msg') }; }); };
-      const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return quick(ed);
+      const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      /* رد معاه خطوات تفكير: «بيفكر» زي دُفعة، وبعدها الإجابة */
+      const thinkReply = async r => {
+        const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"></div></div>'); box.appendChild(row);
+        const msg = row.querySelector('.msg'), ch = row.querySelector('.char'); Char.act(ch, 'think'); down();
+        const secs = await App.Thinking.live(msg, r.think, { quick: call, tick: down });
+        const links = (r.acts || []).filter(a => a.href), says = (r.acts || []).filter(a => a.say).map(a => a.say);
+        msg.insertAdjacentHTML('beforeend', '<div class="tk-ans">' + r.text + linksHTML(links) + '</div>');
+        const ans = msg.querySelector('.tk-ans'); App.reveal(ans);
+        d.chat.push({ who: 'bot', text: App.Thinking.html(r.think, secs) + ans.outerHTML, follow: says, t: now() }); Store.save(); setFollow(says);
+        Char.act(ch, r.mood || 'happy'); down();
+        if (r.after) r.after(); if (App.Awards) App.Awards.check();
+        return { html: r.speak || r.text, el: ans };
+      };
+      const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return ed.think && App.Thinking ? thinkReply(ed) : quick(ed);
       const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);
       const pv = App.Voice && App.Voice.privacy(text); if (pv) return quick(pv);
       const own = (mod, opts) => new Promise(done => {
         let fin = false, html = ''; const end = () => { if (fin) return; fin = true; clearInterval(iv); const last = box.lastElementChild, el = last && (last.querySelector('.tk-ans') || last.querySelector('.msg')); done({ html, el }); };
-        mod.run(text, box, h => { d.chat.push({ who: 'bot', text: h, t: now() }); Store.save(); html = h; setTimeout(end, 30); }, opts);
+        mod.run(text, box, (h, follow) => { d.chat.push({ who: 'bot', text: h, follow, t: now() }); Store.save(); html = h; if (follow) setFollow(follow); setTimeout(end, 30); }, opts);
         const iv = setInterval(() => { if (!mod.busy) setTimeout(end, 60); }, 400);
       });
-      if (App.think && App.think.match(text)) { const stop = typing(); await sleep(reduced() ? 0 : 550); stop(); return own(App.think, { quick: call }); }
+      if (App.think && App.think.match(text)) return own(App.think, { quick: call });
       if (App.cook && App.cook.match(text)) { const stop = typing(); await sleep(reduced() ? 0 : 550); stop(); return own(App.cook); }
+      const r = Brain.reply(text);
+      if (r.think && App.Thinking) return thinkReply(r);
       const stop = typing();
-      const r = Brain.reply(text), wait = Math.max(call ? 600 : 800, Math.min(1600, 420 + String(r.text).replace(/<[^>]+>/g, '').length * 2.2)) + Math.random() * 250;
+      const wait = Math.max(call ? 600 : 800, Math.min(1600, 420 + String(r.text).replace(/<[^>]+>/g, '').length * 2.2)) + Math.random() * 250;
       await sleep(reduced() ? 150 : wait); stop();
       const row = addBot(r.text, r.acts || [], true, r.mood);
       if (r.after) r.after(); if (App.Awards) App.Awards.check();
@@ -1087,7 +1109,9 @@
       const mine = bad ? '<div class="tu mine"><b>💡 خد بالك</b><div>إنت غلطت قبل كده في ' + (bad === 1 ? 'سؤال' : bad + ' أسئلة') + ' عن «' + esc(c.k) + '». تعالى نثبّتها: قولّي «اديني سؤال عليها».</div></div>' : '';
       if (qs.length) acts.push({ say: 'اديني سؤال عليها' });
       (tu.also || []).slice(0, 2).forEach(x => acts.push({ say: 'اشرحلي ' + x.k }));
-      return { text: intro + body + mine + tail, acts, mood: tu.kind === 'simpler' ? 'nod' : 'happy' };
+      const think = [['بفهم سؤالك', [{ def: 'عايز تعرف يعني إيه ' + c.k, why: 'عايز تعرف ليه', how: 'عايز تعرف إزاي', example: 'عايز مثال', mistake: 'عايز الغلطة المشهورة', related: 'عايز تربطها باللي حواليها', diff: 'الفرق بين ' + c.k + ' و' + (tu.c2 ? tu.c2.k : ''), simpler: 'عايزها أبسط' }[tu.kind] || c.k]],
+        ['بدوّر في المنهج', l ? [S(l.s).name + ' · ' + l.title] : []], ['برتّب الشرح', parts.map(x => x.h).slice(0, 3)]];
+      return { text: intro + body + mine + tail, acts, mood: tu.kind === 'simpler' ? 'nod' : 'happy', think };
     },
     /** الأسئلة اللي ليها علاقة بالمفهوم ده */
     relatedQs(c) {

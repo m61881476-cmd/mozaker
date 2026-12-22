@@ -186,59 +186,76 @@
       tools: [null, ['👤', 'مسار الطالب: ' + (t ? TRN[t] : 'مش محدد')], ['📰', 'أخبار جروبات المذاكرة'], ['🗂️', 'ترتيب من الأحدث']] })
   };
 
-  /* ---------- واجهة التفكير (زي Claude): شريط «بيفكر…» بيلمع، ولو دوست عليه يفتح «ملخص التفكير» وإنت شايف كل خطوة ---------- */
-  const tlHTML = (items, live, word) => items.map(it => it.k === 'th' ? '<div class="tks-r tks-th"><i></i><p>' + esc(it.x) + '</p></div>'
-    : it.k === 'tool' ? '<div class="tks-tool"><span>' + it.ic + '</span><b>' + esc(it.x) + '</b><em>' + (it.done ? '✓' : '…') + '</em></div>'
-    : '<div class="tks-r tks-st' + (it.on ? ' on' : '') + '"><i></i><b>' + esc(it.x) + '</b>' + (it.l || []).map(l => '<small>' + esc(l) + '</small>').join('') + '</div>').join('')
-    + (live ? '<div class="tks-now"><i></i><span>' + word + '</span></div>' : '');
-  let LIVE = null;
+  /* ---------- «بيفكر» زي دُفعة بالظبط ----------
+     دواير صغيرة بتنبض + سطر بيلمع ويتغير، والخطوات بتظهر واحدة واحدة على خط، وتحت كل خطوة سطورها «↳».
+     أول ما يخلص بيتقفل لسطر «فكّر 3 ثواني ‹» تدوس عليه يفتح ويقفل في مكانه. */
+  const secsTxt = n => 'فكّر ' + n + ' ' + (n === 1 ? 'ثانية' : n <= 10 ? 'ثواني' : 'ثانية');
+  const stepsHTML = steps => steps.map(([t, logs]) => '<li><b>' + esc(t) + '</b>' + (logs || []).map(l => '<span class="th-log">' + esc(l) + '</span>').join('') + '</li>').join('');
+  const Thinking = {
+    /** شكله وهو مقفول (للرسايل القديمة وللحفظ) */
+    html(steps, secs) { return '<div class="th"><button class="th-h" type="button" aria-expanded="false"><span class="th-done">' + secsTxt(secs) + '</span><i class="th-chev">‹</i></button><div class="th-b"><div><ol class="th-ol">' + stepsHTML(steps) + '</ol></div></div></div>'; },
+    /** بيشتغل جوه host، ولما يخلص بيرجع عدد الثواني */
+    live(host, steps, opts) {
+      opts = opts || {};
+      const k = (opts.quick ? 0.35 : 1) * (reduced() ? 0.25 : 1), sleep = ms => new Promise(r => setTimeout(r, ms * k));
+      const LN = (App.Voice && App.Voice.LINES) || WORDS.map(w => 'سند ' + w + '…');
+      const el = U.el('<div class="th running open"><button class="th-h" type="button" aria-expanded="true" disabled><span class="th-orb" aria-hidden="true"><i></i><i></i><i></i></span><span class="th-w">' + esc(LN[0]) + '</span></button><div class="th-b"><div><ol class="th-ol"></ol></div></div></div>');
+      host.prepend(el);
+      let w = el.querySelector('.th-w'); const ol = el.querySelector('.th-ol'), tick = () => opts.tick && opts.tick();
+      let wi = 0; const rot = setInterval(() => { wi = (wi + 1) % LN.length; const n = w.cloneNode(); n.textContent = LN[wi]; w.replaceWith(n); w = n; if (App.Voice && App.Voice.ui) { App.Voice.ui.line = LN[wi]; App.Voice.draw(); } }, 1300);
+      const t0 = performance.now();
+      return (async () => {
+        await sleep(450);
+        for (const [t, logs] of steps) {
+          ol.querySelectorAll('li.cur').forEach(x => x.classList.remove('cur'));
+          const li = U.el('<li class="cur"><b>' + esc(t) + '</b></li>'); ol.appendChild(li); tick();
+          await sleep(520);
+          for (const l of logs || []) { li.insertAdjacentHTML('beforeend', '<span class="th-log">' + esc(l) + '</span>'); tick(); await sleep(330); }
+          await sleep(240);
+        }
+        clearInterval(rot); if (App.Voice && App.Voice.ui) App.Voice.ui.line = '';
+        const secs = Math.max(1, Math.round((performance.now() - t0) / 1000));
+        await sleep(250);
+        ol.querySelectorAll('li.cur').forEach(x => x.classList.remove('cur'));
+        const h = el.querySelector('.th-h'); h.disabled = false; h.setAttribute('aria-expanded', 'false');
+        h.innerHTML = '<span class="th-done">' + secsTxt(secs) + '</span><i class="th-chev">‹</i>';
+        el.classList.remove('running', 'open');
+        return secs;
+      })();
+    }
+  };
   document.addEventListener('click', e => {
-    const p = e.target.closest('.tkp'); if (!p) return; haptic();
-    const msg = p.closest('.msg'), tpl = msg && msg.querySelector('.tk-tpl'); if (!tpl) return;
-    const sh = U.sheet({ title: 'سند فكّر إزاي', body: '<div class="tks">' + tpl.innerHTML + '</div>', wide: true });
-    if (LIVE && LIVE.msg === msg) LIVE.sheet = sh;
+    const h = e.target.closest('.th-h'); if (!h) return; const th = h.parentElement; if (th.classList.contains('running')) return;
+    haptic(); const o = th.classList.toggle('open'); h.setAttribute('aria-expanded', o ? 'true' : 'false');
   });
+  App.Thinking = Thinking;
+
   App.think = {
     busy: false,
     fix,
     find(text) { const t = fix(text); for (const q of Q) if (q.re.test(t)) { const s = subjOf(t); if (q.need && !s) continue; return { q, s }; } return null; },
     match(text) { return !!this.find(text); },
     run(text, box, save, opts) {
-      const wait = ms => new Promise(r => setTimeout(r, opts && opts.quick ? ms * 0.35 : ms));
       const f = this.find(text); if (!f) return;
       if (f.q.id === 'connect') { box.insertAdjacentHTML('beforeend', '<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">ماشي 🔌 هفتحلك الربط.</div></div>'); save('ماشي 🔌 هفتحلك الربط.'); return App.connect.open(); }
       if (this.busy) return; this.busy = true;
-      const { q, s } = f, t = tr(), steps = q.steps(s, t), X = (TH[q.id] || (() => ({ th: [], tools: [] })))(s, t), t0 = Date.now();
-      const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"><div class="tkp" role="button" tabindex="0" aria-label="افتح ملخص التفكير"><span class="tkp-m"><img src="icons/char.png" alt="" draggable="false"></span><span class="tkp-w">سند بيفكر</span><span class="tkp-cur"></span><span class="tkp-chev">‹</span><span class="tkp-bar"><i></i></span></div><template class="tk-tpl"></template></div></div>');
+      const { q, s } = f, t = tr(), X = (TH[q.id] || (() => ({ th: [], tools: [] })))(s, t);
+      /* الأدوات (🔍 بيدوّر في …) بقت سطر تحت خطوتها */
+      const steps = q.steps(s, t).map(([title, logs], i) => [title, (logs || []).concat(X.tools && X.tools[i] ? [X.tools[i][0] + ' ' + X.tools[i][1]] : [])]);
+      const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"></div></div>');
       box.appendChild(row);
-      const msg = row.querySelector('.msg'), tpl = msg.querySelector('.tk-tpl'), cur = msg.querySelector('.tkp-cur'), wEl = msg.querySelector('.tkp-w'), bar = msg.querySelector('.tkp-bar i'), ch = row.querySelector('.char');
-      const items = []; let word = WORDS[0];
-      LIVE = { msg, sheet: null };
-      const draw = () => { const h = tlHTML(items, true, word); tpl.innerHTML = h; const sh = LIVE && LIVE.msg === msg && LIVE.sheet; if (sh && !sh.closed) { const b = sh.body.querySelector('.tks'); if (b) { const atEnd = sh.body.scrollHeight - sh.body.scrollTop - sh.body.clientHeight < 60; b.innerHTML = h; if (atEnd) sh.body.scrollTop = sh.body.scrollHeight; } } };
+      const msg = row.querySelector('.msg'), ch = row.querySelector('.char');
       const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-      Char.act && Char.act(ch, 'think'); down(); draw();
-      const LN = (App.Voice && App.Voice.LINES) || WORDS.map(w => 'سند ' + w + '…'); let wi = 0; const rot = setInterval(() => { word = LN[(++wi) % LN.length]; wEl.textContent = word; if (App.Voice && App.Voice.ui) { App.Voice.ui.line = word; App.Voice.draw(); } const n = document.querySelector('.sheet.on .tks-now span'); if (n && LIVE && LIVE.msg === msg) n.textContent = word; }, 1400);
-      (async () => {
-        await wait(700);
-        for (let i = 0; i < steps.length; i++) {
-          const [title, logs] = steps[i];
-          if (X.th[i]) { items.push({ k: 'th', x: X.th[i] }); draw(); await wait(600); }
-          const st = { k: 'st', x: title, l: [], on: true }; items.push(st); cur.textContent = title; bar.style.width = Math.round((i + .5) / (steps.length + 1) * 100) + '%'; draw(); await wait(500);
-          for (const l of logs) { st.l.push(l); draw(); await wait(400); }
-          if (X.tools && X.tools[i]) { const tl = { k: 'tool', ic: X.tools[i][0], x: X.tools[i][1], done: false }; items.push(tl); draw(); await wait(450); tl.done = true; draw(); }
-          st.on = false; draw(); await wait(150);
-        }
-        const wr = { k: 'st', x: 'بيكتب الإجابة', l: [], on: true }; items.push(wr); cur.textContent = wr.x; bar.style.width = '96%'; draw(); await wait(700); wr.on = false;
-        clearInterval(rot);
-        const secs = Math.max(2, Math.round((Date.now() - t0) / 1000));
-        const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).join('') + (s ? NEXT(q.id, s).map(x => '<button class="chip tk-nx" data-say="' + esc(x) + '">' + esc(x) + '</button>').join('') : '');
-        const html = '<div class="tkp done" role="button" tabindex="0" aria-label="افتح ملخص التفكير"><span class="tkp-m"><b>✓</b><img src="icons/char.png" alt="" draggable="false"></span><span class="tkp-w">سند فكّر ' + secs + ' ثانية</span><span class="tkp-chev">‹</span></div><template class="tk-tpl">' + tlHTML(items, false) + '</template><div class="tk-ans">' + q.ans(s, t) + (go ? '<div class="acts">' + go + '</div>' : '') + '</div>';
-        msg.innerHTML = html;
-        const sh = LIVE && LIVE.sheet; if (sh && !sh.closed) { const b = sh.body.querySelector('.tks'); if (b) b.innerHTML = tlHTML(items, false); }
-        LIVE = null;
+      Char.act && Char.act(ch, 'think'); down();
+      Thinking.live(msg, steps, { quick: opts && opts.quick, tick: down }).then(secs => {
+        const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).join('');
+        msg.insertAdjacentHTML('beforeend', '<div class="tk-ans">' + q.ans(s, t) + (go ? '<div class="acts">' + go + '</div>' : '') + '</div>');
+        App.reveal && App.reveal(msg.querySelector('.tk-ans'));
+        const follow = s ? NEXT(q.id, s) : [];
         Char.act && Char.act(ch, 'happy'); beep && beep('ok'); down();
-        save(html); this.busy = false;
-      })().catch(() => { clearInterval(rot); LIVE = null; this.busy = false; });
+        const html = Thinking.html(steps, secs) + msg.querySelector('.tk-ans').outerHTML;
+        save(html, follow); this.busy = false;
+      }).catch(() => { this.busy = false; });
     }
   };
 

@@ -220,7 +220,14 @@
     return greeting() + ' يا ' + n + '! أنا ' + esc(d.charName) + '، معاك في المذاكرة. قولّي عايز تعمل إيه، أو ابدأ من الخطة تحت.';
   }
   /* غرفة امتحان الإنتاج (try/prod-hub.html): كارت واحد بيظهر في الرئيسية وصفحة المادة والمراجعات النهائية، للباقتين ولكل الناس، لحد يوم الامتحان */
-  App.hubCard = () => today() > '2026-12-22' ? '' : '<a class="card tap prio mb" href="try/prod-hub.html"><span class="prio-tag">🔥 أولوية · امتحان الإنتاج ' + (today() === '2026-12-22' ? 'النهارده' : today() === '2026-12-21' ? 'بكرة' : 'التلات') + '</span><b>غرفة امتحان الإنتاج 🏭</b><span class="note">عد تنازلي، و3 امتحانات بالشرح (المتوقع 2027، وامتحان 2023 الحقيقي، والمحاكاة)، وكروت القوانين، وفخاخ الدكتور</span><span class="prio-go">ادخل ←</span></a>';
+  App.prodCard = () => today() > '2026-12-22' ? '' : '<a class="card tap prio mb" href="try/prod-hub.html"><span class="prio-tag">🔥 أولوية · امتحان الإنتاج ' + (today() === '2026-12-22' ? 'النهارده' : today() === '2026-12-21' ? 'بكرة' : 'التلات') + '</span><b>غرفة امتحان الإنتاج 🏭</b><span class="note">عد تنازلي، و3 امتحانات بالشرح (المتوقع 2027، وامتحان 2023 الحقيقي، والمحاكاة)، وكروت القوانين، وفخاخ الدكتور</span><span class="prio-go">ادخل ←</span></a>';
+  /* محاكاة القانون 2027 لحد يوم الامتحان (26/12): كل شعبة تشوف نسختها. الانتساب يظهر للانتساب بس، والانتظام لأي حد تاني */
+  App.lawCard = () => {
+    if (today() > '2026-12-26') return '';
+    const ext = D() && D().track === 'ext', when = today() === '2026-12-26' ? 'النهارده' : today() === '2026-12-25' ? 'بكرة' : 'السبت';
+    return '<a class="card tap prio mb" href="try/law-2027-' + (ext ? 'ext' : 'reg') + '.html"><span class="prio-tag">🔥 أولوية · امتحان القانون ' + when + '</span><b>محاكاة امتحان القانون 2027 · ' + (ext ? 'انتساب' : 'انتظام') + ' ⚖️</b><span class="note">' + (ext ? '50 صح وغلط + 50 اختيار بنفس شكل امتحانك الجديد، ولو غلطت هقولك ليه' : '50 سؤال اختيار + المقاليين بالإجابة النموذجية، ولو غلطت هقولك ليه') + '</span><span class="prio-go">ابدأ ←</span></a>';
+  };
+  App.hubCard = () => App.prodCard() || App.lawCard();
   Router.on('home', view => {
     const d = D();
     const nav = header(view, greeting() + (d.name ? '، ' + d.name : ''), { right: '<button class="btn-nav" data-go="settings" aria-label="الإعدادات">' + icon('gear') + '</button>' });
@@ -331,7 +338,7 @@
     header(view, s.name, { back: { to: 'subjects', label: 'المواد' }, right: s.custom ? '<button class="btn-nav" id="editS" aria-label="تعديل المادة">' + icon('edit') + '</button>' : '' });
     const p = subjectProgress(s.id), due = dueCards(s.id).length, nw = newCards(s.id).length, qs = questionsOf(s.id).length;
     const nextEx = upcomingExams().find(e => e.subject === s.id);
-    let html = (s.id === 'prod' && App.hubCard ? App.hubCard() : '') + (App.journeyCard ? App.journeyCard(s) : '') + (App.mockCard ? App.mockCard(s) : '') + (s.lessons[0] && VIDEOS[s.lessons[0].id] && !s.lessons[0].locked ? videoHTML(s.lessons[0].id, true) : '');
+    let html = (s.id === 'prod' && App.prodCard ? App.prodCard() : s.id === 'law' && App.lawCard ? App.lawCard() : '') + (App.journeyCard ? App.journeyCard(s) : '') + (App.mockCard ? App.mockCard(s) : '') + (s.lessons[0] && VIDEOS[s.lessons[0].id] && !s.lessons[0].locked ? videoHTML(s.lessons[0].id, true) : '');
     html += '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px">' + ring(p, 64, 'var(--' + s.color + ')') + '<div style="flex:1"><b>' + esc(s.kind) + '</b><div class="note">' + (s.lessons.length === 1 ? 'درس واحد' : s.lessons.length === 2 ? 'درسين' : s.lessons.length + (s.lessons.length <= 10 ? ' دروس' : ' درس')) + ' · ' + cardsOf(s.id).length + ' بطاقة · ' + qs + ' سؤال' + (nextEx ? '<br>الامتحان ' + esc(E.inDaysText(E.daysBetween(new Date(), new Date(nextEx.date)))) : '') + '</div></div></div>';
     if (!s.custom && !s.only) html += gradeCardHTML(s);
     if (s.partial) html += '<div class="warn">' + icon('info') + ' ' + esc(s.partial) + '</div>';

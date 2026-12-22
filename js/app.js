@@ -978,13 +978,14 @@
     view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="اختصارات سريعة">⚡</button>' : '') + '<input id="chatIn" placeholder="اسأل سند أي حاجة…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك">' + (App.Voice && App.Voice.can ? '<button type="button" class="mic-btn" id="micBtn" aria-label="كلّم سند بصوتك"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') + '<button class="send" aria-label="إرسال" disabled>' + icon('send') + '</button></form></div>');
     const box = $('#chatBox');
     const QK = App.think && App.think.quick ? App.think.quick() : null;
-    const sugg = BUILT.length ? (QK ? QK.top.concat(['امتحني 5 أسئلة', 'ذاكرلي']) : ['ذاكرلي', 'امتحني 5 أسئلة', 'قسملي خطة']) : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
+    const SN = App.Season && App.Season.chips ? App.Season.chips() : null;
+    const sugg = SN ? SN : BUILT.length ? (QK ? QK.top.concat(['امتحني 5 أسئلة', 'ذاكرلي']) : ['ذاكرلي', 'امتحني 5 أسئلة', 'قسملي خطة']) : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
     /* الاقتراحات اللي تحت: بعد كل رد بتبقى الأسئلة المرتبطة بيه (زي دُفعة)، ولو مفيش بترجع العادية */
     const setFollow = list => { const el = $('#sugg'), L = list && list.length ? list : sugg; el.innerHTML = L.map((s, i) => '<button class="chip" style="--ri:' + i + '" data-say="' + esc(s) + '">' + esc(s) + '</button>').join(''); el.scrollLeft = 0; el.classList.remove('qfl'); void el.offsetWidth; el.classList.add('qfl'); };
     box.style.setProperty('--nm', JSON.stringify(String(d.charName || 'سَنَد')));
     setFollow(null);
     const grid = () => { if (!QK || d.chat.length) return; $('#sugg').hidden = true; box.insertAdjacentHTML('beforeend', '<div class="qgrid">' + QK.grid.slice(0, 4).map(g => '<button class="qcard2" data-say="' + esc(g[1]) + '"><span>' + g[0] + '</span><b>' + esc(g[1]) + '</b></button>').join('') + '</div>'); };
-    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else { d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); const lb = d.chat.slice().reverse().find(m => m.who === 'bot'); setFollow(lb ? lb.follow || (lb.acts || []).filter(a => a.say).map(a => a.say) : null); } };
+    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { const sh = App.Season && App.Season.hello && App.Season.hello(); if (sh) { addBot(sh, [], false); return; } addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else { d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); const lb = d.chat.slice().reverse().find(m => m.who === 'bot'); setFollow(lb ? lb.follow || (lb.acts || []).filter(a => a.say).map(a => a.say) : null); } };
     /* رسالتك بتطلع من خانة الكتابة لليمين، وتحتها «Sending…» وبعدين «Seen» بنقطة برتقاني */
     function addMe(text, save = true) {
       if (!save) { box.insertAdjacentHTML('beforeend', '<div class="msg me">' + esc(text) + '</div>'); return null; }
@@ -1044,6 +1045,8 @@
         if (r.after) r.after(); if (App.Awards) App.Awards.check();
         return { html: r.speak || r.text, el: ans };
       };
+      /* الموديل الحالي (js/season.js): فيصل 1 في القانون، ولو سألت عن مادة تانية بيقولك هي عند مين */
+      const sn = App.Season && App.Season.handle(text); if (sn) return quick(sn);
       const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return ed.think && App.Thinking ? thinkReply(ed) : quick(ed);
       const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);
       const pv = App.Voice && App.Voice.privacy(text); if (pv) return quick(pv);

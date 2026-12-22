@@ -1967,3 +1967,101 @@ html.kb .ex-fab{display:none}
 .msg.typing .tline{display:none}
 :root[data-motion=reduce] .th-w,:root[data-motion=reduce] .th-orb i,:root[data-motion=reduce] .th-ol li.cur::before,:root[data-motion=reduce] .rv,:root[data-motion=reduce] .rv>*,:root[data-motion=reduce] .qrow.qfl .chip{animation:none}
 @media (prefers-reduced-motion:reduce){.th-w,.th-orb i,.th-ol li.cur::before,.rv,.rv>*,.qrow.qfl .chip{animation:none}}
+
+/* ================= 🚀 إطلاق موديل جديد (js/season.js) ================= */
+.sn-root{position:fixed;inset:0;z-index:120;display:flex;align-items:flex-end;justify-content:center}
+.sn-scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .35s}
+.sn-sheet{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;background:#0e0e12;color:#fff;border-radius:26px 26px 0 0;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.9,.25,1);padding-bottom:max(18px,env(safe-area-inset-bottom));direction:rtl}
+.sn-root.on .sn-scrim{opacity:1}.sn-root.on .sn-sheet{transform:none}
+.sn-x{position:absolute;top:12px;left:12px;z-index:3;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer}
+.sn-top{position:relative;height:170px;overflow:hidden;background:radial-gradient(120% 90% at 70% 0%,var(--c2),var(--c1) 62%,#0e0e12);border-radius:26px 26px 0 0}
+.sn-sc{position:absolute;inset:0;width:100%;height:100%}
+.sn-body{padding:16px 20px 6px}
+.sn-badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.2px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);opacity:0;transform:translateY(8px);animation:snUp .5s .35s forwards}
+.sn-badge i{width:7px;height:7px;border-radius:50%;background:#34c759;box-shadow:0 0 0 0 rgba(52,199,89,.7);animation:snPulse 1.6s infinite}
+.sn-title{font-size:38px;line-height:1.15;margin:10px 0 2px;font-weight:900;letter-spacing:-.5px;opacity:0;transform:translateY(10px) scale(.96);animation:snUp .55s .5s forwards}
+.sn-desc{margin:0;color:rgba(255,255,255,.72);font-size:15px;opacity:0;animation:snUp .5s .62s forwards}
+.sn-sanad{display:flex;align-items:flex-end;gap:10px;margin:14px 0 8px;opacity:0;animation:snUp .5s .75s forwards}
+.sn-sanad img{width:66px;image-rendering:pixelated;flex:none;animation:snHop 2.6s 1.3s ease-in-out infinite}
+.sn-say{position:relative;background:#fff;color:#111;border-radius:16px 16px 16px 4px;padding:9px 12px;font-weight:800;font-size:15px;line-height:1.5}
+.sn-say small{display:block;font-weight:500;color:#555;font-size:12.5px}
+.sn-rows{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.sn-rows li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.55;opacity:0;transform:translateX(-12px);animation:snIn .45s calc(.9s + var(--i)*.12s) forwards}
+.sn-rows li>span:first-child{font-size:17px;line-height:1.3}
+.sn-btns{display:grid;gap:6px;margin-top:14px;opacity:0;animation:snUp .5s 1.35s forwards}
+.sn-go{background:#fff!important;color:#111!important;font-weight:800;font-size:16px;padding:14px;border-radius:14px}
+.sn-later{background:none;border:0;color:rgba(255,255,255,.6);font:inherit;padding:8px;cursor:pointer}
+@keyframes snUp{to{opacity:1;transform:none}}@keyframes snIn{to{opacity:1;transform:none}}
+@keyframes snPulse{70%{box-shadow:0 0 0 8px rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+@keyframes snHop{0%,100%{transform:none}8%{transform:translateY(-6px)}16%{transform:none}}
+/* القانون: مطرقة */
+.sn-gavel .g-ham{transform-origin:201px 128px;transform:rotate(-38deg);animation:gHit 1.5s .3s cubic-bezier(.5,0,.3,1) 2 both}
+@keyframes gHit{0%{transform:rotate(-38deg)}38%{transform:rotate(-46deg)}52%{transform:rotate(2deg)}60%{transform:rotate(-4deg)}100%{transform:rotate(-38deg)}}
+.sn-gavel .g-rings ellipse{fill:none;stroke:#e9d5ff;stroke-width:2;opacity:0;transform-origin:196px 124px;animation:gRing 1.5s .3s 2}
+.sn-gavel .g-rings ellipse:nth-child(2){animation-delay:.42s}
+@keyframes gRing{0%,50%{opacity:0;transform:scale(.6)}55%{opacity:.9}100%{opacity:0;transform:scale(2.4)}}
+.sn-gavel .g-scale{transform-origin:64px 34px;animation:gScale 3s ease-in-out infinite}
+@keyframes gScale{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.sn-gavel .g-txt{fill:#fff;font:900 22px system-ui,Tahoma,sans-serif;opacity:0;animation:snFade .4s 1.15s forwards}
+@keyframes snFade{to{opacity:1}}
+.sn-root.sn-law.on .sn-sheet{animation:gShake .3s .95s 2}
+@keyframes gShake{25%{transform:translateY(2px)}75%{transform:translateY(-2px)}}
+/* التسويق: لوحة إعلانات */
+.sn-board{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.b-frame{position:relative;width:78%;height:96px;border-radius:12px;background:#1a0a10;border:3px solid #ffcc00;box-shadow:0 0 30px rgba(255,45,85,.45)}
+.b-frame>i{position:absolute;width:7px;height:7px;border-radius:50%;background:#ffcc00;opacity:.25;animation:bBulb 1s calc(var(--k)*.06s) infinite}
+.b-frame>i:nth-child(-n+9){top:-5px;left:calc(var(--k)*11.5% + 2%)}.b-frame>i:nth-child(n+10){bottom:-5px;left:calc((var(--k) - 9)*11.5% + 2%)}
+@keyframes bBulb{50%{opacity:1;box-shadow:0 0 8px #ffcc00}}
+.b-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.b-in small{color:#ffcc00;font-weight:700;font-size:12px;opacity:0;animation:snFade .3s 1.4s forwards}
+.b-in b{font-size:34px;font-weight:900;letter-spacing:1px}
+.b-in b span{display:inline-block;color:#3a1a24;animation:bLit .35s calc(.45s + var(--k)*.16s) forwards}
+@keyframes bLit{to{color:#fff;text-shadow:0 0 6px #ff2d55,0 0 18px #ff2d55}}
+.b-legs{display:flex;gap:120px}.b-legs span{width:6px;height:40px;background:#3a1a24}
+/* الإحصاء: رسم بياني */
+.sn-chart .c-bars rect{fill:rgba(255,255,255,.14);transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);animation:cBar .5s calc(.3s + var(--k)*.1s) cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes cBar{to{transform:none}}
+.sn-chart .c-line{fill:none;stroke:#5ff2ff;stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:cDraw 1.3s .7s ease-out forwards;filter:drop-shadow(0 0 6px #30b0c7)}
+@keyframes cDraw{to{stroke-dashoffset:0}}
+.sn-chart .c-dot{fill:#fff;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:cDot .35s calc(.8s + var(--k)*.32s) cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes cDot{to{transform:none}}
+.sn-chart .c-sig{fill:rgba(255,255,255,.55);font:800 16px system-ui,sans-serif}
+/* الاقتصاد: نشرة أخبار */
+.sn-news{display:flex;flex-direction:column;justify-content:flex-end}
+.n-studio{flex:1;display:flex;align-items:center;gap:12px;padding:0 18px}
+.n-live{position:absolute;top:14px;right:16px;font:800 11px system-ui,sans-serif;color:#ff453a;animation:snPulseT 1s infinite}
+@keyframes snPulseT{50%{opacity:.35}}
+.n-globe{width:58px;height:58px;flex:none}.n-globe *{fill:none;stroke:#8ec5ff;stroke-width:2}.n-globe ellipse{animation:nSpin 3s linear infinite;transform-origin:30px 30px}
+@keyframes nSpin{0%{transform:scaleX(1)}50%{transform:scaleX(.1)}100%{transform:scaleX(1)}}
+.n-head{font-size:24px;font-weight:900;opacity:0;transform:translateY(8px);animation:snUp .5s .5s forwards}
+.n-bar{display:flex;height:38px;background:#fff;color:#111;font-weight:800;font-size:14px;transform:translateY(100%);animation:snUp .4s .25s forwards}
+.n-tag{flex:none;display:flex;align-items:center;padding:0 14px;background:#d70015;color:#fff;font-size:15px}
+.n-run{flex:1;overflow:hidden;display:flex;align-items:center;white-space:nowrap}
+.n-run span{display:inline-block;padding-left:20px;animation:nRun 14s linear infinite}
+@keyframes nRun{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+/* آخر الترم: 6 من 6 */
+.sn-party>i{position:absolute;top:-12px;left:var(--x);width:8px;height:12px;background:var(--c);border-radius:2px;animation:pFall 2.6s calc(var(--k)*.08s) linear infinite}
+@keyframes pFall{to{transform:translateY(190px) rotate(540deg)}}
+.p-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.p-num b{font-size:74px;font-weight:900;animation:pPop .6s .2s cubic-bezier(.3,1.6,.5,1) both}.p-num small{font-size:20px;font-weight:800;opacity:.8}
+@keyframes pPop{from{transform:scale(0)}}
+.p-ticks{position:absolute;bottom:12px;inset-inline:0;display:flex;justify-content:center;gap:10px;font-size:20px}
+.p-ticks span{opacity:0;animation:snUp .3s calc(.7s + var(--k)*.12s) forwards;transform:translateY(8px)}
+@media (prefers-reduced-motion:reduce){.sn-root *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+[data-motion=reduce] .sn-root *{animation-duration:.01s!important;animation-iteration-count:1!important}
+/* شارة الموديل في الرئيسية والمحادثة */
+.sn-chip{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:10px 12px;border:1px solid color-mix(in srgb,var(--c2) 45%,transparent);border-radius:14px;background:color-mix(in srgb,var(--c2) 12%,var(--bg2));color:inherit;font:inherit;text-align:start;cursor:pointer}
+.sn-chip b{font-size:15px;white-space:nowrap}.sn-chip small{color:var(--label2,#8e8e93);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sn-dot{width:8px;height:8px;border-radius:50%;background:#34c759;flex:none;animation:snPulse 1.6s infinite}
+.snc{border-color:var(--c2)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--c2) 22%,var(--bg2)),var(--bg2))!important}
+/* ردود فيصل 1 */
+.mzn{display:grid;gap:8px}.mzn p{margin:0}
+.mzn-b{background:var(--fill2);border-radius:12px;padding:8px 10px}
+.mzn-b.w{background:color-mix(in srgb,#af52de 12%,transparent)}
+.mzn-h{font-weight:800;margin-bottom:4px}
+.mzn-b ul,.mzn-b ol{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+.mzn-q{font-weight:800}.mzn-k{font-size:13px;color:var(--label2,#8e8e93);margin-top:6px!important}
+.mzn-case{font-size:16px;font-weight:700;background:var(--fill2);border-radius:12px;padding:10px 12px;border-inline-start:4px solid #af52de}
+.mzn-v{font-size:16px}.mzn-v.ok{color:#28a745}.mzn-v.bad{color:#e0245e}
+.mzn-s{font-size:13px;color:var(--label2,#8e8e93)}
+.mzn-lock{display:block;margin-top:6px;font-weight:700}

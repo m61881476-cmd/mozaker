@@ -180,6 +180,9 @@ async function build() {
       exam: S.exam
     };
   }
+  /* 🎁 التجربة المجانية: مادة الامتحان الحالية بس، مفتوحة للكل لحد ما امتحانها يخلص (الباقي متشفّر زي ما هو) */
+  const TRIAL = { prod: '2026-12-22T12:00:00+02:00' };
+  fs.writeFileSync(path.join(ROOT, 'js/content/trial.js'), '/* التجربة المجانية (اتولّدت بـ tools/mz.cjs build): مادة الامتحان الحالية بس، ولحد ما امتحانها يخلص */\nself.MZ_TRIAL = ' + JSON.stringify({ until: TRIAL, subjects: Object.fromEntries(Object.keys(TRIAL).filter(k => paid[k]).map(k => [k, paid[k]])) }) + ';\n');
   const plain = JSON.stringify(paid), ver = L.b64u.enc((await L.sha256(new TextEncoder().encode(plain))).slice(0, 6));
   fs.mkdirSync(path.join(ROOT, 'content'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'content/paid.mz'), Buffer.from(await L.encryptJSON(K, { ver, subjects: paid })));

@@ -811,7 +811,7 @@
   ];
   const Tour = {
     on: false, i: 0,
-    get steps() { return isH() ? HEBA_TOUR : isN() ? NADIA_TOUR : TOUR; },
+    get steps() { return this.custom || (isH() ? HEBA_TOUR : isN() ? NADIA_TOUR : TOUR); },
     start() {
       if (this.on || !Store.data) return;
       if (!Router.cur || Router.cur.name !== 'home') { Router.go('home'); setTimeout(() => this.start(), 700); return; }
@@ -862,7 +862,7 @@
     },
     next() { const st = this.steps[this.i]; if (st.last) { this.end(); if (isH()) setTimeout(() => confetti(80), 300); Router.go(st.go || (App.LESSONS.ec1 ? 'lesson/ec1' : 'subjects')); return; } this.i++; this.show(); },
     end() {
-      if (!this.on) return; this.on = false; const d = D(); if (d) { d.tourDone = now(); Store.save(); }
+      if (!this.on) return; this.on = false; const wasCustom = !!this.custom; this.custom = null; const d = D(); if (d && !wasCustom) { d.tourDone = now(); Store.save(); }
       document.removeEventListener('keydown', this.kh); removeEventListener('resize', this.rh);
       const w = this.w; this.w = null; this.x = this.y = null; if (w) { w.classList.remove('in'); setTimeout(() => w.remove(), 300); }
       scrollTo(0, 0); if (self.Pal) Pal.sync();

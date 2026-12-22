@@ -426,7 +426,7 @@
       return;
     }
     /* درس «المراجعة النهائية» جوه المادة: للـ VIP بس */
-    if (s.final === l.id && self.Sub && !Sub.vip()) { header(view, l.title, { back: { to: 'subject/' + s.id, label: s.short } }); view.insertAdjacentHTML('beforeend', Sub.vipWallHTML()); return; }
+    if (s.final === l.id && self.Sub && !Sub.vipFor(s.id)) { header(view, l.title, { back: { to: 'subject/' + s.id, label: s.short } }); view.insertAdjacentHTML('beforeend', Sub.vipWallHTML()); return; }
     d.lastLesson = l.id;
     if (!d.lessonsRead[l.id]) { d.lessonsRead[l.id] = now(); Store.save(); }
     header(view, l.title, { back: { to: 'subject/' + s.id, label: s.short }, right: (s.custom ? '<button class="btn-nav" id="editL" aria-label="تعديل المحاضرة">' + icon('edit') + '</button>' : '') + '<button class="btn-nav" id="noteBtn" aria-label="ملاحظة">' + icon('note') + '</button>' });

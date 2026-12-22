@@ -37,7 +37,7 @@
     const sid = r.args[0], cfg = J[sid], s = cfg && App.S(sid);
     if (!s) return Router.go('finals', { replace: true });
     header(view, 'رحلة المراجعة النهائية', { back: { to: 'subject/' + sid, label: s.short } });
-    if (!isVip()) { view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('رحلة المراجعة النهائية للـ VIP بس', 'الشرح والملخص الشامل و20 سؤال تسخين وماراثون نماذج الـ100 سؤال، كلهم في باقة VIP ⭐')); return; }
+    if (!isVip() && !(self.Sub && Sub.trial(sid))) { view.insertAdjacentHTML('beforeend', Sub.vipWallHTML('رحلة المراجعة النهائية للـ VIP بس', 'الشرح والملخص الشامل و20 سؤال تسخين وماراثون نماذج الـ100 سؤال، كلهم في باقة VIP ⭐')); return; }
     const R = st(sid), V = vis(cfg), open = firstOpen(R, cfg);
     let cur = r.q.s != null ? Math.min(+r.q.s, open) : open; if (!(cur >= V[0])) cur = V[0];
     const go = k => { Router.go('journey/' + sid + '?s=' + k, { replace: true }); window.scrollTo({ top: 0, behavior: 'smooth' }); };

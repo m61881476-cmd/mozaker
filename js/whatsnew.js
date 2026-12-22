@@ -74,7 +74,7 @@
   const go = d => { const n = Math.max(0, Math.min(list.length - 1, k + d)); if (n !== k) { k = n; hap(); page(); } };
 
   function show() {
-    if (el || document.hidden) return;
+    if (el || document.hidden || document.querySelector('.ln-root')) return; /* شيت الإطلاق الكبير الأول */
     list = pending(); if (!list.length) return; k = 0;
     el = document.createElement('div'); el.className = 'wn';
     el.innerHTML = '<div class="wn-scrim"></div><div class="wn-sheet" role="dialog" aria-modal="true" aria-label="الجديد في مذاكِر" tabindex="-1">'
@@ -110,6 +110,7 @@
     if (hid && Date.now() - hid > 60e3 && Router && Router.cur && Router.cur.name === 'home') setTimeout(show, 600);
   });
   App.WhatsNew = { show, pending, ITEMS };
+  App.afterLaunch = () => { if (Router && Router.cur && Router.cur.name === 'home') show(); };
 })();
 
 /* الكيبورد: أول ما تدوس على خانة كتابة بنخفي الشريط اللي تحت (html.kb) عشان الشاشة ماتتنططش، ونرجّعه لما تخلص */

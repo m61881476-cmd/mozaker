@@ -38,6 +38,13 @@
   if (lic && !expired(lic)) {
     try { const raw = localStorage.getItem('mz:paid'); if (raw) { merge(JSON.parse(raw)); paidOn = true; } } catch (e) { paidOn = false; }
   }
+  /* 🎁 التجربة المجانية: مادة الامتحان الحالية مفتوحة لغير المشتركين لحد ما امتحانها يخلص */
+  const nowT = () => { try { const m = /[?&]at=([^&#]+)/.exec(location.search || ''); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
+  const TR = self.MZ_TRIAL || null, trialSet = new Set();
+  if (!paidOn && TR && TR.subjects) {
+    const sub = {}; Object.keys(TR.subjects).forEach(k => { if (nowT() < Date.parse(TR.until[k])) { sub[k] = TR.subjects[k]; trialSet.add(k); } });
+    if (trialSet.size) try { merge({ subjects: sub }); } catch (e) { trialSet.clear(); }
+  }
 
   /* ---------- (2) أدوات ---------- */
   function device() { let d = LS.get('mz:dev', null); if (!d) { d = License.newDevice(); LS.set('mz:dev', d); } return d; }
@@ -154,7 +161,13 @@
     who: () => { const l = LS.get('mz:lic', null); return l && paidOn ? l.who || (SPECIAL[l.serial] || {}).who || null : null; },
     wa: text => 'https://wa.me/' + WA_INTL + '?text=' + encodeURIComponent(text),
     /** المادة دي فيها جزء مقفول؟ */
-    lockedSubject: s => !!(s && s.paid && !s.unlocked)
+    lockedSubject: s => !!(s && s.paid && !s.unlocked),
+    /** المادة دي مفتوحة في التجربة المجانية دلوقتي؟ */
+    trial: sid => trialSet.has(sid),
+    trialList: () => [...trialSet],
+    trialUntil: sid => TR && TR.until && TR.until[sid],
+    /** المراجعات النهائية للمادة: VIP، أو مادة التجربة المجانية */
+    vipFor: sid => Sub.vip() || trialSet.has(sid)
   };
   self.Sub = Sub;
   /* جاي من البوابة (js/gate.js) بكود اتأكد منه: نفعّله على طول */

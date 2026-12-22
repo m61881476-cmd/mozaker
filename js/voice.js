@@ -279,7 +279,7 @@
     const body = U.el('<div class="vc-news">' + U.Char.html('', 72) + '<p><b>جديد: كلّم سند بصوتك 🎙️</b><br>دوس على المايك في الشات، وقول «اشرحلي سؤال 1». هيقرالك السؤال، ويستناك تحسب، ويصحّحلك خطوة خطوة، و«كمّل» تروح للي بعده.</p><ul><li>💬 رسالتك بتطلع بأنيميشن وتحتها «Sending…» وبعدين «Seen».</li><li>🧠 وسند بيفكر قدامك بالعربي والإنجليزي.</li><li>🔒 كلامك بيتحوّل لكتابة من الموبايل نفسه، ومذاكِر مش بتسجّل صوتك.</li></ul></div>');
     sheet({ title: 'جديد في مذاكِر ✨', body, doneText: 'جرّب دلوقتي', done: () => { App.voiceHint = 1; Router.go('chat'); } });
   }
-  addEventListener('load', () => setTimeout(() => { try { if (D() && D().tourDone) announce(); } catch (e) {} }, 4000));
+  /* الإعلان بقى جوه شيت الإطلاق الكبير (launch.js) */
 
   App.Voice = Object.assign(V, { mount, spoken, LINES, privacy, announce });
   App.Tutor = Tutor;

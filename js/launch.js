@@ -11,7 +11,7 @@
   const ID = 'launch-3690';
   const reduced = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion:reduce)').matches;
   const SUBN = { prod: 'الإنتاج', law: 'القانون', mkt: 'التسويق', stat: 'الإحصاء', eco: 'الاقتصاد', acc: 'المحاسبة' };
-  const trialSid = () => (self.Sub && Sub.trialList && Sub.trialList()[0]) || '';
+  const trialSid = () => (self.Sub && Sub.openToday && Sub.openToday()[0]) || '';
   const isSub = () => !!(self.Sub && Sub.on && Sub.on());
   const untilTxt = sid => { const t = self.Sub && Sub.trialUntil && Sub.trialUntil(sid); if (!t) return ''; const d = new Date(t), c = new Date(d.toLocaleString('en-US', { timeZone: 'Africa/Cairo' })), h = c.getHours(); return 'لحد الساعة ' + (h > 12 ? h - 12 : h) + (h >= 12 ? ' الضهر' : ' الصبح') + ' (نهاية الامتحان)'; };
 
@@ -148,7 +148,7 @@
       + '<div class="ln-hero"><div class="ln-cut"></div><canvas class="ln-ride" aria-hidden="true"></canvas><button class="ln-x" aria-label="اقفل"><svg viewBox="0 0 20 20" width="17" height="17"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button></div>'
       + '<div class="ln-tx"><span class="ln-tag" style="--i:0">' + (sid ? 'جديد · هدية 🎁' : 'جديد') + '</span>'
       + '<h2 id="ln-t" style="--i:1">' + (sid && !sub ? 'هدية لكل الدفعة' + (n ? ' يا ' + n : '') + ': ' + esc(SUBN[sid]) + ' مفتوح ببلاش' : 'مذاكِر بقى أقوى قبل امتحاناتك') + '</h2>'
-      + '<p style="--i:2">' + (sid ? (sub ? 'إنت مشترك وكل حاجة مفتوحة ليك 🤍 والنهارده ' + esc(SUBN[sid]) + ' مفتوح لصحابك ببلاش، ابعتلهم مذاكِر.' : 'المراجعة النهائية، والنماذج، والماراثون، وسند بصوته. كله في ' + esc(SUBN[sid]) + ' ' + esc(untilTxt(sid)) + '.') : 'سند بقى بيكلمك بصوته، وبيركّز معاك في امتحانك، وبيقلب لوحده على اللي بعده.') + '</p>'
+      + '<p style="--i:2">' + (sid ? (sub ? (self.Sub && Sub.vip() ? 'إنت VIP وكل حاجة مفتوحة ليك 🤍' : 'إنت مشترك 🤍 وكمان النهارده <b>المراجعة النهائية والنماذج والماراثون بتاعة ' + esc(SUBN[sid]) + '</b> مفتوحة ليك هدية.') + ' والنهارده ' + esc(SUBN[sid]) + ' مفتوح لصحابك ببلاش، ابعتلهم مذاكِر.' : 'المراجعة النهائية، والنماذج، والماراثون، وسند بصوته. كله في ' + esc(SUBN[sid]) + ' ' + esc(untilTxt(sid)) + '.') : 'سند بقى بيكلمك بصوته، وبيركّز معاك في امتحانك، وبيقلب لوحده على اللي بعده.') + '</p>'
       + '<ul>' + points(sub ? '' : sid).map((p, k) => '<li style="--i:' + (k + 3) + '"><span class="ln-ic">' + p[0] + '</span><span>' + p[1] + '</span></li>').join('') + '</ul></div>'
       + '<div class="ln-act"><button class="ln-go">' + (sid && !sub ? '🎁 افتح ' + esc(SUBN[sid]) + ' ببلاش' : 'يلا نذاكر') + '</button><button class="ln-later">بعدين</button></div></div>';
     document.body.appendChild(el);

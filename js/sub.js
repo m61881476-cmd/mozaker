@@ -40,7 +40,8 @@
   }
   /* 🎁 التجربة المجانية: مادة الامتحان الحالية مفتوحة لغير المشتركين لحد ما امتحانها يخلص */
   const nowT = () => { try { const m = /[?&]at=([^&#]+)/.exec(location.search || ''); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
-  const TR = self.MZ_TRIAL || null, trialSet = new Set();
+  const TR = self.MZ_TRIAL || null, trialSet = new Set(), openNow = new Set();
+  if (TR && TR.until) Object.keys(TR.until).forEach(k => { if (nowT() < Date.parse(TR.until[k])) openNow.add(k); });
   if (!paidOn && TR && TR.subjects) {
     const sub = {}; Object.keys(TR.subjects).forEach(k => { if (nowT() < Date.parse(TR.until[k])) { sub[k] = TR.subjects[k]; trialSet.add(k); } });
     if (trialSet.size) try { merge({ subjects: sub }); } catch (e) { trialSet.clear(); }
@@ -167,7 +168,9 @@
     trialList: () => [...trialSet],
     trialUntil: sid => TR && TR.until && TR.until[sid],
     /** المراجعات النهائية للمادة: VIP، أو مادة التجربة المجانية */
-    vipFor: sid => Sub.vip() || trialSet.has(sid)
+    vipFor: sid => Sub.vip() || openNow.has(sid),
+    /** مادة الهدية مفتوحة النهارده (للكل: المجاني ومشترك الترم) */
+    openToday: () => [...openNow]
   };
   self.Sub = Sub;
   /* جاي من البوابة (js/gate.js) بكود اتأكد منه: نفعّله على طول */

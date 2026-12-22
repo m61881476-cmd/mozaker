@@ -15,7 +15,7 @@
   /* «سمّعلي» للتخلفات بس (المواد الخاصة زي السياسة)، ومش لحساب صاحب المنصة */
   /* وقانون الانتساب كمان (الامتحان بقى 50 صح وغلط + 50 اختيار، والتسميع بيساعد في الفهم) */
   const lawExt = s => !!(s && s.id === 'law' && App.D && App.D() && App.D().track === 'ext');
-  const allowed = s => !!(s && (s.only || lawExt(s))) && !(self.Sub && Sub.who && Sub.who() === 'owner');
+  const allowed = s => !!(s && (s.only || lawExt(s) || (App.ExamDay && App.ExamDay.recite(s.id)))) && !(self.Sub && Sub.who && Sub.who() === 'owner');
   App.reciteAllowed = allowed;
   function items(sid, lid) {
     const s = App.S(sid); if (!s || !allowed(s)) return { open: [], locked: 0 };

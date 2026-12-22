@@ -1012,6 +1012,7 @@
       await sleep(reduced() ? 0 : 650); if (me) me.seen();
       const call = !!(fromVoice && App.Voice && App.Voice.on());
       const quick = r => { const stop = typing(); return sleep(call ? 600 : 850).then(() => { stop(); const row = addBot(r.text, r.acts || [], true, r.mood); return { html: r.speak || r.text, el: row.querySelector('.msg') }; }); };
+      const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return quick(ed);
       const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);
       const pv = App.Voice && App.Voice.privacy(text); if (pv) return quick(pv);
       const own = (mod, opts) => new Promise(done => {

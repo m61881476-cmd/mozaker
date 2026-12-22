@@ -50,9 +50,14 @@
     const dt = new Date(cur.d + 'T12:00:00+02:00'), day = DAYS[dt.getUTCDay()] + ' ' + dt.getUTCDate() + '/' + (dt.getUTCMonth() + 1);
     const base = { tag: cur.e + ' امتحان ' + cur.n + ' · ' + day, color: cur.c, status: ok ? 'ready' : 'prep', next: cur.id,
       b: { t: cur.go || (ok ? 'ادخل مراجعة ' + cur.n + ' النهائية' : 'اسأل سَنَد عن ' + cur.n), d: cur.note || (ok ? 'الملخص، وأسئلة التسخين، والنموذج، والأسئلة المتوقعة.' : 'شكل الامتحان، والملغي، وأهم الأسئلة المتوقعة.'), href: cur.href || '', say: ok ? '' : 'شكل امتحان ' + cur.n + ' إيه؟' } };
+    const st10 = new Date(cur.d + 'T10:00:00+02:00').getTime();
+    if (k <= 0 && now >= st10) return Object.assign(base, { id: 'in-' + cur.id, art: 'spark', status: undefined, title: 'معاك بقلبنا' + nm + ' 🤍', text: 'امتحان ' + cur.n + ' شغال دلوقتي. اقفل الموبايل وركّز في ورقتك، ومستنيينك بعد الساعة 12.' });
     if (k <= 0) return Object.assign(base, { id: 'luck-' + cur.id, art: 'spark', title: 'بالتوفيق النهارده' + nm + ' 🍀', text: 'امتحان ' + cur.n + ' الساعة 10. بص على غلطاتك بس، واشرب مية، وانزل بدري.' });
+    /* ليلة الامتحان: مفيش «خلّصت …» قديمة، بس «بكرة» */
+    if (k === 1 && cairo(now).getHours() >= 18) return Object.assign(base, { id: 'eve-' + cur.id, art: 'book', title: 'بكرة امتحان ' + cur.n + nm + ' 🌙', text: (ok ? 'كل حاجة جاهزة ليك. ' : '') + 'الليلة راجع غلطاتك والمقالي بس، ونام بدري. الامتحان بكرة الساعة 10.' });
     const prep = ok ? cur.n + ' جاهز: الخطة والمحاكاة والأسئلة المتوقعة مستنياك. الامتحان ' + w + '.' : 'يلا نجهز لامتحان ' + cur.n + ' (' + w + '). بجهزلك الخطة والمحاكاة والأسئلة المتوقعة، وأول ما يخلصوا هتلاقيهم هنا.';
-    if (done) return Object.assign(base, { id: 'after-' + done.id + '-' + cur.id + '-' + (ok ? 1 : 0), art: 'done', title: 'خلّصت ' + done.n + nm + '! 👏', text: prep });
+    /* «خلّصت …» بس في نفس يوم الامتحان اللي خلص، مش لحد الامتحان اللي بعده */
+    if (done && now - endOf(done) < 12 * H) return Object.assign(base, { id: 'after-' + done.id + '-' + cur.id + '-' + (ok ? 1 : 0), art: 'done', title: 'خلّصت ' + done.n + nm + '! 👏', text: prep });
     return Object.assign(base, { id: 'now-' + cur.id + '-' + (ok ? 1 : 0), art: 'book', title: ok ? cur.n + ' جاهز' + nm + ' ✅' : 'يلا نجهز لامتحان ' + cur.n, text: ok ? 'الخطة والمحاكاة والأسئلة المتوقعة مستنياك. الامتحان ' + w + '.' : prep });
   }
   const notice = c => ({ title: c.title, body: c.b ? c.text.split('.')[0] + '. الجاي: ' + c.b.t : c.text });

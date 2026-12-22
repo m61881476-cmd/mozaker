@@ -257,5 +257,9 @@ function result() {
 function foot() { return h('p', { class: 'foot' }, 'مذاكِر · ', h('a', { href: '../' }, 'افتح التطبيق'), ' · ', h('a', { href: 'law-reg-summary.pdf' }, 'ملخص المراجعة')); }
 render();
 </script>
+<script>/* القانون للمشتركين بس: لو مفيش اشتراك متفعّل على الجهاز ده، بتظهر شاشة القفل مكان الامتحان */
+(function () { try { if (localStorage.getItem('mz:paid') && localStorage.getItem('mz:lic')) return; } catch (e) {}
+  document.body.innerHTML = '<div style="max-width:420px;margin:14vh auto 0;padding:24px;text-align:center;font-family:\'IBM Plex Sans Arabic\',system-ui,sans-serif;line-height:1.8"><img src="../icons/sanad-lawyer.png" alt="سَنَد المحامي" style="width:96px;image-rendering:pixelated"><h1 style="font-size:24px;margin:10px 0 6px">محتوى القانون للمشتركين بس 🔒</h1><p style="opacity:.7">المحاكاة والمراجعة النهائية والمقالي العشرة بإجاباتها كلها جوه اشتراك مذاكِر.</p><a href="../#subscribe" style="display:block;margin-top:16px;padding:13px;border-radius:16px;background:#101418;color:#fff;font-weight:700;text-decoration:none">اشترك وافتحها</a><a href="../" style="display:block;margin-top:10px;padding:13px;border-radius:16px;background:rgba(120,120,128,.14);color:inherit;font-weight:700;text-decoration:none">ارجع للتطبيق</a></div>';
+})();</script>
 </body>
 </html>

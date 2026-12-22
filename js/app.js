@@ -222,11 +222,15 @@
   /* غرفة امتحان الإنتاج (try/prod-hub.html): كارت واحد بيظهر في الرئيسية وصفحة المادة والمراجعات النهائية، للباقتين ولكل الناس، لحد يوم الامتحان */
   App.prodCard = () => today() > '2026-12-22' ? '' : '<a class="card tap prio mb" href="try/prod-hub.html"><span class="prio-tag">🔥 أولوية · امتحان الإنتاج ' + (today() === '2026-12-22' ? 'النهارده' : today() === '2026-12-21' ? 'بكرة' : 'التلات') + '</span><b>غرفة امتحان الإنتاج 🏭</b><span class="note">عد تنازلي، و3 امتحانات بالشرح (المتوقع 2027، وامتحان 2023 الحقيقي، والمحاكاة)، وكروت القوانين، وفخاخ الدكتور</span><span class="prio-go">ادخل ←</span></a>';
   /* محاكاة القانون 2027 لحد يوم الامتحان (26/12): كل شعبة تشوف نسختها. الانتساب يظهر للانتساب بس، والانتظام لأي حد تاني */
+  /* محكمة القانون (try/law-court.html) مكان غرفة الإنتاج لحد يوم الامتحان (26/12): للمشتركين بس. غير المشترك بيشوف كارت مقفول بيوديه للاشتراك */
   App.lawCard = () => {
     if (today() > '2026-12-26') return '';
     const ext = D() && D().track === 'ext', when = today() === '2026-12-26' ? 'النهارده' : today() === '2026-12-25' ? 'بكرة' : 'السبت';
-    return '<a class="card tap prio mb" href="try/law-2027-' + (ext ? 'ext' : 'reg') + '.html"><span class="prio-tag">🔥 أولوية · امتحان القانون ' + when + '</span><b>محاكاة امتحان القانون 2027 · ' + (ext ? 'انتساب' : 'انتظام') + ' ⚖️</b><span class="note">' + (ext ? '50 صح وغلط + 50 اختيار بنفس شكل امتحانك الجديد، ولو غلطت هقولك ليه' : '50 سؤال اختيار + المقاليين بالإجابة النموذجية، ولو غلطت هقولك ليه') + '</span><span class="prio-go">ابدأ ←</span></a>';
+    if (!(self.Sub && Sub.on && Sub.on())) return '<a class="card tap prio mb" href="#subscribe"><span class="prio-tag">🔒 للمشتركين · امتحان القانون ' + when + '</span><b>محكمة القانون ⚖️</b><span class="note">المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها، والمحاكاة بنسختين. كلها جوه الاشتراك.</span><span class="prio-go">اشترك وافتحها ←</span></a>';
+    return '<a class="card tap prio mb courtcard" href="try/law-court.html?t=' + (ext ? 'ext' : 'reg') + '"><span class="prio-tag">⚖️ سَنَد المحامي في انتظارك · امتحان القانون ' + when + '</span><b>محكمة القانون</b><span class="note">المراجعة النهائية الكاملة، والخطة كاملة لحد السبت' + (ext ? '، والأرقام والفخاخ، ومحاكاة الانتساب (50 صح وغلط + 50 اختيار)' : '، والمقالي العشرة بإجاباتها النموذجية، ومحاكاة الانتظام') + '</span><span class="prio-go">ادخل المحكمة ←</span></a>';
   };
+  /* أرقام اللي متاح على الجهاز ده، لشاشة الشكر (js/thanks.js) */
+  App.statsData = () => ({ subjects: BUILT.length, lessons: Object.keys(LESSONS).length, questions: allQuestions().length, cards: allCards().length, concepts: CONCEPTS.length });
   App.hubCard = () => App.prodCard() || App.lawCard();
   Router.on('home', view => {
     const d = D();
@@ -239,6 +243,8 @@
     let html = '<div class="hero">' + Char.html('', 86) + '<div class="bubble" id="homeBubble">' + (BUILT.length ? sanadNudge() : homeBubble()) + '</div></div>';
     if (today() < '2026-12-19') html += '<a class="card tap prio mb" href="try/acc-2027.html"><span class="prio-tag">🔥 أولوية · امتحان المحاسبة ' + (today() === '2026-12-19' ? 'النهارده' : 'بكرة') + '</span><b>محاكاة امتحان المحاسبة 2027</b><span class="note">40 سؤال بتصحيح فوري، ولو غلطت سَنَد يشرحلك ليه خطوة خطوة</span><span class="prio-go">ابدأ دلوقتي ←</span></a>';
     else if (App.hubCard) html += App.hubCard();
+    if (App.journeyHTML) html += App.journeyHTML();
+    if (App.thanksCard) html += App.thanksCard();
     if (App.connect) html += App.connect.card();
     let more = '';
     if (BUILT.length) html += nextStepHTML() + '<div class="todayline"><span>🔥 <b>' + st + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + ' ورا بعض</span><span>⏱ <b>' + mins + '</b> من ' + goal + ' دقيقة النهارده</span>' + (exs[0] && S(exs[0].subject) ? '<span>📅 ' + esc(S(exs[0].subject).short) + ' بعد <b>' + E.daysBetween(new Date(), new Date(exs[0].date)) + '</b> يوم</span>' : '') + '</div>';

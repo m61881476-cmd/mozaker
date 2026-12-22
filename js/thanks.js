@@ -52,7 +52,7 @@
       + '<div class="box"><h2>تقيّم سَنَد ومذاكِر كام من 10؟</h2><div class="rate">' + Array.from({ length: 10 }, (_, i) => '<button data-r="' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>'
       + '<h2>التوقعات والامتحانات كانت دقيقة؟</h2><div class="chips2">' + ['دقيقة جدًا 🎯', 'قريبة', 'مش أوي'].map(c => '<button data-a="' + c + '">' + c + '</button>').join('') + '</div>'
       + '<textarea rows="2" placeholder="عايز نزوّد إيه؟ أو أي حاجة تقولها (اختياري)"></textarea><button class="send" disabled>💬 ابعت رأيك لمحمد على واتساب</button><small class="hint">هيفتح واتساب برسالتك جاهزة، وإنت اللي تدوس إرسال.</small></div>'
-      + '<h2 class="h">سَنَد ومذاكِر بالأرقام</h2><div class="grid">' + tile(UPDATES + '+', 'تحديث في المشوار') + tile(VERSIONS, 'نسخ من سَنَد') + tile(days, 'يوم من أول نسخة')
+      + '<h2 class="h">سَنَد ومذاكِر بالأرقام</h2><div class="grid">' + tile(UPDATES, 'تحديث لحد دلوقتي') + tile(VERSIONS, 'نسخ من سَنَد') + tile(days, 'يوم من أول نسخة')
       + (st.app.questions ? tile(st.app.questions, 'سؤال متاح عندك') : '') + (st.app.lessons ? tile(st.app.lessons, 'درس وملخص') : '') + (st.app.concepts ? tile(st.app.concepts, 'مفهوم سَنَد فاهمه') : '') + '</div>'
       + '<h2 class="h">إنت بالأرقام</h2><div class="grid">' + tile(st.mine.q, 'سؤال حليته') + tile(st.mine.acc + '%', 'دقة إجاباتك') + tile(st.mine.mins, 'دقيقة مذاكرة') + '</div>'
       + '<h2 class="h">تطور سَنَد 🎬</h2><video src="media/sanad-evolution.mp4" poster="media/sanad-evolution.jpg" controls playsinline preload="none"></video>'

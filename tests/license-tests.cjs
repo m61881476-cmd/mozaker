@@ -45,9 +45,9 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('✗ ' + m); } 
   // المجاني مافيهوش ملخصات الدروس المقفولة
   const fc = { self: {} }; fc.self.self = fc.self; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/content/free.js'), 'utf8'), fc.self);
   const free = fc.self.MZ_CONTENT; ok(free.every(s => s.lessons.filter(l => l.locked).every(l => !l.summary)), 'الدروس المقفولة فاضية في المجاني');
-  ok(free.find(s => s.id === 'eco').lessons.find(l => l.id === 'ec1').summary.length > 200, 'الفصل الأول اقتصاد مجاني');
-  ok(free.find(s => s.id === 'mkt').lessons.filter(l => !l.locked).map(l => l.id).join() === 'mk0,mk1', 'التسويق: المقدمة والفصل الأول بس مفتوحين');
-  ok(free.filter(s => !s.year).reduce((n, s) => n + s.lessons.filter(l => !l.locked).length, 0) === 4, 'سنة تانية: المجاني 4 دروس بس (ec1 و mk0 و mk1 و lw1)');
+  ok(free.find(s => s.id === 'eco').lessons.find(l => l.id === 'ec1').locked && !free.find(s => s.id === 'eco').lessons.find(l => l.id === 'ec1').summary, 'الفصل الأول اقتصاد مقفول (مفيش فصول مجانية في سنة تانية)');
+  ok(free.find(s => s.id === 'mkt').lessons.every(l => l.locked), 'التسويق: كله مقفول');
+  ok(free.filter(s => !s.year).reduce((n, s) => n + s.lessons.filter(l => !l.locked).length + (s.essays || []).length, 0) === 0, 'سنة تانية: مفيش دروس ولا مقالي مجاني');
   ok(free.filter(s => s.year === 1).every(s => s.lessons.every(l => !l.locked)), 'سنة أولى: الأسبوع الأول كله ببلاش');
   ok(fc.self.MZ_PAID_VER === paid.ver, 'رقم نسخة المحتوى متطابق');
   console.log('license: ' + pass + ' ✓  ' + fail + ' ✗'); process.exit(fail ? 1 : 0);

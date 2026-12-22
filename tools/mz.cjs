@@ -11,7 +11,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const L = require('../js/license.js');
 const ENG = require('../js/engine.js');
 const ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'content-src');
-const FREE = { eco: ['ec1'], mkt: ['mk0', 'mk1'], law: ['lw1'], acc: ['ac1'], /* سنة أولى: الأسبوع الأول ببلاش (للتجربة) */ y1bus: ['yb1'], y1pol: ['yp1'], y1law: ['yl1', 'yl2'], y1eco: ['ye1'], y1math: ['ym1'] };
+/* سنة تانية: مفيش فصول مجانية (بطلب محمد). المجاني بس: هدية مادة الامتحان الحالية (TRIAL تحت) */
+const FREE = { /* سنة أولى: الأسبوع الأول ببلاش (للتجربة) */ y1bus: ['yb1'], y1pol: ['yp1'], y1law: ['yl1', 'yl2'], y1eco: ['ye1'], y1math: ['ym1'] };
 const SRC_ORDER = ['mkt.js', 'mkt-b.js', 'mkt-q1.js', 'mkt-q2.js', 'mkt-kb.js', 'mkt-bd.js', 'mkt-pr.js', 'eco.js', 'eco-b1.js', 'eco-q.js', 'eco-rev.js', 'eco-islm.js', 'eco-exam.js', 'eco-ext.js', 'law.js', 'law-b1.js', 'law-q.js', 'law-b2.js', 'law-c.js', 'law-d.js', 'law-e.js', 'law-f.js', 'law-x8.js', 'law-reg2.js', 'stat.js', 'stat-b3.js', 'stat-b7.js', 'stat-exam.js', 'prod.js', 'prod-b.js', 'prod-c.js', 'prod-exam.js', 'extra30.js', 'pol.js', 'pol-essays.js', 'pol-cut.js', 'acc.js', 'acc-boards.js', 'models.js', 'acc-models.js', 'acc-sep.js', 'acc-final.js', 'acc-exam.js', 'y1.js', 'mkt-fusha.js', 'mkt-exam.js', 'ext-update.js', 'finals.js', 'finals-ext.js'];
 
 const pass = () => process.env.MZ_PASS || (fs.existsSync(path.join(ROOT, '.mz-secret')) ? fs.readFileSync(path.join(ROOT, '.mz-secret'), 'utf8').match(/ADMIN_PASSWORD=(\S+)/)[1] : null);
@@ -143,6 +144,7 @@ function loadSources() {
   return ctx.self.MZ_CONTENT;
 }
 const MODEL_FREE = 0;
+const EXAM_FREE = false; /* أجزاء التجربة في الامتحان المتوقع: مقفولة دلوقتي */
 const figRefs = txt => (String(txt).match(/\[\[fig:([\w-]+)\]\]/g) || []).map(m => m.slice(6, -2));
 
 async function build() {
@@ -159,13 +161,13 @@ async function build() {
       /* النماذج النهائية: كلها للمشتركين بس (مفيش ولا سؤال في المجاني) */
       models: (S.models || []).map(m => ({ id: m.id, title: m.title, intro: m.intro, n: m.qs.length, open: m.open, tr: m.tr, ex: m.ex, qs: m.qs.slice(0, MODEL_FREE) })),
       /* الامتحان المتوقع: المجاني بياخد أجزاء التجربة بس، والباقي عناوين من غير أسئلة */
-      exam: S.exam ? { id: S.exam.id, tr: S.exam.tr, title: S.exam.title, trial: S.exam.trial, n: S.exam.cases.reduce((a, c) => a + c.qs.length, 0),
-        cases: S.exam.cases.map(c => S.exam.trial.includes(c.id) ? c : { id: c.id, ch: c.ch, color: c.color, title: c.title, tag: c.tag, lesson: c.lesson, n: c.qs.length, locked: true }),
+      exam: S.exam ? { id: S.exam.id, tr: S.exam.tr, title: S.exam.title, trial: EXAM_FREE ? S.exam.trial : [], n: S.exam.cases.reduce((a, c) => a + c.qs.length, 0),
+        cases: S.exam.cases.map(c => EXAM_FREE && S.exam.trial.includes(c.id) ? c : { id: c.id, ch: c.ch, color: c.color, title: c.title, tag: c.tag, lesson: c.lesson, n: c.qs.length, locked: true }),
         essays: S.exam.essays.map(e => ({ id: e.id, ch: e.ch, color: e.color, title: e.title, src: e.src, locked: true })) } : undefined,
       lessons: S.lessons.map(l => isFree(l.id) ? Object.assign({}, l) : { id: l.id, title: l.title, source: l.source, exam: l.exam, track: l.track, summary: '', locked: true }),
       questions: S.questions.filter(q => isFree(q.l)), cards: S.cards.filter(c => isFree(c[2])), concepts: (S.concepts || []).filter(c => isFree(c.l)),
-      essays: (S.essays || []).filter(e => isFree(e.l) || e.free),
-      essaysLocked: (S.essays || []).filter(e => !(isFree(e.l) || e.free)).length,
+      essays: (S.essays || []).filter(e => isFree(e.l) || (EXAM_FREE && e.free)),
+      essaysLocked: (S.essays || []).filter(e => !(isFree(e.l) || (EXAM_FREE && e.free))).length,
       figs: pick(S.figs, k => freeFigs.has(k)), boards: pick(S.boards, k => isFree(k)),
       lockedConcepts: (S.concepts || []).filter(c => !isFree(c.l)).concat(ENG.autoConcepts({ id: S.id, lessons: S.lessons.filter(l => !isFree(l.id)) })).map(c => ({ k: c.k, alt: c.alt, l: c.l })),
       paid: true
@@ -175,7 +177,7 @@ async function build() {
       lessons: Object.fromEntries(S.lessons.filter(l => !isFree(l.id)).map(l => [l.id, l.summary])),
       questions: S.questions.filter(q => !isFree(q.l)), cards: S.cards.filter(c => !isFree(c[2])), concepts: (S.concepts || []).filter(c => !isFree(c.l)),
       figs: pick(S.figs, k => !freeFigs.has(k)), boards: pick(S.boards, k => !isFree(k)), must: S.must, howto: S.howto,
-      essays: (S.essays || []).filter(e => !(isFree(e.l) || e.free)),
+      essays: (S.essays || []).filter(e => !(isFree(e.l) || (EXAM_FREE && e.free))),
       models: Object.fromEntries((S.models || []).map(m => [m.id, m.qs])),
       exam: S.exam
     };

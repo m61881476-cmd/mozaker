@@ -780,12 +780,12 @@
   const TOUR = [
     { mood: 'cheer', prop: 'wave', t: d => isF() ? 'أهلًا يا فطومة 👋🤍 أنا <b>محمد</b>، وعملتلك البرنامج ده مخصوص. تعالي أفرّجك عليه في دقيقة!' : isB() ? 'أهلًا يا بيستو فريندو 👋💜 أنا <b>محمد</b>، تعالي أفرّجك على البرنامج في دقيقة!' : 'أهلًا يا ' + esc((App.nick ? App.nick(d) : d.name) || 'بطل') + '! 👋 أنا <b>' + cname() + '</b>، هعرّفك على <b>مذاكِر</b> في أقل من دقيقة. يلا بينا!' },
     { sel: '.mtile[href="#subjects"]', mood: 'happy', prop: 'stick', t: () => 'هنا <b>المواد</b> 📚 دوس هنا وتلاقي الاقتصاد والتسويق بكل فصولهم.' },
-    { sel: '.mtile[href="#subscribe"]', mood: 'nod', prop: 'stick', t: () => '<b>الفصل الأول في الاقتصاد والتسويق والقانون مجاني</b> 🎁 جرّبه براحتك. ولو عجبك، دوس هنا تشترك <b>' + (self.Sub ? Sub.PRICE : 99) + ' ج للترم كله</b> وكل الفصول تتفتح.' },
+    { sel: '.mtile[href="#subscribe"]', mood: 'nod', prop: 'stick', t: () => 'من هنا تشترك <b>' + (self.Sub ? Sub.PRICE : 99) + ' ج للترم كله</b> 🎁 وكل المواد وفصولها وامتحاناتها تتفتح لحد آخر الترم.' },
     { sel: '#sbar', mood: 'think', prop: 'think', t: () => 'اكتبلي هنا أي حاجة <b>بالعامية</b> ✍️ زي «امتحني 10 أسئلة» أو «يعني إيه المضاعف؟» وأنا أفهمك.' },
     { sel: '.mtile[href="#news"]', mood: 'happy', prop: 'mic', t: () => 'وهنا <b>آخر الأخبار</b> 🎤 زي الأسايمنت ومواعيد التسليم. أول ما ينزل خبر جديد هقولك.' },
     { sel: '.mtile[href="#awards"]', mood: 'cheer', prop: 'trophy', t: () => 'وكل ما تذاكر تكسب <b>جوايز</b> 🏆 وتترص على الرف بتاعك.' },
     { sel: () => { const tb = $('.tabbar'); return tb && getComputedStyle(tb).display !== 'none' ? tb : $('.side'); }, mood: 'nod', prop: 'stick', t: () => 'ومن هنا تتنقّل بين <b>المواد والمراجعة والمراجعات النهائية والجدول</b>.' },
-    { mood: 'cheer', prop: 'thumbs', t: () => 'وأنا هفضل معاك على الشاشة 😄 دوس عليّا في أي وقت يطلعلك قايمة. يلا نبدأ بالفصل الأول في الاقتصاد؟', last: 1 }
+    { mood: 'cheer', prop: 'thumbs', t: () => 'وأنا هفضل معاك على الشاشة 😄 دوس عليّا في أي وقت يطلعلك قايمة. يلا نشوف المواد؟', last: 1 }
   ];
   /* جولة هبه الخاصة: «إنتي وقعتي على كنز» 💎 */
   const isH = () => !!(self.Sub && Sub.who() === 'heba');
@@ -857,10 +857,10 @@
       Props.clear(ch); setTimeout(() => { Props.put(ch, st.prop); Char.act(ch, st.mood); }, moved ? 650 : 120);
       $('.tour-t', w).innerHTML = st.t(D());
       $('.tour-dots', w).innerHTML = this.steps.map((_, k) => '<i' + (k === this.i ? ' class="on"' : '') + '></i>').join('');
-      const nx = $('[data-tnext]', w); nx.textContent = st.last ? (st.btn || 'افتح الفصل الأول 🚀') : 'التالي'; $('[data-tskip]', w).hidden = !!st.last;
+      const nx = $('[data-tnext]', w); nx.textContent = st.last ? (st.btn || 'يلا 🚀') : 'التالي'; $('[data-tskip]', w).hidden = !!st.last;
       haptic();
     },
-    next() { const st = this.steps[this.i]; if (st.last) { this.end(); if (isH()) setTimeout(() => confetti(80), 300); Router.go(st.go || (App.LESSONS.ec1 ? 'lesson/ec1' : 'subjects')); return; } this.i++; this.show(); },
+    next() { const st = this.steps[this.i]; if (st.last) { this.end(); if (isH()) setTimeout(() => confetti(80), 300); Router.go(st.go || 'subjects'); return; } this.i++; this.show(); },
     end() {
       if (!this.on) return; this.on = false; const wasCustom = !!this.custom; this.custom = null; const d = D(); if (d && !wasCustom) { d.tourDone = now(); Store.save(); }
       document.removeEventListener('keydown', this.kh); removeEventListener('resize', this.rh);

@@ -10,7 +10,7 @@
   const isVip = () => !self.Sub || Sub.vip();
   const X = sid => { const s = App.S(sid); return s && s.exam ? { s, x: s.exam } : null; };
   const full = x => !!(x.full && isVip());
-  const open = (x, c) => full(x) || x.trial.includes(c.id);
+  const open = (x, c) => full(x) || (x.trial || []).includes(c.id) && !!c.qs;
   const N = x => x.n || x.cases.reduce((a, c) => a + (c.qs ? c.qs.length : c.n || 0), 0);
   /* الأرقام والعمليات الحسابية تتقري شمال ← يمين جوه الكلام العربي */
   const nx = t => esc(t).replace(/(\(?\d[\d,.]*\)?%?(?:\s*[−×÷+=]\s*\(?\d[\d,.]*\)?%?(?:\s*\/\s*\d+)?)+)/g, '<span class="xn">$1</span>');
@@ -28,7 +28,7 @@
     if (!s.exam || (s.exam.tr && (D().track || 'reg') !== s.exam.tr)) return '';
     const x = s.exam, R = (D().mock || {})[x.id], best = R && R.hist && R.hist.length ? Math.max(...R.hist.map(h => h.p)) : null;
     return '<a class="card tap mockcard mb" href="#mock/' + s.id + '">' + Char.html('', 54) + '<span style="flex:1"><b>🎯 الامتحان المتوقع' + (isVip() ? '' : ' <span class="pill">VIP</span>') + '</b>'
-      + '<span class="note" style="display:block">' + N(x) + ' سؤال على تمارين الدكتور الكبيرة + سؤال مقالي بنموذج إجابة' + (best != null ? ' · أحسن نتيجة ' + best + '%' : isVip() ? '' : ' · جرّب أول جزئين ببلاش') + '</span></span>' + icon('chev', 'chev') + '</a>';
+      + '<span class="note" style="display:block">' + N(x) + ' سؤال على تمارين الدكتور الكبيرة + سؤال مقالي بنموذج إجابة' + (best != null ? ' · أحسن نتيجة ' + best + '%' : '') + '</span></span>' + icon('chev', 'chev') + '</a>';
   };
 
   Router.on('mock', (view, r) => {
@@ -53,8 +53,9 @@
       + '<div class="xm-stats"><div><b>' + n + '</b>سؤال</div><div><b>' + x.cases.filter(c => c.id !== 'E' && c.id !== 'N').length + '</b>تمارين كبيرة</div><div><b>' + x.essays.length + '</b>مقالي</div><div><b>' + n * 3 + '</b>غلطة مشروحة</div></div></div>';
     h += '<div class="group-h">أجزاء الامتحان</div><div class="group">' + x.cases.map(c => '<div class="row' + (open(x, c) ? '' : ' locked') + '"><span class="ic" style="background:' + c.color + '">' + (open(x, c) ? '📋' : icon('lock')) + '</span><span class="tx"><b>' + esc(c.ch) + ': ' + esc(c.title) + '</b><small>' + (c.qs ? c.qs.length : c.n) + ' أسئلة · ' + esc(c.tag) + '</small></span>' + (open(x, c) ? '' : '<span class="pill">VIP</span>') + '</div>').join('')
       + '<div class="row' + (F ? '' : ' locked') + '"><span class="ic" style="background:#6d28d9">' + (F ? '✍️' : icon('lock')) + '</span><span class="tx"><b>السؤال المقالي</b><small>' + x.essays.length + ' تمارين كاملة بنموذج إجابة وتصحيح من 20</small></span>' + (F ? '' : '<span class="pill">VIP</span>') + '</div></div>';
-    if (!F) h += Sub.vipWallHTML('الامتحان كامل للـ VIP', 'ببلاش: أول جزئين (' + nOpen + ' سؤال). الـ VIP بياخد الـ ' + n + ' سؤال كلهم، والمقالي بنموذج الإجابة، وشرح كل سؤال على البورد، واختيارات بترتيب جديد كل محاولة، وسجل محاولاتك.');
+    if (!F) h += Sub.vipWallHTML('الامتحان كامل للـ VIP', (nOpen ? 'ببلاش: أول جزئين (' + nOpen + ' سؤال). ' : '') + 'الـ VIP بياخد الـ ' + n + ' سؤال كلهم، والمقالي بنموذج الإجابة، وشرح كل سؤال على البورد، واختيارات بترتيب جديد كل محاولة، وسجل محاولاتك.');
     else h += '<div class="card mb xm-plus"><b>✨ معاك في VIP</b><ul><li>🎬 <b>شرح كل سؤال على البورد</b> بعد التصحيح</li><li>🔀 <b>ترتيب اختيارات جديد</b> كل محاولة، فمش هتحفظ الأماكن</li><li>📈 <b>سجل محاولاتك</b> وأحسن نتيجة</li><li>🧠 <b>تشخيص غلطاتك</b> ورابط للدرس اللي محتاج تراجعه</li></ul></div>';
+    if (!F && !nOpen) { view.insertAdjacentHTML('beforeend', h); return; } /* مفيش أجزاء مفتوحة للمجاني: الحائط بس */
     h += '<div class="group-h">طريقة الحل</div><div class="seg" id="xmMode"><button data-m="exam" class="' + (R.mode === 'exam' ? 'on' : '') + '">⏱️ امتحان (الإجابات بعد التسليم)</button><button data-m="train" class="' + (R.mode === 'train' ? 'on' : '') + '">💡 تدريب (شرح فوري)</button></div>'
       + '<div class="group-h">الوقت</div><div class="seg" id="xmMins">' + [[60, 'ساعة'], [90, 'ساعة ونص'], [120, 'ساعتين'], [0, 'من غير وقت']].map(([m, t]) => '<button data-v="' + m + '" class="' + (R.mins === m ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
     h += has ? '<button class="btn block" id="xmResume">كمّل من مكانك (' + Object.keys(R.a).length + ') ←</button><button class="btn block tint mt" id="xmNew">ابدأ من الأول</button>' : '<button class="btn block" id="xmNew">ابدأ الامتحان ←</button>';

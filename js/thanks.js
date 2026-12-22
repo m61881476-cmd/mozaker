@@ -1,7 +1,7 @@
 /* مشوار الفاينل + شكرًا:
    1) «مشوار الفاينل» في الرئيسية: الـ6 مواد، واللي امتحانها خلص (بعد الساعة 12) بيتشطب بعلامة صح، وعداد «2 من 6 خلصوا».
    2) كارت «شكرًا إنك معانا» وشاشته: سَنَد بلبسه الجديد (المحامي والمحاسب والمهندس والبطل)، تقييم من 10 ودقة التوقعات
-      ورأيك يتبعت لمحمد على واتساب (إنت اللي بتدوس إرسال)، وسَنَد ومذاكِر بالأرقام، وفيديو تطور نسخ سَنَد.
+      ورأيك يتبعت لمحمد على واتساب (إنت اللي بتدوس إرسال)، وبس: آراء من غير أرقام ولا فيديو (طلب محمد 22/12).
    الشاشة بتظهر لوحدها مرة واحدة (mz:thanks1)، وبعد كده من الكارت. ?thanks بيعرضها للتجربة. */
 (function () {
   'use strict';
@@ -28,22 +28,12 @@
 
   /* ---------- شكرًا ---------- */
   const WHO = [['lawyer', 'المحامي'], ['accountant', 'المحاسب'], ['engineer', 'المهندس'], ['hero', 'البطل']];
-  /* أرقام حقيقية من سجل تحديثات مذاكِر ودُفعة لحد 22/12 */
-  const UPDATES = 269, VERSIONS = 8, FIRST = Date.parse('2026-11-05T00:00:00+02:00');
-  App.thanksCard = () => (new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) > '2027-01-06' ? '' : '<button class="card tap thxcard mb" data-thanks><span class="tc">' + WHO.slice(1, 3).map(w => '<img src="icons/sanad-' + w[0] + '.png" alt="">').join('') + '</span><span style="flex:1"><b>شكرًا إنك معانا 🤍</b><span class="note" style="display:block">قيّم سَنَد، وشوف مذاكِر بالأرقام وفيديو تطور سَنَد</span></span><span class="chev-t">‹</span></button>');
+  App.thanksCard = () => (new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) > '2027-01-06' ? '' : '<button class="card tap thxcard mb" data-thanks><span class="tc">' + WHO.slice(1, 3).map(w => '<img src="icons/sanad-' + w[0] + '.png" alt="">').join('') + '</span><span style="flex:1"><b>شكرًا إنك معانا 🤍</b><span class="note" style="display:block">قيّم سَنَد ومذاكِر وقولنا رأيك في التوقعات</span></span><span class="chev-t">‹</span></button>');
 
-  function stats() {
-    const d = D() || {}, a = d.attempts || [], days = d.days || {};
-    const ok = a.filter(x => x.ok).length, mins = Object.keys(days).reduce((n, k) => n + ((days[k] || {}).min || 0), 0);
-    const act = Object.keys(days).filter(k => { const x = days[k] || {}; return x.min || x.cards || x.q; }).length;
-    const app = App.statsData ? App.statsData() : {};
-    return { app, mine: { q: a.length, acc: a.length ? Math.round(ok / a.length * 100) : 0, mins, act } };
-  }
   function show() {
     if (document.querySelector('.thx-ov')) return;
     set('mz:thanks1', true);
-    const d = D() || {}, nm = d.name ? String(d.name).split(' ')[0] : '', st = stats(), days = Math.max(1, Math.round((Date.now() - FIRST) / 864e5));
-    const tile = (b, s) => '<div><b>' + b + '</b><small>' + s + '</small></div>';
+    const d = D() || {}, nm = d.name ? String(d.name).split(' ')[0] : '';
     const ov = document.createElement('div'); ov.className = 'thx-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'شكرًا');
     ov.innerHTML = '<button class="thx-x" aria-label="قفل">✕</button><div class="thx-in">'
       + '<div class="thx-crew">' + WHO.map((w, i) => '<div class="m" style="--i:' + i + '"><img src="icons/sanad-' + w[0] + '.png" alt="سَنَد ' + w[1] + '"><small>' + w[1] + '</small></div>').join('') + '</div>'
@@ -52,10 +42,6 @@
       + '<div class="box"><h2>تقيّم سَنَد ومذاكِر كام من 10؟</h2><div class="rate">' + Array.from({ length: 10 }, (_, i) => '<button data-r="' + (i + 1) + '">' + (i + 1) + '</button>').join('') + '</div>'
       + '<h2>التوقعات والامتحانات كانت دقيقة؟</h2><div class="chips2">' + ['دقيقة جدًا 🎯', 'قريبة', 'مش أوي'].map(c => '<button data-a="' + c + '">' + c + '</button>').join('') + '</div>'
       + '<textarea rows="2" placeholder="عايز نزوّد إيه؟ أو أي حاجة تقولها (اختياري)"></textarea><button class="send" disabled>💬 ابعت رأيك لمحمد على واتساب</button><small class="hint">هيفتح واتساب برسالتك جاهزة، وإنت اللي تدوس إرسال.</small></div>'
-      + '<h2 class="h">سَنَد ومذاكِر بالأرقام</h2><div class="grid">' + tile(UPDATES, 'تحديث لحد دلوقتي') + tile(VERSIONS, 'نسخ من سَنَد') + tile(days, 'يوم من أول نسخة')
-      + (st.app.questions ? tile(st.app.questions, 'سؤال متاح عندك') : '') + (st.app.lessons ? tile(st.app.lessons, 'درس وملخص') : '') + (st.app.concepts ? tile(st.app.concepts, 'مفهوم سَنَد فاهمه') : '') + '</div>'
-      + '<h2 class="h">إنت بالأرقام</h2><div class="grid">' + tile(st.mine.q, 'سؤال حليته') + tile(st.mine.acc + '%', 'دقة إجاباتك') + tile(st.mine.mins, 'دقيقة مذاكرة') + '</div>'
-      + '<h2 class="h">تطور سَنَد 🎬</h2><video src="media/sanad-evolution.mp4" poster="media/sanad-evolution.jpg" controls playsinline preload="none"></video>'
       + '<button class="done">يلا نكمّل مذاكرة</button></div>';
     document.body.appendChild(ov);
     let rate = 0, acc = '';
@@ -103,8 +89,7 @@
     + '.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips2 button{border:0;padding:7px 14px;border-radius:99px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14px;font-weight:600}.chips2 .on{background:#fff;color:#121012}'
     + '.thx-in textarea{width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:15px;resize:none;margin-bottom:12px}.thx-in textarea::placeholder{color:rgba(255,255,255,.5)}'
     + '.thx-in .send{width:100%;border:0;padding:14px;border-radius:16px;background:#25d366;color:#fff;font:inherit;font-weight:700;font-size:16px}.thx-in .send:disabled{opacity:.45}.thx-in .hint{display:block;text-align:center;opacity:.55;font-size:12.5px;margin-top:8px}'
-    + '.thx-in .h{font-size:18px;margin:24px 0 10px;text-align:start}.thx-in .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thx-in .grid div{background:rgba(255,255,255,.07);border-radius:16px;padding:12px 6px;display:grid;gap:2px}.thx-in .grid b{font-size:21px}.thx-in .grid small{font-size:12px;opacity:.65;line-height:1.4}'
-    + '.thx-in video{width:100%;max-width:340px;aspect-ratio:9/16;border-radius:18px;background:#000;display:block;margin:0 auto}.thx-in .done{margin-top:22px;width:100%;border:0;padding:14px;border-radius:16px;background:#fff;color:#121012;font:inherit;font-weight:700;font-size:16px}'
+    + '.thx-in .done{margin-top:22px;width:100%;border:0;padding:14px;border-radius:16px;background:#fff;color:#121012;font:inherit;font-weight:700;font-size:16px}'
     + '@media (prefers-reduced-motion:reduce){.thx-ov *,.journey *{animation:none!important}}';
   document.head.appendChild(css);
 })();

@@ -230,7 +230,6 @@
     return '<a class="card tap prio mb courtcard" href="try/law-court.html?t=' + (ext ? 'ext' : 'reg') + '"><span class="prio-tag">⚖️ سَنَد المحامي في انتظارك · امتحان القانون ' + when + '</span><b>محكمة القانون</b><span class="note">المراجعة النهائية الكاملة، والخطة كاملة لحد السبت' + (ext ? '، والأرقام والفخاخ، ومحاكاة الانتساب (50 صح وغلط + 50 اختيار)' : '، والمقالي العشرة بإجاباتها النموذجية، ومحاكاة الانتظام') + '</span><span class="prio-go">ادخل المحكمة ←</span></a>';
   };
   /* أرقام اللي متاح على الجهاز ده، لشاشة الشكر (js/thanks.js) */
-  App.statsData = () => ({ subjects: BUILT.length, lessons: Object.keys(LESSONS).length, questions: allQuestions().length, cards: allCards().length, concepts: CONCEPTS.length });
   App.hubCard = () => App.prodCard() || App.lawCard();
   Router.on('home', view => {
     const d = D();

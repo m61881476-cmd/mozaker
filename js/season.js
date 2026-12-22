@@ -16,7 +16,7 @@
   const MODELS = {
     law: { name: 'فيصل', v: '1', ic: '⚖️', img: 'icons/sanad-lawyer.png', scene: 'gavel', c1: '#3a1d5c', c2: '#af52de',
       desc: 'للقانون التجاري والمسائل القانونية وامتحان القانون',
-      line: 'الجلسة اتفتحت 🔨',
+      line: 'أهلًا بيك في المحكمة 🔨',
       feats: ['بيجاوب من المقرر بس: الملخص وكلام الدكتورة والأسئلة العشرة. اللي برّاه يقولك «مش في المقرر»', 'كل إجابة: القاعدة، وبعدها مثال من الحياة، وبعدين إزاي تكتبها في المقالي', 'المحكمة: يديك قضية، وتحكم تجاري ولا مدني، ويقولك الفخ'],
       first: { t: 'احكم في أول قضية', say: 'قضية من المحكمة' },
       chips: ['قضية من المحكمة', 'يعني إيه الاحتراف؟', 'الشخصية الاعتبارية', 'شكل الامتحان', 'الفخاخ'] },
@@ -99,12 +99,12 @@
     if (id === 'end') return '<div class="sn-top" style="--c1:#1d1d1f;--c2:#ff9500">' + SCENE.party() + '</div><div class="sn-body"><span class="sn-badge">خلّصنا الترم 🎉</span><h2 class="sn-title">6 من 6' + (nm ? ' يا ' + esc(nm) : '') + '!</h2><p class="sn-desc">المحاسبة، والإنتاج، والقانون، والتسويق، والإحصاء، والاقتصاد. كله خلص.</p>'
       + '<div class="sn-sanad"><img src="icons/sanad-hero.png" alt=""><span class="sn-say">فخور بيك جدًا 🤍 ارتاح، إنت تستاهل.</span></div>'
       + '<div class="sn-btns"><button class="btn block sn-go">شكرًا يا سَنَد 🤍</button></div></div>';
-    const m = MODELS[id], k = daysTo(id), go = m.first;
+    const m = MODELS[id], go = m.first;
     return '<div class="sn-top" style="--c1:' + m.c1 + ';--c2:' + m.c2 + '">' + SCENE[m.scene](m, id) + '</div>'
       + '<div class="sn-body"><span class="sn-badge"><i></i>إطلاق موديل جديد</span>'
       + '<h2 class="sn-title" id="sn-t">' + m.ic + ' ' + esc(full(m)) + '</h2><p class="sn-desc">' + esc(m.desc) + '</p>'
       + '<div class="sn-sanad"><img src="' + m.img + '" alt=""><span class="sn-say">' + esc(m.line) + '<br><small>سَنَد بيقدّم ' + esc(full(m)) + '. من دلوقتي لحد امتحان ' + SUBN[id] + '، مذاكِر كله ' + SUBN[id] + ' وبس.</small></span></div>'
-      + '<ul class="sn-rows"><li style="--i:0"><span>⏳</span><span>امتحان ' + SUBN[id] + ' <b>' + esc(whenTxt(id)) + '</b>' + (k > 0 ? ' · فاضل ' + k + (k === 1 ? ' يوم' : k <= 10 ? ' أيام' : ' يوم') : '') + '</span></li>'
+      + '<ul class="sn-rows"><li style="--i:0"><span>⏳</span><span>امتحان ' + SUBN[id] + ' <b>' + esc(whenTxt(id)) + '</b>' + '</span></li>'
       + m.feats.map((f, i) => '<li style="--i:' + (i + 1) + '"><span>' + ['✨', '🧩', '🏛️'][i] + '</span><span>' + esc(f) + '</span></li>').join('') + '</ul>'
       + '<div class="sn-btns"><button class="btn block sn-go">ابدأ: ' + esc(go.t) + '</button><button class="sn-later">بعدين</button></div></div>';
   }
@@ -181,9 +181,17 @@
     return 'أهلًا' + (nm ? ' يا ' + esc(nm) : '') + '! أنا <b>' + esc(full(m)) + '</b> ' + m.ic + '، موديل سَنَد ' + esc(m.desc) + '. اسألني في أي حتة من المنهج.';
   }
   const chips = () => { const m = MODELS[cur()]; return m ? m.chips : null; };
+  /* فقاعة سَنَد في الرئيسية: على المادة الحالية مش على امتحان خلص */
+  function nudge() {
+    const id = cur(), m = MODELS[id]; if (!m) return null;
+    const k = daysTo(id), nm = name() ? ' يا ' + esc(name()) : '';
+    if (k <= 0) return 'امتحان <b>' + SUBN[id] + '</b> النهارده الساعة 10! مراجعة خفيفة وبس' + nm + '، وإنت قدها 💪';
+    if (k === 1) return 'بكرة امتحان <b>' + SUBN[id] + '</b>. راجع غلطاتك والمقالي، ونام بدري 🌙';
+    return '<b>' + m.ic + ' ' + esc(full(m)) + '</b> معاك' + nm + '. امتحان ' + SUBN[id] + ' بعد <b>' + k + ' أيام</b>. ' + (id === 'law' ? 'قولّي «قضية من المحكمة» ونبدأ.' : 'يلا خطوة النهارده.');
+  }
 
   const safe = f => function () { try { return f.apply(null, arguments); } catch (e) { return null; } };
-  App.Season = { MODELS, cur: safe(cur), handle: safe(handle), hello: safe(hello), chips: safe(chips), open, full };
+  App.Season = { MODELS, cur: safe(cur), handle: safe(handle), hello: safe(hello), chips: safe(chips), nudge: safe(nudge), open, full };
 
   /* شارة الموديل في الرئيسية والمحادثة، ولبس المادة على سَنَد */
   const prevAfter = App.afterRender;
@@ -207,7 +215,7 @@
     if (!f && last && last !== id && Router && Router.cur) Router.render();
     last = id;
     if (f ? forced : seenList().includes(id)) return;
-    if (busy()) return;
+    if (busy() || !Router || !Router.cur || Router.cur.name !== 'home') return;
     if (f) forced = true;
     open(id, { replay: !!f });
   }

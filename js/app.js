@@ -194,6 +194,7 @@
     const d = D(), n = esc(nick(d) || 'يا بطل'), st = streakNow(), mins = (d.days[today()] || {}).min || 0, ex = upcomingExams()[0];
     let bye = 0; try { bye = +sessionStorage.getItem('mz:bye') || 0; } catch (x) {}
     if (bye && Date.now() - bye < 36e5) return 'شطور يا ' + n + '! 💙 كده كفاية النهارده، ارتاح. السلسلة اتحفظت 🔥 وأشوفك بكرة نكمّل خطوة.';
+    const sn = App.Season && App.Season.nudge && App.Season.nudge(); if (sn) return sn;
     const away = Object.keys(d.days).length ? E.daysBetween(new Date(Object.keys(d.days).sort().pop()), new Date()) : 0;
     if (ex) { const left = E.daysBetween(new Date(), new Date(ex.date)), s = S(ex.subject); if (left >= 0 && left <= 7) return left === 0 ? 'امتحان <b>' + esc(s ? s.short : '') + '</b> النهارده! مراجعة خفيفة وبس، وإنت قدها 💪' : 'فاضل <b>' + left + (left === 1 ? ' يوم' : ' أيام') + '</b> على امتحان ' + esc(s ? s.short : '') + '. كل خطوة دلوقتي بتفرق 🎯'; }
     if (away >= 3) return 'وحشتني يا ' + n + '! 💙 مش مهم اللي فات. نبدأ بحاجة خفيفة، <b>5 دقايق بس</b>؟';
@@ -205,6 +206,7 @@
 
   /* ---------- الرئيسية ---------- */
   function homeBubble() {
+    const sn0 = App.Season && App.Season.nudge && App.Season.nudge(); if (sn0) return sn0;
     const d = D(), due = dueCards().length, ex = upcomingExams()[0], st = streakNow(), mins = (d.days[today()] || {}).min || 0;
     const n = esc(nick(d) || 'يا بطل');
     if (ex) {

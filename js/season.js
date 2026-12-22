@@ -105,8 +105,8 @@
       + '<h2 class="sn-title" id="sn-t">' + m.ic + ' ' + esc(full(m)) + '</h2><p class="sn-desc">' + esc(m.desc) + '</p>'
       + '<div class="sn-sanad"><img src="' + m.img + '" alt=""><span class="sn-say">' + esc(m.line) + '<br><small>سَنَد بيقدّم ' + esc(full(m)) + '. من دلوقتي لحد امتحان ' + SUBN[id] + '، مذاكِر كله ' + SUBN[id] + ' وبس.</small></span></div>'
       + '<ul class="sn-rows"><li style="--i:0"><span>⏳</span><span>امتحان ' + SUBN[id] + ' <b>' + esc(whenTxt(id)) + '</b>' + '</span></li>'
-      + m.feats.map((f, i) => '<li style="--i:' + (i + 1) + '"><span>' + ['✨', '🧩', '🏛️'][i] + '</span><span>' + esc(f) + '</span></li>').join('') + '</ul>'
-      + '<div class="sn-btns"><button class="btn block sn-go">ابدأ: ' + esc(go.t) + '</button><button class="sn-later">بعدين</button></div></div>';
+      + m.feats.map((f, i) => '<li style="--i:' + (i + 1) + '"><span>' + ['✨', '🧩', id === 'law' ? '🏛️' : '💬'][i] + '</span><span>' + esc(f) + '</span></li>').join('') + '</ul>'
+      + '<div class="sn-btns"><button class="btn block sn-go">' + esc(go.t) + ' ←</button><button class="sn-later">بعدين</button></div></div>';
   }
   function open(id, opt) {
     opt = opt || {};

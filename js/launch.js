@@ -209,7 +209,7 @@
     return '<div class="card mb aftcard"><button class="aft-x" aria-label="اقفل">×</button><span class="tc-tag">🎓 خلّصت الإنتاج</span>'
       + '<b>' + (used ? 'جربت مراجعة الإنتاج ببلاش، إيه رأيك؟ 👀' : 'الهدية خلصت مع الامتحان 🤍') + '</b>'
       + '<span class="note">الجاي: <b>القانون السبت 26/12</b>، وبعده التسويق والإحصاء والاقتصاد. الاشتراك <b>' + P + ' ج للترم كامل</b> بيفتح كل المواد وفصولها وامتحاناتها لحد آخر الترم.</span>'
-      + '<div class="btns"><a class="btn sm" href="#subscribe">اشترك وكمّل</a><a class="btn sm tint" href="#lesson/lw1">جرّب الفصل الأول ببلاش</a></div></div>';
+      + '<div class="btns"><a class="btn sm" href="#subscribe">اشترك وكمّل</a></div></div>';
   }
   document.addEventListener('click', e => { const x = e.target.closest('.aft-x'); if (!x) return; const d = D(); d.launched = d.launched || {}; d.launched['after-' + ENDED] = 1; Store.save(); const c = x.closest('.aftcard'); c && c.remove(); });
 

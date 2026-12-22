@@ -48,7 +48,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('✗ ' + m); } 
   ok(free.find(s => s.id === 'eco').lessons.find(l => l.id === 'ec1').locked && !free.find(s => s.id === 'eco').lessons.find(l => l.id === 'ec1').summary, 'الفصل الأول اقتصاد مقفول (مفيش فصول مجانية في سنة تانية)');
   ok(free.find(s => s.id === 'mkt').lessons.every(l => l.locked), 'التسويق: كله مقفول');
   ok(free.filter(s => !s.year).reduce((n, s) => n + s.lessons.filter(l => !l.locked).length + (s.essays || []).length, 0) === 0, 'سنة تانية: مفيش دروس ولا مقالي مجاني');
-  ok(free.filter(s => s.year === 1).every(s => s.lessons.every(l => !l.locked)), 'سنة أولى: الأسبوع الأول كله ببلاش');
+  ok(free.filter(s => s.year === 1).every(s => s.lessons.every(l => l.locked) && !(s.essays || []).length), 'سنة أولى: كله مقفول');
   ok(fc.self.MZ_PAID_VER === paid.ver, 'رقم نسخة المحتوى متطابق');
   console.log('license: ' + pass + ' ✓  ' + fail + ' ✗'); process.exit(fail ? 1 : 0);
 })();

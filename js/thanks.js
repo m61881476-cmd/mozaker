@@ -68,7 +68,8 @@
     show();
   }
   const prev = App.afterRender;
-  App.afterRender = (view, r) => { if (prev) prev(view, r); if (r && (r.name === 'home' || r.name === 'chat') && !get('mz:thanks1', false)) setTimeout(auto, 2600); };
+  App.afterRender = (view, r) => { if (prev) prev(view, r); /* مش في نفس الزيارة مع كارت سَنَد المحامي: شاشة واحدة كفاية */
+    if (r && r.name === 'home' && !get('mz:thanks1', false) && !sessionStorage.getItem('mz:introNow')) setTimeout(auto, 2600); };
   if (/[?&]thanks\b/.test(location.search)) setTimeout(show, 800);
 
   const css = document.createElement('style');

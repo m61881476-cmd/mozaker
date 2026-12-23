@@ -48,7 +48,7 @@
     const el = document.createElement('div'); el.className = 'li-root'; el.innerHTML = html();
     document.body.appendChild(el);
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
-    if (!force) try { localStorage.setItem(KEY, '1'); } catch (e) { /* */ }
+    if (!force) try { localStorage.setItem(KEY, '1'); sessionStorage.setItem('mz:introNow', '1'); } catch (e) { /* */ }
     try { U.haptic && U.haptic('success'); } catch (e) { /* */ }
     const close = () => { el.classList.remove('on'); setTimeout(() => el.remove(), 380); };
     el.querySelector('.li-x').onclick = close; el.querySelector('.li-scrim').onclick = close; el.querySelector('.li-later').onclick = close;

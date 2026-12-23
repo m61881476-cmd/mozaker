@@ -1,14 +1,15 @@
-/* ☃️ اسحب لتحت في صفحة «امتحني»: سَنَد (بكسل آرت) بينزل ويعمل رجل التلج.
-   - بيشتغل في صفحة اختيار الامتحان بس (#quiz من غير run/result)، ولما الصفحة تكون فوق خالص.
-   - السحب بيكشف شريط فوق الصفحة، وسند بينزل فيه على قد ما تسحب. لو سبت بعد الحد: يكمّل المشهد
-     (كورة تحت، الراس، البرنيطة، الجزرة، ونطّة فرحة) وبعدين الصفحة ترجع مكانها. لو سبت قبل الحد: ترجع على طول.
-   - ?snow=1 بيشغّل المشهد من غير سحب (للتجربة). */
+/* ☃️ سَنَد (بكسل آرت) بيعمل رجل التلج، فوق صفحة «امتحني» على طول (من غير سحب).
+   - بيظهر في صفحة اختيار الامتحان بس (#quiz من غير run/result)، ولحد آخر يوم الجمعة 25/12 بتوقيت القاهرة.
+   - المشهد بيشتغل لوحده أول ما الصفحة تفتح: كورة تحت، الراس، البرنيطة، الجزرة، ونطّة فرحة، وبيتعاد كل شوية.
+     ولو دوست عليه بيتعاد من الأول. ولو الجهاز على «تقليل الحركة» بيظهر المشهد خلصان من غير حركة.
+   - ?at=… بيجرّب أي وقت. */
 (function () {
   'use strict';
-  const U = self.UI; if (!U) return;
+  const U = self.UI, App = self.App; if (!U || !App) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const CELL = 3, GW = 64, GH = 30, GROUND = 27;   /* شبكة البكسل */
-  const TH = 60, HOLD = 104, MAX = 150;              /* حد السحب وارتفاع الشريط */
+  const END = Date.parse('2026-12-26T00:00:00+02:00');   /* آخر يوم الجمعة 25/12 (القاهرة) */
+  const at = () => { try { const m = /[?&]at=([^&#]+)/.exec(location.search); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
 
   const C = {
     H: '#22201e', S: '#c9784d', E: '#111', J: '#393928', L: '#5d5f43', B: '#e9e6dc', P: '#1c1c1c',
@@ -52,19 +53,7 @@
   ]];
   const HAT = ['.KKKKK.', '.KKKKK.', '.KkkkK.', 'KKKKKKK'];
 
-  let cv, ctx, strip, st = null, raf = 0, dpr = 1;
-
-  const onPage = () => /^#quiz(\?|$)/.test(location.hash || '') && !/[?&](run|result)=/.test(location.hash) && !document.querySelector('.sheet.open, .sheet-wrap.open');
-
-  function ensure() {
-    if (strip) return;
-    strip = document.createElement('div'); strip.className = 'snowpull'; strip.setAttribute('aria-hidden', 'true');
-    cv = document.createElement('canvas'); strip.appendChild(cv); document.body.appendChild(strip);
-    dpr = Math.min(3, window.devicePixelRatio || 1);
-    cv.width = GW * CELL * dpr; cv.height = GH * CELL * dpr;
-    cv.style.width = GW * CELL + 'px'; cv.style.height = GH * CELL + 'px';
-    ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
-  }
+  let cv, ctx, raf = 0, dpr = 1, t0 = 0;
   const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) * CELL * dpr, Math.round(y) * CELL * dpr, CELL * dpr, CELL * dpr); };
   function sprite(rows, x, y) { rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const k = r[i]; if (k !== '.') px(x + i, y + j, C[k]); } }); }
   function ball(cx, by, r) {   /* كورة تلج قاعدها على by، بحدود زرقا عشان تبان في الوضع الفاتح */
@@ -121,60 +110,33 @@
       ctx.fillText('يلا نمتحن ☃️', (SX + 6) * CELL * dpr, 4 * CELL * dpr + 8 * dpr);
     }
   }
-  const DUR = 3400;
+  const DUR = 3400, GAP = 2600;   /* مدة المشهد، والوقفة قبل ما يتعاد */
 
-  function setPull(h, anim) {
-    const view = document.getElementById('view');
-    strip.style.transition = view.style.transition = anim ? 'height .32s cubic-bezier(.2,.8,.2,1), transform .32s cubic-bezier(.2,.8,.2,1)' : 'none';
-    strip.style.height = h + 'px';
-    view.style.transform = h ? 'translateY(' + h + 'px)' : '';
-    const m = document.querySelector('.main'); if (m) { const r = m.getBoundingClientRect(); strip.style.left = r.left + 'px'; strip.style.width = r.width + 'px'; }
-  }
-
-  function play() {
-    ensure(); cancelAnimationFrame(raf);
-    st = { mode: 'play', t0: performance.now() };
-    setPull(HOLD, true);
-    if (U.haptic) try { U.haptic(12); } catch (e) {}
+  function mount(view) {
+    cancelAnimationFrame(raf);
+    const card = document.createElement('div'); card.className = 'snowcard tap'; card.setAttribute('role', 'img'); card.setAttribute('aria-label', 'سند بيعمل رجل التلج');
+    cv = document.createElement('canvas'); card.appendChild(cv);
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = GW * CELL * dpr; cv.height = GH * CELL * dpr;
+    cv.style.width = GW * CELL + 'px'; cv.style.height = GH * CELL + 'px';
+    ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const nav = view.querySelector('.nav'); nav ? nav.after(card) : view.prepend(card);
+    card.addEventListener('click', () => { t0 = performance.now(); if (U.haptic) try { U.haptic(8); } catch (e) {} });
+    t0 = performance.now() + 250;
     const loop = now => {
-      const t = now - st.t0;
-      draw(RM.matches ? DUR : t, null);
-      if (t < DUR && !RM.matches) raf = requestAnimationFrame(loop);
-      else setTimeout(close, RM.matches ? 1400 : 250);
+      if (!card.isConnected) return;
+      if (RM.matches) { draw(DUR, null); return; }
+      let t = now - t0; if (t > DUR + GAP) { t0 = now; t = 0; }
+      draw(Math.max(0, t), null);
+      raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
   }
-  function close() {
-    cancelAnimationFrame(raf); st = null; if (!strip) return;
-    setPull(0, true);
-    setTimeout(() => { if (!st && strip) { strip.style.height = '0px'; const v = document.getElementById('view'); if (v) v.style.transition = ''; } }, 360);
-  }
-
-  /* السحب */
-  let y0 = null, pulling = false, h = 0;
-  addEventListener('touchstart', e => {
-    if (st || e.touches.length !== 1 || window.scrollY > 0 || !onPage()) { y0 = null; return; }
-    y0 = e.touches[0].clientY; pulling = false; h = 0;
-  }, { passive: true });
-  addEventListener('touchmove', e => {
-    if (y0 == null || st) return;
-    const dy = e.touches[0].clientY - y0;
-    if (!pulling) { if (dy > 6 && window.scrollY <= 0) { pulling = true; ensure(); y0 = e.touches[0].clientY; } else { if (dy < 0) y0 = null; return; } }
-    e.preventDefault();
-    const d = Math.max(0, e.touches[0].clientY - y0);
-    h = Math.min(MAX, d * 0.62);
-    setPull(h, false);
-    draw(0, Math.min(1, h / TH));
-  }, { passive: false });
-  const end = () => {
-    if (!pulling) { y0 = null; return; }
-    pulling = false; y0 = null;
-    if (h >= TH) play(); else setPull(0, true);
+  const prev = App.afterRender;
+  App.afterRender = (view, r) => {
+    if (prev) prev(view, r);
+    if (r && r.name === 'quiz' && !r.q.run && !r.q.result && !r.q.go && at() < END) mount(view);
   };
-  addEventListener('touchend', end); addEventListener('touchcancel', end);
-  addEventListener('hashchange', () => { if (strip && !onPage()) { cancelAnimationFrame(raf); st = null; setPull(0, false); } });
-
-  /* للتجربة */
-  if (/[?&]snow=1/.test(location.search)) addEventListener('load', () => setTimeout(() => { if (onPage()) play(); }, 900));
-  self.MZSnow = { play, close };
+  const play = () => { t0 = performance.now(); };
+  self.MZSnow = { play };
 })();

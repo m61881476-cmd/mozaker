@@ -110,6 +110,8 @@
   }
   function open(id, opt) {
     opt = opt || {};
+    /* القانون: كارت «بنقدّملك سَنَد المحامي» (js/lawintro.js) هو الإعلان الوحيد، وبيفتح لوحده مرة واحدة */
+    if (id === 'law' && App.LawIntro) { if (opt.replay) App.LawIntro.open(); return; }
     if (!id || document.querySelector('.sn-root')) return;
     const el = document.createElement('div'); el.className = 'sn-root sn-' + id;
     el.innerHTML = '<div class="sn-scrim"></div><div class="sn-sheet" role="dialog" aria-modal="true" aria-labelledby="sn-t"><button class="sn-x" aria-label="اقفل"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' + sheetHTML(id) + '</div>';

@@ -2075,3 +2075,6 @@ html.kb .ex-fab{display:none}
 @keyframes rShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
 :root[data-motion=reduce] .roast,:root[data-motion=reduce] .roast img{animation:none}
 @media (prefers-reduced-motion:reduce){.roast,.roast img{animation:none}}
+/* v3.74 ☃️ سند بيعمل رجل التلج (اسحب لتحت في «امتحني») */
+.snowpull{position:fixed;top:0;left:0;width:100%;height:0;overflow:hidden;z-index:4;display:flex;align-items:flex-end;justify-content:center;background:var(--bg);pointer-events:none}
+.snowpull canvas{display:block;margin-bottom:8px;image-rendering:pixelated}

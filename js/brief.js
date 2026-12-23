@@ -1,6 +1,6 @@
 /* رسالة «بعد الامتحان» (سنة تانية): كارت بسيط برسمة بخط الإيد، عنوان عريض، سطرين، ونقطة بالخطوة الجاية.
-   بيظهر فوق في الرئيسية وأول المحادثة مع سَنَد أول ما الامتحان يخلص (الساعة 12)، لحد ما تقفله أو تدوس على النقطة،
-   ومابيفضلش أكتر من 3 أيام. وللي مثبّت مذاكِر ومشغّل الإشعارات: إشعار «خلّصت … 👏».
+   بيظهر أول المحادثة مع سَنَد أول ما الامتحان يخلص (الساعة 12)، **مرة واحدة بس**: في الفتحة دي للبرنامج،
+   ولما تفتحه تاني مابيرجعش (وتقدر تقفله قبلها). وللي مثبّت مذاكِر ومشغّل الإشعارات: إشعار «خلّصت … 👏».
    الجزء الأول من غير DOM عشان sw.js بيستخدمه برضه (importScripts). */
 (function (G) {
   'use strict';
@@ -94,8 +94,12 @@
     if (App.YEAR !== '2' || !D()) return null;
     const c = B.focus(name(), READY, at());
     if (!c || get(ACK).includes(c.id)) return null;
+    /* مرة واحدة بس: لو اتشافت قبل كده في فتحة تانية للبرنامج، خلاص مابترجعش */
+    if (get(SEEN).includes(c.id) && !nowSeen().includes(c.id)) return null;
     return c;
   }
+  const nowSeen = () => { try { return JSON.parse(sessionStorage.getItem('mz:bcNow') || '[]'); } catch (e) { return []; } };
+  const markNow = id => { try { const a = nowSeen(); if (!a.includes(id)) { a.push(id); sessionStorage.setItem('mz:bcNow', JSON.stringify(a)); } } catch (e) { /* */ } };
   async function loadReady() {
     try {
       const r = await fetch('data/focus.json', { cache: 'no-store' }); if (!r.ok) return;
@@ -136,7 +140,7 @@
   }
   function put(where, c) {
     if (!where || where.querySelector('[data-bc]')) return;
-    const fresh = !get(SEEN).includes(c.id); add(SEEN, c.id);
+    const fresh = !get(SEEN).includes(c.id); add(SEEN, c.id); markNow(c.id);
     where.insertAdjacentHTML('afterbegin', html(c, fresh));
     bind(where.querySelector('[data-bc]'), c);
     if (/^after-/.test(c.id)) B.meta('notified-done-' + c.id.split('-')[1], 1);

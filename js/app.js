@@ -1066,7 +1066,7 @@
         if (r.after) r.after(); if (App.Awards) App.Awards.check();
         return { html: r.speak || r.text, el: ans };
       };
-      /* الموديل الحالي (js/season.js): فيصل 1 في القانون، ولو سألت عن مادة تانية بيقولك هي عند مين */
+      /* الموديل الحالي (js/season.js): سَنَد المحامي في القانون، ولو سألت عن مادة تانية بيقولك هي عند مين */
       const sn = App.Season && App.Season.handle(text); if (sn) return quick(sn);
       const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return ed.think && App.Thinking ? thinkReply(ed) : quick(ed);
       const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);

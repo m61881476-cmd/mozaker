@@ -366,7 +366,7 @@
   App.after = (fresh) => {
     App.refreshSubjects(); App.migrate();
     document.removeEventListener('keydown', Lock.keyH);
-    if (!location.hash || (fresh && !/^#(take|res)\b/.test(location.hash))) history.replaceState(null, '', '#home');
+    if (!location.hash || (fresh && !/^#(take|res)\b/.test(location.hash))) history.replaceState(null, '', '#chat');
     Router.cur = null; Router.render();
     if (self.Pal) { Pal.mount(); Pal.sync(); }
     renderBadges();

@@ -292,13 +292,13 @@
     routes: {}, stack: [], cur: null,
     on(name, fn) { this.routes[name] = fn; },
     go(hash, { replace } = {}) { if (location.hash === '#' + hash) this.render(); else if (replace) { history.replaceState(null, '', '#' + hash); this.render(); } else location.hash = hash; },
-    parse() { const h = decodeURIComponent(location.hash.slice(1) || 'home'); const [path, qs] = h.split('?'); const parts = path.split('/'); return { name: parts[0], args: parts.slice(1), q: Object.fromEntries(new URLSearchParams(qs || '')), raw: h }; },
+    parse() { const h = decodeURIComponent(location.hash.slice(1) || 'chat'); const [path, qs] = h.split('?'); const parts = path.split('/'); return { name: parts[0], args: parts.slice(1), q: Object.fromEntries(new URLSearchParams(qs || '')), raw: h }; },
     render() {
       let r = this.parse();
       if (r.name && !this.routes[r.name]) { history.replaceState(null, '', '#home'); r = this.parse(); } // صفحة مش موجودة ← الرئيسية
       const fn = this.routes[r.name] || this.routes.home;
       const prev = this.cur; this.cur = r;
-      const depth = r.args.length + (r.name === 'home' ? 0 : 1), pdepth = prev ? prev.args.length + (prev.name === 'home' ? 0 : 1) : 0;
+      const root = n => n === 'home' || n === 'chat', depth = r.args.length + (root(r.name) ? 0 : 1), pdepth = prev ? prev.args.length + (root(prev.name) ? 0 : 1) : 0;
       const view = $('#view');
       const bd = $('#buddy'); if (bd && prev) bd.classList.remove('on');
       if (self.App && App.beforeLeave) App.beforeLeave(prev, r);
@@ -313,7 +313,7 @@
       onScroll();
     }
   };
-  function tabOf(n) { return ({ home: 'home', chat: 'home', notes: 'home', subjects: 'subjects', subject: 'subjects', lesson: 'subjects', tool: 'subjects', fig: 'subjects', board: 'subjects', exam: 'subjects', teach: 'subjects', final: 'finals', marathon: 'finals', finals: 'finals', model: 'finals', mock: 'finals', search: 'subjects', review: 'review', quiz: 'subjects', sent: 'home', take: 'home', res: 'home', plan: 'plan', stats: 'plan', settings: 'settings' })[n] || 'home'; }
+  function tabOf(n) { return ({ home: 'home', chat: 'chat', notes: 'home', subjects: 'subjects', subject: 'subjects', lesson: 'subjects', tool: 'subjects', fig: 'subjects', board: 'subjects', exam: 'subjects', teach: 'subjects', final: 'finals', marathon: 'finals', finals: 'finals', model: 'finals', mock: 'finals', search: 'subjects', review: 'review', quiz: 'quiz', sent: 'home', take: 'home', res: 'home', plan: 'plan', stats: 'plan', settings: 'settings' })[n] || 'home'; }
   addEventListener('hashchange', () => Router.render());
   /* سحبة الرجوع: من حافة الشاشة اليمين لجوه (زي الآيفون بس بالعربي) */
   (function edgeBack() {

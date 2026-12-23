@@ -104,15 +104,15 @@
   const prev = App.afterRender;
   App.afterRender = (view, r) => {
     if (prev) prev(view, r);
-    if (r && r.name === 'home' && !shown) { shown = true; setTimeout(show, 900); }
+    if (r && (r.name === 'home' || r.name === 'chat') && !shown) { shown = true; setTimeout(show, 900); }
   };
   let hid = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hid = Date.now(); return; }
-    if (hid && Date.now() - hid > 60e3 && Router && Router.cur && Router.cur.name === 'home') setTimeout(show, 600);
+    if (hid && Date.now() - hid > 60e3 && Router && Router.cur && (Router.cur.name === 'home' || Router.cur.name === 'chat')) setTimeout(show, 600);
   });
   App.WhatsNew = { show, pending, ITEMS };
-  App.afterLaunch = () => { if (Router && Router.cur && Router.cur.name === 'home') show(); };
+  App.afterLaunch = () => { if (Router && Router.cur && (Router.cur.name === 'home' || Router.cur.name === 'chat')) show(); };
 })();
 
 /* الكيبورد: أول ما تدوس على خانة كتابة بنخفي الشريط اللي تحت (html.kb) عشان الشاشة ماتتنططش، ونرجّعه لما تخلص */

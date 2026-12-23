@@ -235,8 +235,9 @@
   App.hubCard = () => App.prodCard() || App.lawCard();
   Router.on('home', view => {
     const d = D();
-    const nav = header(view, greeting() + (d.name ? '، ' + d.name : ''), { right: '<button class="btn-nav" data-go="settings" aria-label="الإعدادات">' + icon('gear') + '</button>' });
-    view.querySelector('h1').style.fontSize = '30px';
+    const nav = header(view, 'المذاكرة', { sub: esc(greeting() + (d.name ? '، ' + d.name : '')), right: '<button class="tb-b" id="hmMenu" aria-label="القايمة">' + MENU_SVG + '</button>' });
+    view.querySelector('h1').style.fontSize = '32px';
+    $('#hmMenu', nav).onclick = () => App.openMenu();
     const due = dueCards().length, st = streakNow(), mins = (d.days[today()] || {}).min || 0, goal = d.settings.goal || 30;
     const exs = upcomingExams();
     const p = plan(); const todayItems = p[today()] || [];
@@ -280,8 +281,7 @@
     if (SUBJ.length) html += '<div class="group-h">المواد <a href="#subjects">الكل</a></div><div class="subjects">' + SUBJ.map(subjCard).join('') + '</div>';
     more += '<div class="group"><a class="row tap" href="#notes"><span class="ic bg-yellow">' + icon('note') + '</span><span class="tx"><b>ملاحظاتي</b><small>' + d.notes.length + ' ملاحظة</small></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#stats"><span class="ic bg-purple">' + icon('chart') + '</span><span class="tx"><b>تقدمي ونقط ضعفي</b></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#chat"><span class="ic bg-teal">' + icon('chat') + '</span><span class="tx"><b>كلّم ' + esc(d.charName) + '</b><small>اسأله بالعامية</small></span>' + icon('chev', 'chev') + '</a></div>';
     if (more) html += BUILT.length ? '<details class="more"><summary>🧰 حاجات تانية (البطاقات، الخطة، اسأل سند…)</summary>' + more + '</details>' : more;
-    view.insertAdjacentHTML('beforeend', html + askBar());
-    view.querySelector('[data-go]').onclick = () => Router.go('settings');
+    view.insertAdjacentHTML('beforeend', html);
     bindAskBar(view);
     $$('[data-say]').forEach(b => b.onclick = () => { App.pendingSay = b.dataset.say; Router.go('chat'); });
     $$('[data-addsubj]', view).forEach(b => b.onclick = () => App.subjectSheet());
@@ -976,9 +976,26 @@
   /* ---------- المحادثة ---------- */
   /* الرد بيظهر بهدوء حتة ورا حتة (فقرة، نقطة، زرار) بدل ما ينط مرة واحدة */
   App.reveal = el => { if (!el || document.documentElement.dataset.motion === 'reduce') return; el.classList.add('rv'); [...el.children].slice(0, 14).forEach((c, i) => c.style.setProperty('--ri', i)); };
+  /* القايمة (زرار ☰ فوق): كل الصفحات اللي مش في التابات */
+  const MENU_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
+  App.openMenu = ({ chat } = {}) => {
+    haptic && haptic();
+    const it = (href, ic, t, sub) => '<a class="row tap" href="' + href + '" data-mn><span class="mn-i">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + icon('chev', 'chev') + '</a>';
+    const body = '<div class="group">' + it('#review', '🗂️', 'المراجعة', 'البطاقات المستحقة') + it('#finals', '🏁', 'المراجعات النهائية', 'ملخص المراجعة وأسئلتها لكل مادة') + it('#plan', '📅', 'الجدول', 'الامتحانات والخطة والمؤقت') + it('#stats', '📈', 'تقدمي') + it('#search', '🔍', 'دوّر في الملخصات') + '</div>'
+      + '<div class="group">' + it('#settings', '⚙️', 'الإعدادات') + (chat ? '<button class="row tap" data-mnclr><span class="mn-i">🗑️</span><span class="tx"><b style="color:var(--red)">امسح المحادثة</b></span></button>' : '') + '</div>';
+    const sh = U.sheet({ title: 'القايمة', body });
+    const root = sh && (sh.el || sh.root || document.querySelector('.sheet.on'));
+    const close = () => { try { sh.close ? sh.close(false) : null; } catch (e) {} };
+    (root || document).querySelectorAll('[data-mn]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const h = a.getAttribute('href'); close(); setTimeout(() => { location.hash = h; }, 260); }));
+    const c = (root || document).querySelector('[data-mnclr]'); if (c) c.onclick = () => { close(); setTimeout(() => { const b = $('#clr'); if (b) b.click(); }, 250); };
+  };
   Router.on('chat', view => {
     const d = D();
-    header(view, d.charName, { back: { to: 'home', label: 'الرئيسية' }, right: '<button class="btn-nav" id="clr" aria-label="مسح المحادثة">' + icon('trash') + '</button>' });
+    /* شريط فوق زي دُفعة: حرفك (الإعدادات) · سند في النص · القايمة */
+    view.dataset.title = d.charName;
+    const ini = String(nick(d) || d.name || 'م').trim().charAt(0) || 'م';
+    view.insertAdjacentHTML('beforeend', '<div class="nav topbar"><a class="tb-me" href="#settings" aria-label="الإعدادات">' + esc(ini) + '</a><span class="tb-c" aria-hidden="true">' + Char.html('', 40) + '</span><button class="tb-b" id="tbMenu" aria-label="القايمة">' + MENU_SVG + '</button><button id="clr" hidden aria-label="مسح المحادثة"></button></div>');
+    $('#tbMenu').onclick = () => App.openMenu({ chat: true });
     view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="اختصارات سريعة">⚡</button>' : '') + '<input id="chatIn" placeholder="اسأل سند أي حاجة…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك">' + (App.Voice && App.Voice.can ? '<button type="button" class="mic-btn" id="micBtn" aria-label="كلّم سند بصوتك"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') + '<button class="send" aria-label="إرسال" disabled>' + icon('send') + '</button></form></div>');
     const box = $('#chatBox');
     const QK = App.think && App.think.quick ? App.think.quick() : null;

@@ -143,7 +143,7 @@
   }
   function place(view, r) {
     const c = current(); if (!c || !r || !view) return;
-    if (r.name === 'home') { const h = view.querySelector('.hero'); if (h) { const box = document.createElement('div'); box.className = 'bc-home'; h.before(box); put(box, c); } }
+    /* شكل دُفعة: الجواب في المحادثة بس (المحادثة هي البداية)، مش متكرر في «المذاكرة» */
     if (r.name === 'chat') put(view.querySelector('#chatBox'), c);
   }
   const prev = App.afterRender;

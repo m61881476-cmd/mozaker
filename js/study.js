@@ -268,7 +268,7 @@
     sync() {
       if (!this.el) return;
       const r = Router.cur, d = D();
-      this.off = !d || d.settings.buddy === false || !!document.querySelector('.lock') || !r || ['chat', 'take', 'res', 'board'].includes(r.name);
+      this.off = !d || d.settings.buddy === false || !!document.querySelector('.lock') || !r || ['chat', 'home', 'take', 'res', 'board'].includes(r.name);
       this.calm = !!r && (r.name === 'quiz' && (r.q.run || r.q.result));
       this.el.classList.toggle('off', this.off);
       if (this.off) { this.hideMenu(); this.hush(); }

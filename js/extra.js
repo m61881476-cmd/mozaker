@@ -182,7 +182,7 @@
   function askTrackOnce() {
     const d = D(); if (!d || d.trackV === TRV || sessionStorage.getItem('mz:trq')) return;
     sessionStorage.setItem('mz:trq', '1');
-    setTimeout(() => { if (Router.cur && Router.cur.name === 'home' && !document.querySelector('.sheet') && !document.querySelector('.lock')) trackPicker(); else sessionStorage.setItem('mz:trq', ''); }, 900);
+    setTimeout(() => { if (Router.cur && (Router.cur.name === 'home' || Router.cur.name === 'chat') && !document.querySelector('.sheet') && !document.querySelector('.lock')) trackPicker(); else sessionStorage.setItem('mz:trq', ''); }, 900);
   }
   App.askTrackOnce = askTrackOnce;
 

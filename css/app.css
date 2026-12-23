@@ -2078,3 +2078,13 @@ html.kb .ex-fab{display:none}
 /* v3.74 ☃️ سند بيعمل رجل التلج فوق «امتحني» (لحد 25/12) */
 .snowcard{display:flex;justify-content:center;align-items:flex-end;margin:2px 0 14px;padding:6px 0 4px;border-radius:var(--r);background:var(--bg2);box-shadow:var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .snowcard canvas{display:block;image-rendering:pixelated;max-width:100%}
+/* v3.75 شكل دُفعة: المحادثة هي البداية، وشريط فوق (حرفك · سند · القايمة) */
+.nav.topbar{justify-content:space-between;align-items:center}
+.tb-b,.topbar .tb-me{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tb-b{background:var(--bg2);color:var(--fg);box-shadow:var(--shadow)}
+.tb-b .i{width:22px;height:22px}
+.topbar .tb-me{background:var(--accent);color:#fff;font-weight:700;font-size:18px;text-decoration:none}
+.topbar .tb-c{display:flex;align-items:flex-end;justify-content:center;width:64px;height:46px;border-radius:999px;background:var(--bg2);box-shadow:var(--shadow);overflow:hidden}
+.topbar .tb-c .char{margin-bottom:-4px}
+.mn-i{flex:none;width:30px;font-size:19px;text-align:center}
+.sheet .group button.row{width:100%;background:none;border:0;font:inherit;text-align:start;color:inherit}

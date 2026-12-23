@@ -61,7 +61,7 @@
   const BUILT_CARDS = builtinCards();
   function allCards() { return BUILT_CARDS.filter(c => !c.l || LESSONS[c.l]).concat((D().custom.cards || []).filter(c => S(c.s)).map(c => Object.assign({ custom: true }, c))); }
   const TYPE = { mcq: 'mcq', tf: 'tf', fill: 'fill', num: 'num' };
-  const BUILT_Q = []; BUILT.forEach(s => s.questions.forEach((q, i) => BUILT_Q.push({ id: s.id + ':' + (q.k || 'q' + i), s: s.id, l: q.l, type: TYPE[q.t], q: q.q, options: q.o, answer: q.a, accept: q.accept, tol: q.tol, explain: q.e, star: !!q.x, why: q.w || '', on: q.on, vars: q.v, keys: q.kw, fix: q.fix, ext: !!q.ext, tr: q.tr })));
+  const BUILT_Q = []; BUILT.forEach(s => s.questions.forEach((q, i) => BUILT_Q.push({ id: s.id + ':' + (q.k || 'q' + i), s: s.id, l: q.l, type: TYPE[q.t], q: q.q, options: q.o, answer: q.a, accept: q.accept, tol: q.tol, explain: q.e, roast: q.r, star: !!q.x, why: q.w || '', on: q.on, vars: q.v, keys: q.kw, fix: q.fix, ext: !!q.ext, tr: q.tr })));
   function allQuestions() { const tr = D() && D().track; return BUILT_Q.filter(q => (!q.l || LESSONS[q.l]) && (!q.tr || !tr || q.tr === tr)).concat((D().custom.questions || []).filter(q => S(q.s)).map(q => Object.assign({ custom: true }, q))); }
   const cardsOf = (sid, lid) => allCards().filter(c => (!sid || c.s === sid) && (!lid || c.l === lid));
   const questionsOf = (sid, lid) => allQuestions().filter(q => (!sid || q.s === sid) && (!lid || q.l === lid));
@@ -723,7 +723,9 @@
           $$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === correct) b.classList.add('ok'); else if (i === it.ans) b.classList.add('bad'); });
         } else { const f = $('#fillIn'); if (f) { f.value = it.ans; f.disabled = true; } }
         const right = q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
-        $('#fb').innerHTML = '<div class="feedback ' + (res.ok ? 'ok' : 'bad') + '"><b>' + (res.ok ? (res.close ? 'صح (فيه غلطة إملائية بسيطة)' : 'صح 👏') : 'غلط — الإجابة: ' + esc(right)) + '</b>' + explainHTML(q, !res.ok, false, q.type === 'mcq' && !res.ok ? it.ans : undefined) + '</div>';
+        /* 😹 القطة بتتريق لو غلط في سؤال سهل (q.roast)، وبعدها الشرح عادي */
+        const cat = !res.ok && q.roast ? '<div class="roast"><img src="icons/cat-laugh.jpg" alt="قطة بتضحك وبتشاور"><div><b>' + ['هههههه 😹', 'بجد؟ 😹', 'القطة مش قادرة 😹'][QZ.i % 3] + '</b><p>' + esc(q.roast) + '</p></div></div>' : '';
+        $('#fb').innerHTML = cat + '<div class="feedback ' + (res.ok ? 'ok' : 'bad') + '"><b>' + (res.ok ? (res.close ? 'صح (فيه غلطة إملائية بسيطة)' : 'صح 👏') : 'غلط — الإجابة: ' + esc(right)) + '</b>' + explainHTML(q, !res.ok, false, q.type === 'mcq' && !res.ok ? it.ans : undefined) + '</div>';
         bindExplain($('#fb'));
         $('#nav').innerHTML = '<button class="btn block" id="nextB">' + (QZ.i < QZ.qs.length - 1 ? 'السؤال اللي بعده' : 'النتيجة') + '</button>';
         $('#nextB').onclick = next; $('#nextB').focus({ preventScroll: true });

@@ -2065,3 +2065,13 @@ html.kb .ex-fab{display:none}
 .mzn-v{font-size:16px}.mzn-v.ok{color:#28a745}.mzn-v.bad{color:#e0245e}
 .mzn-s{font-size:13px;color:var(--label2,#8e8e93)}
 .mzn-lock{display:block;margin-top:6px;font-weight:700}
+
+/* ===== v3.73: القطة بتتريق لما تغلط في سؤال سهل (أسئلة القانون اللي عليها roast) ===== */
+.roast{display:flex;gap:12px;align-items:center;margin:10px 0 8px;padding:10px 12px;border-radius:18px;background:color-mix(in srgb,#ffcc00 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,#ffb300 35%,transparent);animation:rIn .55s cubic-bezier(.3,1.6,.5,1) both}
+.roast img{width:72px;height:72px;border-radius:16px;object-fit:cover;image-rendering:pixelated;flex:none;animation:rShake .5s ease-in-out .2s 3}
+.roast b{display:block;font-size:15px}
+.roast p{margin:3px 0 0;font-size:15px;line-height:1.75}
+@keyframes rIn{from{opacity:0;transform:scale(.85) translateY(8px)}}
+@keyframes rShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
+:root[data-motion=reduce] .roast,:root[data-motion=reduce] .roast img{animation:none}
+@media (prefers-reduced-motion:reduce){.roast,.roast img{animation:none}}

@@ -12,7 +12,8 @@
   const WORDS = ['بيفكر', 'بيراجع', 'بيقارن', 'بيرتّب', 'بيتأكد', 'بيدوّر', 'بيحسبها'];
   /** المراجعات النهائية لباقة 200 بس، والتسميع للمشتركين: غيرهم مايشوفوش الزرار أصلًا */
   const hid = h => { const S = self.Sub; return !!S && ((/^(#(final|finals|mock|model|marathon|journey)\b|try\/)/.test(h) && !S.vip()) || (/^#recite/.test(h) && !S.on())); };
-  const btn = (t, h) => hid(h) ? '' : '<a class="btn sm' + (h[0] === '#' ? '' : ' tint') + '" href="' + h + '">' + t + '</a>';
+  const clean = t => String(t).replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s]+/u, '');
+  const btn = (t, h) => hid(h) ? '' : '<a class="btn sm' + (h[0] === '#' ? '' : ' tint') + '" href="' + h + '">' + clean(t) + '</a>';
 
   /* ---------- المواد: شكل الامتحان والملغي (من كلام الدكاترة ومن الجروبين) ---------- */
   const SUBJ = [
@@ -252,7 +253,7 @@
       Char.act && Char.act(ch, 'think'); down(); App.chatStatus && App.chatStatus('سَنَد بيفكر…');
       Thinking.live(msg, steps, { quick: opts && opts.quick, tick: down }).then(secs => {
         App.chatStatus && App.chatStatus('');
-        const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).join('');
+        const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).filter(Boolean).slice(0, 2).join('');
         msg.insertAdjacentHTML('beforeend', '<div class="tk-ans">' + q.ans(s, t) + (go ? '<div class="acts">' + go + '</div>' : '') + '</div>');
         App.reveal && App.reveal(msg.querySelector('.tk-ans'));
         const follow = s ? NEXT(q.id, s) : [];

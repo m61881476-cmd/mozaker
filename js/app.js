@@ -975,6 +975,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     $('#tbMenu').onclick = () => App.openMenu({ chat: true });
     view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF"><div class="pill-in">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="كل الأسئلة"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>' : '') + '<input id="chatIn" placeholder="اكتب لسَنَد…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك"><button class="send" aria-label="إرسال" disabled><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 14.5V4M4.5 8.5L9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' + (App.Voice && App.Voice.can ? '<button type="button" class="mic-btn" id="micBtn" aria-label="كلّم سَنَد بصوتك"><span class="bars"><i></i><i></i><i></i><i></i></span></button>' : '') + '</form></div>');
     const box = $('#chatBox');
+    new MutationObserver(() => { const a = [...box.querySelectorAll('.bot-row .acts')]; a.forEach((x, i) => { x.hidden = i < a.length - 1 || !!(box.lastElementChild && box.lastElementChild.matches('.msg.me, .mst')); }); }).observe(box, { childList: true, subtree: true });
     const QK = App.think && App.think.quick ? App.think.quick() : null;
     const SN = App.Season && App.Season.chips ? App.Season.chips() : null;
     const sugg = SN ? SN : BUILT.length ? (QK ? QK.top.concat(['امتحني 5 أسئلة', 'ذاكرلي']) : ['ذاكرلي', 'امتحني 5 أسئلة', 'قسملي خطة']) : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
@@ -993,7 +994,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       App.chatDown();
       return { el, seen() { box.querySelectorAll('.mst').forEach(x => { if (x !== st && x.classList.contains('on')) x.remove(); }); st.classList.add('on'); st.querySelector('span').textContent = 'Seen'; } };
     }
-    const linksHTML = links => links.length ? '<div class="acts">' + links.map(a => '<a class="btn' + (a.wa ? ' wa' : '') + '" href="' + esc(a.href) + '"' + (/^https?:/.test(a.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a.label) + '</a>').join('') + '</div>' : '';
+    const linksHTML = links => links.length ? '<div class="acts">' + links.slice(0, 2).map(a => '<a class="btn' + (a.wa ? ' wa' : '') + '" href="' + esc(a.href) + '"' + (/^https?:/.test(a.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(String(a.label).replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s]+/u, '')) + '</a>').join('') + '</div>' : '';
     function addBot(text, acts = [], save = true, mood) {
       const links = acts.filter(a => a.href), says = acts.filter(a => a.say);
       const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">' + text + linksHTML(links) + '</div></div>');

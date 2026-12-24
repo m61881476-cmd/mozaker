@@ -2141,6 +2141,9 @@ html.kb .view.v-chat{padding:0}html.kb .v-chat .cmp{padding-bottom:8px}
 .msg.bot .acts .btn,.msg.bot .acts .btn.sm,.msg.bot .acts a.btn{display:inline-flex;width:auto;min-height:0;padding:8px 14px;border-radius:99px;background:var(--btn);color:var(--btn-ink);font-size:14.5px;font-weight:600;box-shadow:none;border:0}
 .msg.bot .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .msg.bot .mzn-case{background:none;box-shadow:none;padding:0;border:0;font-size:inherit}
+.msg.bot .acts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px;margin:10px -2px 0}.msg.bot .acts::-webkit-scrollbar{display:none}.msg.bot .acts[hidden]{display:none}
+.msg.bot .acts .btn,.msg.bot .acts .btn.sm,.msg.bot .acts .btn.tint,.msg.bot .acts a.btn{flex:none;white-space:nowrap;padding:7px 14px;font-size:14px;font-weight:600;background:var(--fill);color:var(--fg)}
+.msg.bot .acts .btn:first-child{background:var(--btn);color:var(--btn-ink)}
 /* المراجعة النهائية للقانون */
 .lf-tabs{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:14px;background:var(--fill2)}
 .lf-tabs a{flex:1;min-height:42px;display:grid;place-items:center;border-radius:11px;font-weight:600;font-size:15.5px;color:var(--fg2)}

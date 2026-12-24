@@ -46,6 +46,10 @@
     E.setSubjects(SUBJ);
   }
   App.refreshSubjects = refreshSubjects;
+  /* حاجة مش في المقرر أصلًا: ماتتقالش «موجودة في درس للمشتركين» */
+  const OUT = c => c && c.s === 'law' && /اوراق تجاريه/.test(E.bare(c.k)) ? { text: 'الأوراق التجارية (الكمبيالة والسند لأمر والشيك) ليست من مقرر القانون التجاري هذا الترم.', mood: 'nod' } : null;
+  /* مادة الامتحان الجاي (js/brief.js): سَنَد بيفضّلها لو السؤال ينفع لأكتر من مادة */
+  const curExamId = () => { try { const c = self.MZBrief && MZBrief.current(); return c && S(c.id) ? c.id : null; } catch (e) { return null; } };
   const SCN = { mid: 'ميدترم', final: 'فاينال', both: 'ميدترم وفاينال', all: 'كل المنهج' };
   const inSc = (lid, sc) => E.inScope(D().scope, lid, sc);
   const hasMid = sid => !!S(sid) && S(sid).lessons.some(l => inSc(l.id, 'mid'));
@@ -1187,9 +1191,10 @@
       const titleHit = l => E.tokenize(l.title).filter(w => w.length >= 4 && !/^(ال)?(فصل|درس|محاضره|اول|تاني|ثاني|تالت|ثالث|رابع|خامس|مقدمه|نهاييه|مراجعه)$/.test(w) && T.includes(w)).length;
       const bestOf = ls => ls.map(l => [titleHit(l), l]).filter(x => x[0]).sort((x, y) => y[0] - x[0]).map(x => x[1])[0];
       const byLesson = !p.subject && si.kind === 'teach' ? (bl => bl && S(bl.s))(bestOf([].concat(...rich.map(x => x.lessons.filter(l => l.id !== x.final))))) : null;
-      const d = D(), s = (p.subject && S(p.subject)) || byLesson || SUBJ.find(x => x.final) || SUBJ.find(x => questionsOf(x.id).length) || SUBJ[0];
+      const ce = !p.subject && !byLesson && curExamId() ? S(curExamId()) : null;
+      const d = D(), s = (p.subject && S(p.subject)) || byLesson || ce || SUBJ.find(x => x.final) || SUBJ.find(x => questionsOf(x.id).length) || SUBJ[0];
       if (!s) return null;
-      if (!p.subject && !byLesson && rich.length > 1 && si.kind !== 'draw') return { text: 'في أنهي مادة؟', acts: rich.map(x => ({ say: text.replace(/[؟?]\s*$/, '') + ' في ' + x.short, label: x.name })), mood: 'think' };
+      if (!p.subject && !byLesson && !ce && rich.length > 1 && si.kind !== 'draw') return { text: 'في أنهي مادة؟', acts: rich.map(x => ({ say: text.replace(/[؟?]\s*$/, '') + ' في ' + x.short, label: x.name })), mood: 'think' };
       if (si.kind === 'final') {
         if (!s.final) return null;
         return { text: 'يلا المراجعة النهائية بتاعة <b>' + esc(s.name) + '</b> 🏁<br>هنمشيها 5 خطوات: الملخص الشامل، الرسومات، ماراثون المتوقع ⭐، أسئلة الدكتور، وبعدين امتحان تجريبي. وأنا معاك في كل خطوة 💪', acts: [{ label: 'افتح المراجعة النهائية', href: '#final/' + s.id }, { label: '⭐ ماراثون المتوقع', href: '#marathon/' + s.id }], mood: 'happy' };
@@ -1229,14 +1234,15 @@
       if (lastC && /(س[ؤو]ال (عليها|عليه|علي ده|علي دي|على ده|على دي|تاني|كمان)|امتحني (فيها|فيه)|اختبرني (فيها|فيه)|اديني س[ؤو]ال)/.test(nt) && !E.findConcepts(CONCEPTS, text).length) return Brain.askQ(lastC, Brain.ctx.pq);
       if (lastC && /^(تاني|كمان|زياده|كمل|وبعدين|طب وبعدين)$/.test(nt)) { const kinds = ['example', 'mistake', 'why', 'how'].filter(k => ({ example: lastC.ex, mistake: lastC.err, why: lastC.why, how: lastC.how })[k]); const k = kinds[(Brain.ctx.n = (Brain.ctx.n || 0) + 1) % Math.max(1, kinds.length)]; if (k) return Brain.teach({ kind: k, c: lastC, level: 0 }); return Brain.askQ(lastC); }
       const si = E.studyIntent(text);
-      if (si) { const r0 = Brain.study(si, p, text); if (r0) return r0; }
+      /* «اشرحلي فصل الشريك» سؤال عن مفهوم، مش «اشرحلي الفصل» */
+      if (si && !(si.kind === 'teach' && si.ord == null && E.findConcepts(CONCEPTS, text).some(c => E.bare(c.k).length > 5))) { const r0 = Brain.study(si, p, text); if (r0) return r0; }
       let tt = E.norm(text); SUBJ.forEach(x => (x.rewrite || []).forEach(([from, to]) => from.forEach(ph => { tt = tt.split(E.norm(ph)).join(E.norm(to)); })));
       /* «صور الجزاء» / «اذكر خصائص…» / «خطوات…»: الرد بالقسم كله من الملخص مش بتعريف واحد */
       const lm = nt.match(/^(?:اذكر|عدد|عددلي|قولي|ايه|ما هي|اي|هي ايه)?\s*(?:هي\s+)?(انواع|صور|خصائص|خصايص|مراحل|عناصر|خطوات|وظائف|وظايف|اهداف|مكونات|شروط|مصادر|طرق|اشكال|مستويات|فروع|مميزات|عيوب)\s+\S/);
       if (lm) { const topic = nt.slice(nt.indexOf(lm[1]) + lm[1].length).split(' ').map(w => w.replace(/^(وال|بال|لل|ال)/, '').replace(/(ات|ه|ها)$/, '')).filter(w => w.length > 2); let best = null; SUBJ.forEach(x => x.lessons.forEach(l => { if (!l.summary) return; const r = E.bestSection(l.summary, text); if (!r) return; const h = E.norm(r.head); if (!topic.length || !topic.every(w => h.includes(w))) return; const sc = r.sc + (h.includes(lm[1]) ? 3 : 0); if (!best || sc > best.sc) best = { r, l, sc }; })); if (best) return { text: '<b>' + esc(best.r.head) + '</b> (من «' + esc(best.l.title) + '»):<br>' + esc(best.r.text).replace(/\n/g, '<br>') + (best.r.more ? '<br><small>…والباقي في الدرس 👇</small>' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + best.l.id + '?hl=' + encodeURIComponent(text) }, { label: 'امتحني فيه', href: '#quiz?l=' + best.l.id }], mood: 'happy' }; }
-      const tu = E.tutor(CONCEPTS, tt, Brain.ctx);
+      const tu = E.tutor(CONCEPTS, tt, Object.assign({}, Brain.ctx, { prefer: curExamId() }));
       /* سؤال شرح عن حاجة في درس مقفول ← قوله فين ومتعملش «جدول مذاكرة» بالغلط */
-      if (!tu && /^(يعني|اشرح|اشرحلي|فهمني|ايه هو|ايه هي|ايه هوا|ما هو|ما هي|عرف|تعريف|الفرق|ايه الفرق|ايه معني|معني)/.test(nt)) { const LC = [].concat(...SUBJ.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc = E.fuzzyConcepts(LC, text)[0] || E.findConcepts(LC, text)[0]; if (lc && LESSONS[lc.l] && !LESSONS[lc.l].summary) { const ll = LESSONS[lc.l]; return { text: '«<b>' + esc(lc.k) + '</b>» موجودة في درس «' + esc(ll.title) + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lc.l }], mood: 'think' }; } }
+      if (!tu && /^(يعني|اشرح|اشرحلي|فهمني|ايه هو|ايه هي|ايه هوا|ما هو|ما هي|عرف|تعريف|الفرق|ايه الفرق|ايه معني|معني)/.test(nt)) { const LC = [].concat(...SUBJ.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc = E.fuzzyConcepts(LC, text)[0] || E.findConcepts(LC, text)[0]; if (lc && OUT(lc)) return OUT(lc); if (lc && LESSONS[lc.l] && !LESSONS[lc.l].summary) { const ll = LESSONS[lc.l]; return { text: '«<b>' + esc(lc.k) + '</b>» موجودة في درس «' + esc(ll.title) + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lc.l }], mood: 'think' }; } }
       const soft = ['summary', 'unknown', 'open_subject', 'open'], hard = soft.concat(['tired', 'practice', 'calc', 'help']);
       const askDef = /^(يعني|اشرح|اشرحلي|فهمني|ايه هو|ايه هي|ما هو|ما هي|عرف|تعريف|ايه الفرق|الفرق بين|ايه معني|معني)\s/.test(nt);
       if (tu && (askDef || soft.includes(p.intent) || (tu.strong && hard.includes(p.intent) && !(p.intent === 'calc' && (p.numbers || []).length >= 2)))) return Brain.teach(tu);
@@ -1312,6 +1318,7 @@
           const q = p.query || p.text;
           const res = E.search(searchDocs().filter(x => x.kind !== 'note'), q, 3);
           const LC = [].concat(...SUBJ.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc1 = E.findConcepts(LC, text)[0], lc2 = E.fuzzyConcepts(LC, text)[0], lockedC = lc2 && (!lc1 || E.norm(lc2.k).length > E.norm(lc1.k).length + 2) ? lc2 : lc1;
+          if (lockedC && OUT(lockedC)) return OUT(lockedC);
           if (lockedC) { const ll = LESSONS[lockedC.l]; return { text: '«<b>' + esc(lockedC.k) + '</b>» موجودة في درس «' + esc(ll ? ll.title : '') + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lockedC.l }], mood: 'think' }; }
           if (!res.length) return { text: pick(['دي مش عارفها لسه 😅', 'مش متأكد منها، ومش عايز أقولك حاجة غلط 🙏', 'السؤال ده لسه ماتدربتش عليه 😅']) + '<br>لو سؤال في المادة ابعتهولنا على واتساب وهيرد عليك. ولو عايز حاجة من المنهج جرّب: «يعني إيه المضاعف؟»، «ذاكرلي الفصل الأول»، «امتحني 10 أسئلة».', acts: [{ label: 'ابعت السؤال', href: self.Sub ? Sub.wa('السلام عليكم، سَنَد ماعرفش يرد على السؤال ده:\n' + text) : '#', wa: 1 }, { say: 'مساعدة' }], mood: 'think' };
           const top = res[0].doc;

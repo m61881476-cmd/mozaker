@@ -49,9 +49,11 @@
   /** السؤال ده عن مفهوم قانون معروف بالاسم؟ (المحكمة بتسيبه للشرح العادي عشان ماتردش برد قريب بس مش هو) */
   /** السؤال عن مفهوم من مادة تانية بالاسم ومفيش مفهوم قانون فيه: المحكمة ماتردش */
   App.otherHit = t => { try { const f = E.findConcepts(CONCEPTS, t); return f.some(c => c.s && c.s !== 'law' && E.bare(c.k).trim().length >= 6) && !App.lawHit(t); } catch (e) { return false; } };
+  /** فيه مفهوم واضح للسؤال ده؟ (المحكمة بتسيب الشرح العادي يرد) */
+  App.hasConcept = t => { try { return !!E.tutor(CONCEPTS, t, { prefer: curExamId() }); } catch (e) { return false; } };
   App.lawHit = t => { try { return E.findConcepts(CONCEPTS, t).some(c => (c.s === 'law' || (LESSONS[c.l] && LESSONS[c.l].s === 'law')) && E.bare(c.k).trim().length >= 5); } catch (e) { return false; } };
   /* حاجة مش في المقرر أصلًا: ماتتقالش «موجودة في درس للمشتركين» */
-  const OUT = c => c && c.s === 'law' && /اوراق تجاريه/.test(E.bare(c.k)) ? { text: 'الأوراق التجارية (الكمبيالة والسند لأمر والشيك) ليست من مقرر القانون التجاري هذا الترم.', mood: 'nod' } : null;
+  const OUT = c => c && c.s === 'law' && /(اوراق تجاريه|عقود تجاريه)/.test(E.bare(c.k)) ? { text: /عقود/.test(E.bare(c.k)) ? 'العقود التجارية (كعقد البيع التجاري) ليست من مقرر القانون التجاري هذا الترم.' : 'الأوراق التجارية (الكمبيالة والسند لأمر والشيك) ليست من مقرر القانون التجاري هذا الترم.', mood: 'nod' } : null;
   /* مادة الامتحان الجاي (js/brief.js): سَنَد بيفضّلها لو السؤال ينفع لأكتر من مادة */
   const curExamId = () => { try { const c = self.MZBrief && MZBrief.current(); return c && S(c.id) ? c.id : null; } catch (e) { return null; } };
   const SCN = { mid: 'ميدترم', final: 'فاينال', both: 'ميدترم وفاينال', all: 'كل المنهج' };
@@ -1274,6 +1276,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       const nt = E.norm(text);
       if (Brain.ctx.pq && (/^(اجابتي|إجابتي)/.test(nt) || nt.split(' ').length <= 4)) { const a = Brain.answerQ(text); if (a) return a; }
       const me = Brain.who(nt); if (me) return me;
+      if (/^(تصبح|تصبحي|تصبحوا) (علي|على) خير|^(باي|بايباي|باي باي|مع السلامه|سلام|اشوفك بكره|نتكلم بكره)( يا سند)?$/.test(nt)) return { text: 'وإنت من أهله 🤍 نام كويس، والمخ بيثبّت اللي ذاكرته وإنت نايم. بكرة نكمّل.', mood: 'happy' };
       const lastC = Brain.ctx.last && CONCEPTS.find(x => x.k === Brain.ctx.last);
       if (lastC && /(س[ؤو]ال (عليها|عليه|علي ده|علي دي|على ده|على دي|تاني|كمان)|امتحني (فيها|فيه)|اختبرني (فيها|فيه)|اديني س[ؤو]ال)/.test(nt) && !E.findConcepts(CONCEPTS, text).length) return Brain.askQ(lastC, Brain.ctx.pq);
       if (lastC && /^(تاني|كمان|زياده|كمل|وبعدين|طب وبعدين)$/.test(nt)) { const kinds = ['example', 'mistake', 'why', 'how'].filter(k => ({ example: lastC.ex, mistake: lastC.err, why: lastC.why, how: lastC.how })[k]); const k = kinds[(Brain.ctx.n = (Brain.ctx.n || 0) + 1) % Math.max(1, kinds.length)]; if (k) return Brain.teach({ kind: k, c: lastC, level: 0 }); return Brain.askQ(lastC); }
@@ -1289,7 +1292,9 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       if (!tu && /^(يعني|اشرح|اشرحلي|فهمني|ايه هو|ايه هي|ايه هوا|ما هو|ما هي|عرف|تعريف|الفرق|ايه الفرق|ايه معني|معني)/.test(nt)) { const LC = [].concat(...SUBJ.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc = E.fuzzyConcepts(LC, text)[0] || E.findConcepts(LC, text)[0]; if (lc && OUT(lc)) return OUT(lc); if (lc && LESSONS[lc.l] && !LESSONS[lc.l].summary) { const ll = LESSONS[lc.l]; return { text: '«<b>' + esc(lc.k) + '</b>» موجودة في درس «' + esc(ll.title) + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lc.l }], mood: 'think' }; } }
       const soft = ['summary', 'unknown', 'open_subject', 'open'], hard = soft.concat(['tired', 'practice', 'calc', 'help']);
       const askDef = /^(يعني|اشرح|اشرحلي|فهمني|ايه هو|ايه هي|ما هو|ما هي|عرف|تعريف|ايه الفرق|الفرق بين|ايه معني|معني)\s/.test(nt);
-      if (tu && (askDef || soft.includes(p.intent) || (tu.strong && hard.includes(p.intent) && !(p.intent === 'calc' && (p.numbers || []).length >= 2)))) return Brain.teach(tu);
+      /* سؤال فيه مفهوم واضح بالاسم (زي «لو الشريك مات الشركة بتعمل ايه»): الشرح أولى من «أقدر أعمل إيه» */
+      const named = tu && tu.c && E.bare(tu.c.k).trim().length >= 8 && p.intent === 'help' && nt.split(' ').length >= 4;
+      if (tu && (named || askDef || soft.includes(p.intent) || (tu.strong && hard.includes(p.intent) && !(p.intent === 'calc' && (p.numbers || []).length >= 2)))) return Brain.teach(tu);
       const sname = s ? s.name : '';
       switch (p.intent) {
         case 'greet': return { text: greeting() + ' يا ' + esc(nick(d) || 'صاحبي') + '! ' + homeBubble(), mood: 'happy' };
@@ -1360,7 +1365,10 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
         // fallthrough → بحث
         case 'summary': default: {
           const q = p.query || p.text;
-          const res = E.search(searchDocs().filter(x => x.kind !== 'note'), q, 3);
+          const all = searchDocs().filter(x => x.kind !== 'note'), ce = curExamId(), sOf = x => x.l ? x.l.s : x.c ? (LESSONS[x.c.l] || {}).s : null;
+          let res = E.search(all, q, 3);
+          /* مادة الامتحان الجاي الأول لو فيها حاجة قريبة */
+          if (ce) { const mine = E.search(all.filter(x => sOf(x) === ce), q, 3); if (mine.length && (!res.length || mine[0].score >= res[0].score * 0.6)) res = mine; }
           const LC = [].concat(...SUBJ.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc1 = E.findConcepts(LC, text)[0], lc2 = E.fuzzyConcepts(LC, text)[0], lockedC = lc2 && (!lc1 || E.norm(lc2.k).length > E.norm(lc1.k).length + 2) ? lc2 : lc1;
           if (lockedC && OUT(lockedC)) return OUT(lockedC);
           if (lockedC) { const ll = LESSONS[lockedC.l]; return { text: '«<b>' + esc(lockedC.k) + '</b>» موجودة في درس «' + esc(ll ? ll.title : '') + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lockedC.l }], mood: 'think' }; }

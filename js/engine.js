@@ -380,12 +380,14 @@
   }
   function askKind(text) { const t = norm(text); for (const [k, re] of ASK) if (re.test(t)) return k; return null; }
   /** المعلّم: يفهم السؤال على أنهي مفهوم وبأنهي زاوية (تعريف/ليه/إزاي/مثال/فرق/مش فاهم)، ويفتكر آخر موضوع */
+  const STOPW = new Set(['يعني', 'ايه', 'اي', 'ما', 'هو', 'هي', 'هوه', 'اشرح', 'اشرحلي', 'اشرحلى', 'فهمني', 'عرف', 'تعريف', 'في', 'فى', 'من', 'علي', 'عن', 'ولا', 'لا', 'يبقي', 'بيبقي', 'فرق', 'بين', 'امتي', 'كام', 'ليه', 'ازاي', 'هل', 'ده', 'دي', 'لو', 'عشان', 'انا', 'مش', 'بالظبط', 'خالص', 'طيب', 'بقي', 'قولي', 'عايز', 'اعرف', 'ممكن', 'لي', 'معني', 'مفهوم', 'يا', 'سند', 'تبقي', 'كده', 'اوي', 'حاجه'].map(w => bare(w).trim()));
   const JUNK = new Set(['الفرق', 'الحديث', 'مثال', 'تعريف', 'ملاحظه', 'الاجابه', 'الحل'].map(w => bare(w).trim()));
   function tutor(concepts, text, ctx) {
     ctx = ctx || {};
-    text = String(text || '').replace(/^\s*(عرّف|عرف)\s+(?=\S)/, 'تعريف '); /* «عرف الشركة» = عرّف، مش «العرف» */
+    text = String(text || '').replace(/^\s*(عرّف|عرف)\s+(?=\S)/, ''); /* «عرف الشركة» = عرّف، مش «العرف» */
     text = text.replace(/\s+(في|فى)\s+(ال)?قانون (ال)?تجاري\s*[؟?]?\s*$/, ' ');
-    text = text.replace(/(امتحان|ماده|مذاكره|منهج|مراجعه) (ال)?قانون( (ال)?تجاري)?/g, '$1'); /* «امتحان القانون» اسم المادة */ /* «… في القانون التجاري» اسم المادة، مش «القانون» بمعنى المعادلة */
+    text = text.replace(/(امتحان|ماده|مذاكره|منهج|مراجعه) (ال)?قانون( (ال)?تجاري)?/g, '$1');
+    text = text.replace(/\s(في|فى|ف)\s(ال)?قانون( (ال)?تجاري)?(?=\s|$|[؟?])/g, ' '); /* «امتحان القانون» اسم المادة */ /* «… في القانون التجاري» اسم المادة، مش «القانون» بمعنى المعادلة */
     const kind = askKind(text), words = norm(text).split(' ').length;
     let found = findConcepts(concepts, text); const fz = fuzzyConcepts(concepts, text), blen = c => c ? bare(c.k).length : 0;
     const T0 = ' ' + bare(text) + ' ', hit = c => Math.max(0, ...[c.k].concat(c.alt || []).map(n => bare(n).trim()).filter(n => n && T0.includes(' ' + n + ' ')).map(n => n.length));
@@ -396,6 +398,12 @@
     if (ctx.prefer && found.length && found[0].s !== ctx.prefer) { const mine = findConcepts((concepts || []).filter(c => c.s === ctx.prefer), text).filter(c => !JUNK.has(bare(c.k).trim()))[0]; if (mine && hit(mine) >= hit(found[0])) found = [mine].concat(found.filter(c => c !== mine)); }
     /* سؤال عن حاجة واحدة: المفهوم اللي اسمه واخد أكبر حتة من السؤال هو المقصود (مش أول كلمة) */
     if (kind !== 'diff' && found.length > 1) { const h0 = found.map(hit); const i = h0.indexOf(Math.max(...h0)); if (i > 0 && h0[i] > h0[0] && !(ctx.prefer && found[0].s === ctx.prefer && found[i].s !== ctx.prefer && h0[0] >= 5)) found = [found[i]].concat(found.filter((_, j) => j !== i)); }
+    /* الثقة: لو المفهوم اللي لقيناه مغطي حتة صغيرة من السؤال، يبقى مش هو المقصود. نسيبه والبحث يكمّل أو نقول مش متأكد، أحسن من إجابة غلط بثقة */
+    if (found.length && kind !== 'diff') {
+      const cw = bare(text).trim().split(/\s+/).filter(w => w && !STOPW.has(w)), cl = cw.join(' ').length;
+      const ok = c => !(c.auto || (ctx.prefer && c.s && c.s !== ctx.prefer)) || (hit(c) || bare(c.k).trim().length) / cl >= 0.45; /* بيتطبق على المفاهيم الأوتوماتيك ومفاهيم المواد التانية بس */
+      if (cl >= 8) found = found.filter(ok);
+    }
     const byKey = k => (concepts || []).find(c => c.k === k);
     if (kind === 'diff' && found.length >= 2) return { kind: 'diff', c: found[0], c2: found[1], strong: true };
     const selfDiff = c => /(فرق|تفرق)/.test(bare([c.k].concat(c.alt || []).join(' ')));

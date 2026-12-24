@@ -195,11 +195,16 @@
 
   const safe = f => function () { try { return f.apply(null, arguments); } catch (e) { return null; } };
   /* سَنَد بيرد عادي: من غير أسماء موديلات ولا كروت إطلاق ولا شارات. اللي فاضل: أسئلة محكمة القانون لباقة 200 */
+  const E0 = t => (self.Engine ? self.Engine.norm(t) : String(t));
   function court(text) {
     if (cur() !== 'law' || !(self.Mizan && self.Mizan.ready())) return null;
     if (App.otherHit && App.otherHit(text)) return null;
     if (App.lawHit && App.lawHit(text) && !/(قضيه|قضية|حاله عمليه|حالة عملية|المحكمه|المحكمة|فخ|فخاخ)/.test(text)) return null;
-    const r = self.Mizan.reply(text, mstate(), { paid: paid(), track: D() && D().track });
+    const st0 = mstate();
+    /* موضوع عادي من المقرر: لو الشرح العادي عنده مفهوم واضح، هو اللي يرد (المحكمة للقضايا والفخاخ والأرقام وشكل الامتحان والمقالي) */
+    const nt = E0(text);
+    if (st0.case == null && !/(قضيه|قضايا|المحكمه|فخ|فخاخ|ارقام|شكل الامتحان|نظام الامتحان|مقال|اكتب|نموذجي|كامل)/.test(nt) && App.hasConcept && App.hasConcept(text)) return null;
+    const r = self.Mizan.reply(text, st0, { paid: paid(), track: D() && D().track });
     try { Store.save(); } catch (e) { /* */ }
     return r && r.kind !== 'none' ? { text: r.html, acts: (r.follow || []).map(s => ({ say: s })), mood: r.mood || 'nod' } : null;
   }

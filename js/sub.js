@@ -78,7 +78,7 @@
   }
   /** مشتركين 200 من قبل فصل المفاتيح: مفتاحهم القديم بيفتح الدروس بس. بنجيب مفتاحهم الجديد من نفس اسمهم من غير ما يعملوا حاجة */
   async function upgradeKey(L0) {
-    for (const ph of ['mz-gate', 'I love you']) { const v = await License.tryVanity(ph, L0.name, KEYS.vanity, KEYS.vsalt); if (v && v.plan === 'vip') return License.b64u.dec(v.K); }
+    for (const ph of ['mz-gate', 'I love you', 'mz-up']) { const v = await License.tryVanity(ph, L0.name, KEYS.vanity, KEYS.vsalt); if (v && v.plan === 'vip') return License.b64u.dec(v.K); }
     return null;
   }
   const MSG = {
@@ -120,7 +120,9 @@
         if (!r.ok) return { ok: false, msg: MSG[r.reason] || MSG.format, reason: r.reason };
         if ((LS.get('mz:revoked', []) || []).includes(r.serial)) return { ok: false, msg: 'الكود ده اتلغى. كلّمنا على واتساب.' };
         const sp = SPECIAL[r.serial] || {};
-        await store(r.K, { kind: 'code', code: License.extract(text), name, plan: r.plan, exp: r.exp ? r.exp.getTime() : null, serial: r.serial, who: sp.who, label: sp.label, at: Date.now() });
+const lo = { kind: 'code', code: License.extract(text), name, plan: r.plan, exp: r.exp ? r.exp.getTime() : null, serial: r.serial, who: sp.who, label: sp.label, at: Date.now() };
+        /* كود 200 قديم: المفتاح اللي جواه بيفتح الدروس بس، فبنجيب الجديد من الاسم */
+        try { await store(r.K, lo); } catch (e) { const K2 = e.message === 'tier' && await upgradeKey(lo); if (!K2) throw e; await store(K2, lo); }
         return { ok: true, plan: r.plan, who: sp.who };
       }
       const v = await License.tryVanity(text, name, KEYS.vanity, KEYS.vsalt);
@@ -244,7 +246,7 @@
       const L = LS.get('mz:lic', null), P = (LS.get('mz:profiles', []) || [])[0];
       const nm = (L && L.name) || (P && P.name) || '؟';
       const yr = LS.get('mz:year', 2) === 1 ? ' · سنة أولى' : ' · سنة تانية';
-      self.MZTrack.once(nm, (Sub.on() ? (L && L.plan === 'vip' ? 'باقة 200' : 'باقة 99') : 'مجاني') + yr);
+      self.MZTrack.once(nm, (Sub.on() ? (L && L.plan === 'vip' ? (Sub.vip() ? 'باقة 200' : 'باقة 200 · محتاج تجديد') : 'باقة 99') : 'مجاني') + yr);
     } catch (e) { /* مفيش */ }
   }, 4000);
 

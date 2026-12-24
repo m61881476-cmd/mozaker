@@ -52,6 +52,8 @@ async function makeVanities(kt, kv, vsalt) {
   const add = (phrase, name, d) => { const id = L.normPhrase(phrase) + '|' + L.normPhrase(name); if (seen.has(id)) return; seen.add(id); jobs.push([phrase, name, Object.assign({ K: d.plan === 'vip' ? kv : kt }, d)]); };
   for (const g of PRIV.members || []) for (const n of g.names) add(g.phrase, n, g.data);
   for (const st of readStudents()) for (const n of [studentKey(st.name)].concat(st.alt || [])) add(st.code, n, { plan: st.plan, who: 'st', label: L.firstName(st.name) + (st.plan === 'vip' ? ' ⭐' : ''), exp: st.exp || null });
+  /* «mz-up»: أسامي دخلت بكود خاص ومش موجودة في الدخول بالاسم. بيستخدمها البرنامج لوحده يجدّد مفتاح باقة 200 القديم (js/sub.js) */
+  for (const [ph, n, d] of jobs.slice()) if (d.plan === 'vip' && ph !== 'mz-gate' && ph !== 'I love you' && !seen.has(L.normPhrase('mz-gate') + '|' + L.normPhrase(n))) add('mz-up', n, d);
   const out = []; for (let i = 0; i < jobs.length; i += 8) out.push(...await Promise.all(jobs.slice(i, i + 8).map(j => L.makeVanity(j[0], j[1], j[2], vsalt))));
   return out.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 }

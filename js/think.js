@@ -10,7 +10,9 @@
   const reduced = () => !!(self.Pal && Pal.reduced && Pal.reduced());
   const wait = ms => new Promise(r => setTimeout(r, reduced() ? ms * 0.25 : ms));
   const WORDS = ['بيفكر', 'بيراجع', 'بيقارن', 'بيرتّب', 'بيتأكد', 'بيدوّر', 'بيحسبها'];
-  const btn = (t, h) => '<a class="btn sm' + (h[0] === '#' ? '' : ' tint') + '" href="' + h + '">' + t + '</a>';
+  /** المراجعات النهائية لباقة 200 بس، والتسميع للمشتركين: غيرهم مايشوفوش الزرار أصلًا */
+  const hid = h => { const S = self.Sub; return !!S && ((/^(#(final|finals|mock|model|marathon|journey)\b|try\/)/.test(h) && !S.vip()) || (/^#recite/.test(h) && !S.on())); };
+  const btn = (t, h) => hid(h) ? '' : '<a class="btn sm' + (h[0] === '#' ? '' : ' tint') + '" href="' + h + '">' + t + '</a>';
 
   /* ---------- المواد: شكل الامتحان والملغي (من كلام الدكاترة ومن الجروبين) ---------- */
   const SUBJ = [

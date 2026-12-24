@@ -954,7 +954,7 @@
     haptic && haptic();
     const it = (href, ic, t, sub) => '<a class="row tap" href="' + href + '" data-mn><span class="mn-i">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + icon('chev', 'chev') + '</a>';
     const body = '<div class="group">' + it('#review', '🗂️', 'المراجعة', 'البطاقات المستحقة') + it('#plan', '📅', 'الجدول', 'الامتحانات والخطة والمؤقت') + it('#stats', '📈', 'تقدمي') + it('#search', '🔍', 'دوّر في الملخصات') + '</div>'
-      + '<div class="group">' + (App.WhatsNew && App.WhatsNew.pending().length ? '<button class="row tap" data-mnnew><span class="mn-i">✨</span><span class="tx"><b>الجديد</b></span></button>' : '') + it('#subscribe', '🎟️', 'الاشتراك') + it('#settings', '⚙️', 'الإعدادات') + (chat ? '<button class="row tap" data-mnclr><span class="mn-i">🗑️</span><span class="tx"><b style="color:var(--red)">امسح المحادثة</b></span></button>' : '') + '</div>';
+      + '<div class="group">' + (App.WhatsNew && App.WhatsNew.pending().length ? '<button class="row tap" data-mnnew><span class="mn-i">✨</span><span class="tx"><b>الجديد</b></span></button>' : '') + it('#subscribe', '🎟️', 'الاشتراك') + it('#usage', '⏳', 'الاستخدام', 'رسايل سَنَد النهارده') + it('#settings', '⚙️', 'الإعدادات') + (chat ? '<button class="row tap" data-mnclr><span class="mn-i">🗑️</span><span class="tx"><b style="color:var(--red)">امسح المحادثة</b></span></button>' : '') + '</div>';
     const sh = U.sheet({ title: 'القايمة', body });
     const root = sh && (sh.el || sh.root || document.querySelector('.sheet.on'));
     const close = () => { try { sh.close ? sh.close(false) : null; } catch (e) {} };
@@ -981,7 +981,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     box.style.setProperty('--nm', JSON.stringify(String(d.charName || 'سَنَد')));
     setFollow(null);
     const grid = () => { if (!QK || d.chat.length) return; $('#sugg').hidden = true; box.insertAdjacentHTML('beforeend', '<div class="qgrid">' + QK.grid.slice(0, 4).map(g => '<button class="qcard2" data-say="' + esc(g[1]) + '"><span>' + g[0] + '</span><b>' + esc(g[1]) + '</b></button>').join('') + '</div>'); };
-    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { const sh = App.Season && App.Season.hello && App.Season.hello(); if (sh) { addBot(sh, [], false); return; } addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else { d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); const lb = d.chat.slice().reverse().find(m => m.who === 'bot'); setFollow(lb ? lb.follow || (lb.acts || []).filter(a => a.say).map(a => a.say) : null); } };
+    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { const th = App.Tone && App.Tone.hello(); if (th) { addBot(th, [], false); return; } const sh = App.Season && App.Season.hello && App.Season.hello(); if (sh) { addBot(sh, [], false); return; } addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else { d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); const lb = d.chat.slice().reverse().find(m => m.who === 'bot'); setFollow(lb ? lb.follow || (lb.acts || []).filter(a => a.say).map(a => a.say) : null); } };
     /* رسالتك بتطلع من خانة الكتابة لليمين، وتحتها «Sending…» وبعدين «Seen» بنقطة برتقاني */
     function addMe(text, save = true) {
       if (!save) { box.insertAdjacentHTML('beforeend', '<div class="msg me">' + esc(text) + '</div>'); return null; }
@@ -1015,6 +1015,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     /* الرسالة اللي تتبعت وهو بيرد بتستنى دورها ومتضيعش */
     const Q = []; let busy = false;
     const say = (text, fromVoice) => new Promise(res => {
+      if (App.Usage && !App.Usage.take()) { App.Usage.block(); if (fromVoice && App.Voice) { App.Voice.stop(); toast('رسايلك النهارده خلصت', 'info'); } return res(null); }
       const g = box.querySelector('.qgrid'); if (g) { g.remove(); $('#sugg').hidden = false; }
       Q.push({ text, me: addMe(text), res, fromVoice }); pump();
     });
@@ -1033,11 +1034,12 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     async function turn({ text: raw, me, fromVoice }) {
       const text = about(raw);
       await sleep(reduced() ? 0 : 650); if (me) me.seen();
-      const call = !!(fromVoice && App.Voice && App.Voice.on());
-      const quick = r => { const stop = typing(); return sleep(call ? 600 : 850).then(() => { stop(); const row = addBot(r.text, r.acts || [], true, r.mood); return { html: r.speak || r.text, el: row.querySelector('.msg') }; }); };
+      const call = !!(fromVoice && App.Voice && App.Voice.on()), tone = r => (App.Tone ? App.Tone.wrap(r, raw) : r);
+      const quick = r0 => { const r = tone(r0), stop = typing(); return sleep(call ? 600 : 850).then(() => { stop(); const row = addBot(r.text, r.acts || [], true, r.mood); return { html: r.speak || r.text, el: row.querySelector('.msg') }; }); };
       const down = () => App.chatDown();
       /* رد معاه خطوات تفكير: «بيفكر» زي دُفعة، وبعدها الإجابة */
-      const thinkReply = async r => {
+      const thinkReply = async r0 => {
+        const r = tone(r0);
         const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"></div></div>'); box.appendChild(row);
         const msg = row.querySelector('.msg'), ch = row.querySelector('.char'); Char.act(ch, 'think'); down();
         const secs = await App.Thinking.live(msg, r.think, { quick: call, tick: down });
@@ -1056,14 +1058,16 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);
       const pv = App.Voice && App.Voice.privacy(text); if (pv) return quick(pv);
       const own = (mod, opts) => new Promise(done => {
+        const tn = App.Tone && App.Tone.pre(); if (tn) addBot(tn);
         let fin = false, html = ''; const end = () => { if (fin) return; fin = true; clearInterval(iv); const last = box.lastElementChild, el = last && (last.querySelector('.tk-ans') || last.querySelector('.msg')); done({ html, el }); };
         mod.run(text, box, (h, follow) => { d.chat.push({ who: 'bot', text: h, follow, t: now() }); Store.save(); html = h; if (follow) setFollow(follow); setTimeout(end, 30); }, opts);
         const iv = setInterval(() => { if (!mod.busy) setTimeout(end, 60); }, 400);
       });
       if (App.think && App.think.match(text)) return own(App.think, { quick: call });
       if (App.cook && App.cook.match(text)) { const stop = typing(); await sleep(reduced() ? 0 : 550); stop(); return own(App.cook); }
-      const r = Brain.reply(text);
-      if (r.think && App.Thinking) return thinkReply(r);
+      const rb = Brain.reply(text);
+      if (rb.think && App.Thinking) return thinkReply(rb);
+      const r = tone(rb);
       const stop = typing();
       const wait = Math.max(call ? 600 : 800, Math.min(1600, 420 + String(r.text).replace(/<[^>]+>/g, '').length * 2.2)) + Math.random() * 250;
       await sleep(reduced() ? 150 : wait); stop();
@@ -1072,12 +1076,13 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       return { html: r.text, el: row.querySelector('.msg') };
     }
     renderAll();
+    if (App.Usage) App.Usage.bar();
     const inp = $('#chatIn'), sendB = $('#chatF .send');
     /* أي حتة في الكبسولة بتفتح الكتابة، وزرار الإرسال مابيقفلش الكيبورد */
     $('.cmp .pill-in').addEventListener('click', e => { if (!e.target.closest('button')) inp.focus(); });
     sendB.addEventListener('pointerdown', e => e.preventDefault()); sendB.addEventListener('mousedown', e => e.preventDefault());
     inp.oninput = () => { sendB.disabled = !inp.value.trim(); };
-    $('#chatF').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; sendB.disabled = true; say(v); };
+    $('#chatF').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; if (App.Usage && !App.Usage.can()) return App.Usage.block(); inp.value = ''; sendB.disabled = true; say(v); };
     const qb = $('#qkBtn'); if (qb) qb.onclick = () => { haptic(); App.think.quickSheet(t => say(t)); };
     /* المكالمة الصوتية: الرد بيتكتب ويتقري في نفس الوقت */
     const mic = $('#micBtn');

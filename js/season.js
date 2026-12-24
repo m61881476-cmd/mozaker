@@ -196,17 +196,20 @@
   const safe = f => function () { try { return f.apply(null, arguments); } catch (e) { return null; } };
   /* سَنَد بيرد عادي: من غير أسماء موديلات ولا كروت إطلاق ولا شارات. اللي فاضل: أسئلة محكمة القانون لباقة 200 */
   const E0 = t => (self.Engine ? self.Engine.norm(t) : String(t));
+  /* محكمة القانون (باقة 200): بترد بس على اللي بيطلبها بالاسم (قضية، فخاخ، أرقام، شكل الامتحان، مقالي)،
+     أو على إجابة قضية مفتوحة، أو لما السؤال برا المقرر. أي سؤال عادي عن موضوع بيروح للشرح العادي،
+     عشان المحكمة كانت بتلقط كلمة زي «تاجر» وترد بتعريف عام مش هو المطلوب. */
+  const ASKS = /(قضيه|قضايا|المحكمه|محكمه القانون|حاله عمليه|اديني حاله|هات حاله|اختبرني|فخ|فخاخ|الارقام|ارقام مهمه|شكل الامتحان|نظام الامتحان|الاسئله العشره|العشر اسئله|مقال|اكتب|نموذجي|كامل|تجاري ولا مدني|تجاري والا مدني|مدني ولا تجاري)/;
   function court(text) {
     if (cur() !== 'law' || !(self.Mizan && self.Mizan.ready())) return null;
-    if (App.otherHit && App.otherHit(text)) return null;
-    if (App.lawHit && App.lawHit(text) && !/(قضيه|قضية|حاله عمليه|حالة عملية|المحكمه|المحكمة|فخ|فخاخ)/.test(text)) return null;
-    const st0 = mstate();
-    /* موضوع عادي من المقرر: لو الشرح العادي عنده مفهوم واضح، هو اللي يرد (المحكمة للقضايا والفخاخ والأرقام وشكل الامتحان والمقالي) */
-    const nt = E0(text);
-    if (st0.case == null && !/(قضيه|قضايا|المحكمه|فخ|فخاخ|ارقام|شكل الامتحان|نظام الامتحان|مقال|اكتب|نموذجي|كامل)/.test(nt) && App.hasConcept && App.hasConcept(text)) return null;
+    const st0 = mstate(), nt = E0(text);
+    const open = st0.case != null, asked = ASKS.test(nt);
     const r = self.Mizan.reply(text, st0, { paid: paid(), track: D() && D().track });
+    if (!r || r.kind === 'none') return null;
+    const keep = open || asked || (r.kind === 'out' && !/الانتساب/.test(r.html)); /* «مقرر على الانتساب بس» من المحكمة مش أكيد للتعريف الأساسي، فالشرح العادي يرد */
+    if (!keep) return null;
     try { Store.save(); } catch (e) { /* */ }
-    return r && r.kind !== 'none' ? { text: r.html, acts: (r.follow || []).map(s => ({ say: s })), mood: r.mood || 'nod' } : null;
+    return { text: r.html, acts: (r.follow || []).map(s => ({ say: s })), mood: r.mood || 'nod' };
   }
   App.Season = { cur: safe(cur), handle: safe(court) };
 })();

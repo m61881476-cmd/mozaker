@@ -387,11 +387,14 @@
     text = String(text || '').replace(/^\s*(عرّف|عرف)\s+(?=\S)/, ''); /* «عرف الشركة» = عرّف، مش «العرف» */
     text = text.replace(/\s+(في|فى)\s+(ال)?قانون (ال)?تجاري\s*[؟?]?\s*$/, ' ');
     text = text.replace(/(امتحان|ماده|مذاكره|منهج|مراجعه|اذاكر|نذاكر|ذاكر|ذاكرلي) (ال)?قانون( (ال)?تجاري)?/g, '$1');
-    text = text.replace(/\s(في|فى|ف)\s(ال)?قانون( (ال)?تجاري)?(?=\s|$|[؟?])/g, ' '); /* «امتحان القانون» اسم المادة */ /* «… في القانون التجاري» اسم المادة، مش «القانون» بمعنى المعادلة */
+    text = text.replace(/\s(في|فى|ف)\s(ال)?قانون( (ال)?تجاري)?(?=\s|$|[؟?])/g, ' ');
+    text = text.replace(/\s(في|فى)\s(ال)?(اقتصاد( الكلي)?|تسويق|احصاء|محاسبه|انتاج|اداره الانتاج)(?=\s|$|[؟?])/g, ' '); /* «… في الاقتصاد» اسم مادة */ /* «امتحان القانون» اسم المادة */ /* «… في القانون التجاري» اسم المادة، مش «القانون» بمعنى المعادلة */
     const kind = askKind(text), words = norm(text).split(' ').length;
     let found = findConcepts(concepts, text); const fz = fuzzyConcepts(concepts, text), blen = c => c ? bare(c.k).length : 0;
     const T0 = ' ' + bare(text) + ' ', hit = c => Math.max(0, ...[c.k].concat(c.alt || []).map(n => bare(n).trim()).filter(n => n && T0.includes(' ' + n + ' ')).map(n => n.length));
-    if (fz.length && bare(fz[0].k).trim().length > Math.max(0, ...found.map(hit)) + 2 && !found.includes(fz[0])) found = [fz[0]].concat(found);
+    /* التقريب (غلطة إملائية) بيكسب بس لو كل كلمات اسم المفهوم موجودة تقريبًا في السؤال، ومش مجرد كلمة شبهها */
+    const fzOk = c => { const T = bare(text).trim().split(/\s+/), ws = bare(c.k).trim().split(/\s+/).filter(w => w.length >= 3); return ws.length && ws.every(w => T.some(t => t === w || (Math.abs(t.length - w.length) <= 1 && lev(t, w) <= (w.length >= 5 ? 1 : 0)))); };
+    if (fz.length && fzOk(fz[0]) && bare(fz[0].k).trim().length > Math.max(0, ...found.map(hit)) + 2 && !found.includes(fz[0])) found = [fz[0]].concat(found);
     /* مفاهيم كلمة واحدة عامة (زي «الفرق» من عنوان جدول) مش مفاهيم */
     found = found.filter(c => !JUNK.has(bare(c.k).trim()));
     /* مادة الامتحان الجاي ليها الأولوية لو المفهوم بتاعها قد التاني في الطول */
@@ -401,7 +404,7 @@
     /* الثقة: لو المفهوم اللي لقيناه مغطي حتة صغيرة من السؤال، يبقى مش هو المقصود. نسيبه والبحث يكمّل أو نقول مش متأكد، أحسن من إجابة غلط بثقة */
     if (found.length && kind !== 'diff') {
       const cw = bare(text).trim().split(/\s+/).filter(w => w && !STOPW.has(w)), cl = cw.join(' ').length;
-      const ok = c => !(c.auto || (ctx.prefer && c.s && c.s !== ctx.prefer)) || (hit(c) || bare(c.k).trim().length) / cl >= 0.45; /* بيتطبق على المفاهيم الأوتوماتيك ومفاهيم المواد التانية بس */
+      const ok = c => !(c.auto || (ctx.prefer && c.s && c.s !== ctx.prefer)) || (hit(c) || bare(c.k).trim().length) / cl >= 0.6; /* بيتطبق على المفاهيم الأوتوماتيك ومفاهيم المواد التانية بس */
       if (cl >= 8) found = found.filter(ok);
     }
     const byKey = k => (concepts || []).find(c => c.k === k);

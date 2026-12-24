@@ -53,7 +53,7 @@
   App.hasConcept = t => { try { return !!E.tutor(CONCEPTS, t, { prefer: curExamId() }); } catch (e) { return false; } };
   App.lawHit = t => { try { return E.findConcepts(CONCEPTS, t).some(c => (c.s === 'law' || (LESSONS[c.l] && LESSONS[c.l].s === 'law')) && E.bare(c.k).trim().length >= 5); } catch (e) { return false; } };
   /* حاجة مش في المقرر أصلًا: ماتتقالش «موجودة في درس للمشتركين» */
-  const OUT = c => c && c.s === 'law' && /(اوراق تجاريه|عقود تجاريه)/.test(E.bare(c.k)) ? { text: /عقود/.test(E.bare(c.k)) ? 'العقود التجارية (كعقد البيع التجاري) ليست من مقرر القانون التجاري هذا الترم.' : 'الأوراق التجارية (الكمبيالة والسند لأمر والشيك) ليست من مقرر القانون التجاري هذا الترم.', mood: 'nod' } : null;
+  const OUT = c => c && c.s === 'law' && /(اوراق تجاريه|عقود تجاريه|دفاتر تجاريه)/.test(E.bare(c.k)) ? { text: /دفاتر/.test(E.bare(c.k)) ? 'الدفاتر التجارية والسجل التجاري مش مقررين على الانتظام، ومقررين على الانتساب بس.' : /عقود/.test(E.bare(c.k)) ? 'العقود التجارية (كعقد البيع التجاري) ليست من مقرر القانون التجاري هذا الترم.' : 'الأوراق التجارية (الكمبيالة والسند لأمر والشيك) ليست من مقرر القانون التجاري هذا الترم.', mood: 'nod' } : null;
   /* مادة الامتحان الجاي (js/brief.js): سَنَد بيفضّلها لو السؤال ينفع لأكتر من مادة */
   const curExamId = () => { try { const c = self.MZBrief && MZBrief.current(); return c && S(c.id) ? c.id : null; } catch (e) { return null; } };
   const SCN = { mid: 'ميدترم', final: 'فاينال', both: 'ميدترم وفاينال', all: 'كل المنهج' };
@@ -1276,6 +1276,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       const nt = E.norm(text);
       if (Brain.ctx.pq && (/^(اجابتي|إجابتي)/.test(nt) || nt.split(' ').length <= 4)) { const a = Brain.answerQ(text); if (a) return a; }
       const me = Brain.who(nt); if (me) return me;
+      if (/^(انت|إنت|هو انت) (بتعرف|تعرف|عارف) (كل|اي) حاجه/.test(nt)) return { text: 'لأ 🙂 أنا مش شات عام بيعرف كل حاجة. أنا متدرب على منهجك بس: الملخصات والأسئلة والامتحانات. ولو سألتني في حاجة مش متأكد منها، هقولك بصراحة إني مش متأكد بدل ما أقولك حاجة غلط.', mood: 'nod' };
       if (/^(تصبح|تصبحي|تصبحوا) (علي|على) خير|^(باي|بايباي|باي باي|مع السلامه|سلام|اشوفك بكره|نتكلم بكره)( يا سند)?$/.test(nt)) return { text: 'وإنت من أهله 🤍 نام كويس، والمخ بيثبّت اللي ذاكرته وإنت نايم. بكرة نكمّل.', mood: 'happy' };
       const lastC = Brain.ctx.last && CONCEPTS.find(x => x.k === Brain.ctx.last);
       if (lastC && /(س[ؤو]ال (عليها|عليه|علي ده|علي دي|على ده|على دي|تاني|كمان)|امتحني (فيها|فيه)|اختبرني (فيها|فيه)|اديني س[ؤو]ال)/.test(nt) && !E.findConcepts(CONCEPTS, text).length) return Brain.askQ(lastC, Brain.ctx.pq);
@@ -1376,6 +1377,12 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
           const top = res[0].doc;
           if (top.kind === 'card') return { text: '<b>' + esc(top.c.front) + '</b><br>' + esc(top.c.back) + (res[1] && res[1].doc.kind === 'lesson' ? '' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.c.l + '?hl=' + encodeURIComponent(q) }] };
           const bs = E.bestSection(top.l.summary, q);
+          /* الثقة: الجزء اللي لقيناه لازم يغطي أغلب كلام السؤال، وإلا نقول بصراحة إننا مش متأكدين ونوري أقرب درس */
+          const cover = (() => { const STOP = /^(يعني|ايه|اي|ما|هو|هي|في|من|علي|عن|ولا|لا|يبقي|بيبقي|لو|ده|دي|اللي|انا|مش|هل|ممكن|عشان|بتاع|بتاعه|بتاعي|كده|طيب|بقي|امتي|كام|ليه|ازاي|بالظبط|اوي|خالص)$/;
+            const w = E.norm(q).split(' ').map(x => x.replace(/^(وال|بال|لل|ال|و)(?=..)/, '')).filter(x => x.length >= 3 && !STOP.test(x));
+            if (!w.length || !bs) return 1; const T = E.norm((bs.head || '') + ' ' + bs.text + ' ' + top.l.title);
+            return w.filter(x => T.includes(x) || T.includes(x.slice(0, -1))).length / w.length; })();
+          if (bs && cover < 0.6) return { text: 'مش متأكد إني فاهم سؤالك صح 🤔 ومش عايز أقولك حاجة غلط.<br>الأقرب له في درس «<b>' + esc(top.l.title) + '</b>». ممكن تكتبه بكلمات تانية، أو تفتح الدرس.', acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.l.id + '?hl=' + encodeURIComponent(q) }], mood: 'think' };
           if (bs) return { text: 'ده اللي في <b>' + esc(top.l.title) + '</b>' + (bs.head ? ' — «' + esc(bs.head) + '»' : '') + ':<br>' + esc(bs.text).replace(/\n/g, '<br>') + (bs.more ? '<br><small>…والباقي في الدرس 👇</small>' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.l.id + '?hl=' + encodeURIComponent(q) }, { label: 'اشرحهولي على البورد', href: '#board/' + top.l.id }] };
           return { text: 'لقيت ده في <b>' + esc(top.l.title) + '</b>:<br>' + esc(E.snippet(top.text.replace(/[#*|>`]/g, ''), q, 220)), acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.l.id + '?hl=' + encodeURIComponent(q) }].concat(res[1] ? [{ label: res[1].doc.kind === 'lesson' ? res[1].doc.title : 'نتائج أكتر', href: '#search?q=' + encodeURIComponent(q) }] : []) };
         }

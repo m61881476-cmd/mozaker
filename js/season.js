@@ -10,7 +10,7 @@
 
   /* ================= المواد ================= */
   const MODELS = {
-    law: { name: 'سَنَد المحامي', ic: '⚖️', c2: '#af52de', desc: 'للقانون التجاري والمسائل القانونية وامتحان القانون', first: { t: 'احكم في أول قضية', say: 'قضية من المحكمة' }, chips: ['قضية من المحكمة', 'يعني إيه الاحتراف؟', 'الشخصية الاعتبارية', 'شكل الامتحان', 'الفخاخ'] },
+    law: { name: 'سَنَد المحامي', ic: '⚖️', c2: '#af52de', desc: 'للقانون التجاري والمسائل القانونية وامتحان القانون', first: { t: 'افتح المراجعة النهائية', href: '#final/law' }, chips: ['شكل الامتحان', 'يعني إيه الاحتراف؟', 'الشخصية الاعتبارية', 'الأرقام', 'الفخاخ'] },
     mkt: { ic: '📣', c2: '#ff2d55', first: { t: 'ابدأ مراجعة التسويق', href: '#subject/mkt' }, chips: ['ذاكرلي التسويق', 'امتحني 10 أسئلة', 'إيه أهم الأسئلة المتوقعة؟'] },
     stat: { ic: '📊', c2: '#30b0c7', first: { t: 'ابدأ مراجعة الإحصاء', href: '#subject/stat' }, chips: ['احسب الوسط ل 4 8 15 16 23 42', 'ذاكرلي الإحصاء', 'امتحني 10 أسئلة'] },
     eco: { ic: '📈', c2: '#007aff', first: { t: 'ابدأ مراجعة الاقتصاد', href: '#subject/eco' }, chips: ['ذاكرلي الاقتصاد', 'امتحني 10 أسئلة', 'إيه أهم الأسئلة المتوقعة؟'] }
@@ -126,7 +126,7 @@
     if (id === 'law' && self.Mizan && self.Mizan.ready()) {
       r = self.Mizan.reply(text, mstate(), { paid: paid(), track: D() && D().track });
       try { Store.save(); } catch (e) { /* */ }
-      if (r && r.kind !== 'none') return { text: r.html, think: steps(r), acts: (r.follow || []).map(s => ({ say: s })), mood: r.mood || 'nod' };
+      if (r && r.kind !== 'none') return { text: r.html, think: steps(r), acts: (r.follow || []).filter(s => !/محكمة|قضية/.test(s)).map(s => ({ say: s })), mood: r.mood || 'nod' };
     }
     const o = id === 'law' && otherSubject(text, id); if (o) return redirect(o, id);
     /* المحكمة مالقتش، بس «سند بيفكر» عنده الرد (شكل الامتحان، الملغي، أهم حاجة): نسيبه يرد */
@@ -136,7 +136,7 @@
   function hello() {
     const id = cur(), m = MODELS[id]; if (!m) return null;
     const nm = name();
-    if (id === 'law') return 'أهلًا' + (nm ? ' يا ' + esc(nm) : '') + '! أنا <b>' + esc(full(m)) + '</b> ⚖️، نسخة سَنَد المتخصصة ' + esc(m.desc) + '.<br>بجاوب من المقرر بس: القاعدة، ومثال من الحياة، وإزاي تكتبها في المقالي. ولو عايز تتمرن، قولّي «قضية من المحكمة».';
+    if (id === 'law') return 'أهلًا' + (nm ? ' يا ' + esc(nm) : '') + '! أنا <b>' + esc(full(m)) + '</b> ⚖️ اسألني في أي حتة من القانون التجاري، وهجاوبك من المقرر بس.';
     return 'أهلًا' + (nm ? ' يا ' + esc(nm) : '') + '! أنا <b>سَنَد</b> 👋 الجاي امتحان <b>' + SUBN[id] + '</b>. اسألني في أي حتة من المنهج.';
   }
   const chips = () => { const m = MODELS[cur()]; return m ? m.chips : null; };
@@ -146,7 +146,7 @@
     const k = daysTo(id), nm = name() ? ' يا ' + esc(name()) : '';
     if (k <= 0) return 'امتحان <b>' + SUBN[id] + '</b> النهارده الساعة 10! مراجعة خفيفة وبس' + nm + '، وإنت قدها 💪';
     if (k === 1) return 'بكرة امتحان <b>' + SUBN[id] + '</b>. راجع غلطاتك والمقالي، ونام بدري 🌙';
-    return '<b>' + m.ic + ' ' + esc(full(m)) + '</b> معاك' + nm + '. امتحان ' + SUBN[id] + ' بعد <b>' + (k === 2 ? 'يومين' : k + ' أيام') + '</b>. ' + (id === 'law' ? 'قولّي «قضية من المحكمة» ونبدأ.' : 'يلا خطوة النهارده.');
+    return '<b>' + m.ic + ' ' + esc(full(m)) + '</b> معاك' + nm + '. امتحان ' + SUBN[id] + ' بعد <b>' + (k === 2 ? 'يومين' : k + ' أيام') + '</b>. ' + 'يلا خطوة النهارده.';
   }
 
   const safe = f => function () { try { return f.apply(null, arguments); } catch (e) { return null; } };
@@ -161,7 +161,7 @@
     if (r.name === 'chat') { const c = view.querySelector('#chatBox'); if (c && !view.querySelector('.sn-chip')) c.insertAdjacentHTML('beforebegin', chipHTML(id)); }
     if ((r.name === 'home' || r.name === 'chat') && App.sanadDress) setTimeout(() => view.querySelectorAll('.char').forEach(c => { if (!c.closest('.pal')) App.sanadDress(c, id); }), 90);
     view.querySelectorAll('[data-sn-open]').forEach(b => b.onclick = e => { e.preventDefault(); haptic && haptic(); open(b.dataset.snOpen, { replay: 1 }); });
-    view.querySelectorAll('[data-sn-go]').forEach(b => b.onclick = e => { e.preventDefault(); const m = MODELS[b.dataset.snGo]; if (!m) return; if (m.first.href && App.S && App.S(m.first.href.split('/')[1])) location.hash = m.first.href; else { App.pendingSay = m.chips[0]; Router.go('chat'); } });
+    view.querySelectorAll('[data-sn-go]').forEach(b => b.onclick = e => { e.preventDefault(); const m = MODELS[b.dataset.snGo]; if (!m) return; if (m.first.href) location.hash = m.first.href; else { App.pendingSay = m.chips[0]; Router.go('chat'); } });
   };
 
   /* الكارت: مرة واحدة عند كل تبديل، أول ما الشاشة تفضى. وبيتقلب لوحده الساعة 12 حتى لو التطبيق مفتوح */

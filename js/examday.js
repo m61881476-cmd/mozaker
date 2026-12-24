@@ -74,7 +74,7 @@
       const li = (a, b) => T.slice(a, b).map((x, i) => '<li>' + esc(x) + '</li>').join('');
       return { think: [['بفتح أسئلة المقالي', ['4 من الكتاب الأول', '6 من الكتاب التاني']], ['برتّبهم زي الخطة', []]],
         text: '✍️ <b>مقالي القانون حتمًا من الأسئلة العشرة دول</b> (كلام الدكتور):<div class="tu"><b>الكتاب الأول</b><ol class="tk-ol">' + li(0, 4) + '</ol></div><div class="tu"><b>الكتاب التاني</b><ol class="tk-ol">' + li(4, 10) + '</ol></div><div class="note mt">اكتب <b>العناوين المرقّمة</b> الأول، واحفظ <b>المادة 505 مدني</b> بنصها. الإجابات النموذجية في المراجعة النهائية، و«سمّعلي» بيقولك نسيت إيه.</div>',
-        acts: [{ label: '🎤 سمّعلي', href: '#recite/law' }, { label: '🏁 الإجابات النموذجية', href: '#lesson/lw9' }, { label: '⚖️ محكمة القانون', href: 'try/law-court.html' }] };
+        acts: [{ label: '🎤 سمّعلي', href: '#recite/law' }, { label: '🏁 الإجابات النموذجية', href: '#lesson/lw9' }, { label: '📋 الخطة', href: '#final/law?tab=plan' }] };
     }
     if (!st.mode) return null;
 

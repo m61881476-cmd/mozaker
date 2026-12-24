@@ -224,12 +224,12 @@
   /* غرفة امتحان الإنتاج (try/prod-hub.html): كارت واحد بيظهر في الرئيسية وصفحة المادة والمراجعات النهائية، للباقتين ولكل الناس، لحد يوم الامتحان */
   App.prodCard = () => now() >= Date.parse('2026-12-22T12:00:00+02:00') ? '' : '<a class="card tap prio mb" href="try/prod-hub.html"><span class="prio-tag">🔥 أولوية · امتحان الإنتاج ' + (today() === '2026-12-22' ? 'النهارده' : today() === '2026-12-21' ? 'بكرة' : 'التلات') + '</span><b>غرفة امتحان الإنتاج 🏭</b><span class="note">عد تنازلي، و3 امتحانات بالشرح (المتوقع 2027، وامتحان 2023 الحقيقي، والمحاكاة)، وكروت القوانين، وفخاخ الدكتور</span><span class="prio-go">ادخل ←</span></a>';
   /* محاكاة القانون 2027 لحد يوم الامتحان (26/12): كل شعبة تشوف نسختها. الانتساب يظهر للانتساب بس، والانتظام لأي حد تاني */
-  /* محكمة القانون (try/law-court.html) مكان غرفة الإنتاج لحد يوم الامتحان (26/12): للمشتركين بس. غير المشترك بيشوف كارت مقفول بيوديه للاشتراك */
+  /* كارت المراجعة النهائية للقانون مكان غرفة الإنتاج لحد يوم الامتحان (26/12): للمشتركين بس. غير المشترك بيشوف كارت مقفول بيوديه للاشتراك */
   App.lawCard = () => {
     if (today() > '2026-12-26') return '';
     const ext = D() && D().track === 'ext', when = today() === '2026-12-26' ? 'النهارده' : today() === '2026-12-25' ? 'بكرة' : 'السبت';
-    if (!(self.Sub && Sub.vip && Sub.vip())) return !Sub.on() ? '' : '<a class="card tap prio mb" href="#finals"><span class="prio-tag">🔒 الباقة الكاملة · امتحان القانون ' + when + '</span><b>محكمة القانون ⚖️</b><span class="note">المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها، والمحاكاة بنسختين. كلها جوه الاشتراك.</span><span class="prio-go">اشترك وافتحها ←</span></a>';
-    return '<a class="card tap prio mb courtcard" href="try/law-court.html?t=' + (ext ? 'ext' : 'reg') + '"><span class="prio-tag">⚖️ سَنَد المحامي في انتظارك · امتحان القانون ' + when + '</span><b>محكمة القانون</b><span class="note">المراجعة النهائية الكاملة، والخطة كاملة لحد السبت' + (ext ? '، والأرقام والفخاخ، ومحاكاة الانتساب (50 صح وغلط + 50 اختيار)' : '، والمقالي العشرة بإجاباتها النموذجية، ومحاكاة الانتظام') + '</span><span class="prio-go">ادخل المحكمة ←</span></a>';
+    if (!(self.Sub && Sub.vip && Sub.vip())) return !Sub.on() ? '' : '<a class="card tap prio mb" href="#finals"><span class="prio-tag">🔒 الباقة الكاملة · امتحان القانون ' + when + '</span><b>المراجعة النهائية للقانون</b><span class="note">الملخص، والامتحان زي الورقة، والخطة لحد السبت. كلها جوه الباقة الكاملة.</span><span class="prio-go">اشترك وافتحها ←</span></a>';
+    return '<a class="card tap prio mb courtcard" href="#final/law"><span class="prio-tag">⚖️ امتحان القانون ' + when + '</span><b>المراجعة النهائية</b><span class="note">الملخص، والامتحان زي الورقة' + (ext ? ' (50 صح وغلط + 50 اختيار)' : ' (50 اختيار + مقاليين)') + '، والخطة لحد السبت.</span><span class="prio-go">افتحها ←</span></a>';
   };
   /* أرقام اللي متاح على الجهاز ده، لشاشة الشكر (js/thanks.js) */
   App.hubCard = () => App.prodCard() || App.lawCard();
@@ -963,6 +963,8 @@
     const c = (root || document).querySelector('[data-mnclr]'); if (c) c.onclick = () => { close(); setTimeout(() => { const b = $('#clr'); if (b) b.click(); }, 250); };
   };
   /** ينزل لآخر المحادثة (الرسايل بس اللي بتتحرك، والخانة ثابتة) */
+  /** سطر الحالة تحت سَنَد فوق، وحلقة نور حواليه وهو شغال */
+  App.chatStatus = t => { const n = document.getElementById('tbName'); if (!n) return; n.classList.toggle('live', !!t); let st = document.getElementById('tbSt'); if (!t) { if (st) st.remove(); return; } if (!st) { st = document.createElement('span'); st.id = 'tbSt'; st.className = 'tb-st'; n.after(st); } st.innerHTML = '<i></i><em>' + esc(t) + '</em>'; };
   App.chatDown = (smooth = true) => { const b = $('#chatBox'); if (b) requestAnimationFrame(() => b.scrollTo({ top: b.scrollHeight, behavior: smooth && document.documentElement.dataset.motion !== 'reduce' ? 'smooth' : 'auto' })); };
   Router.on('chat', view => {
     const d = D(); view.classList.add('v-chat');
@@ -980,7 +982,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     const setFollow = list => { const el = $('#sugg'), L = list && list.length ? list : sugg; el.innerHTML = L.map((s, i) => '<button class="chip" style="--ri:' + i + '" data-say="' + esc(s) + '">' + esc(s) + '</button>').join(''); el.scrollLeft = 0; el.classList.remove('qfl'); void el.offsetWidth; el.classList.add('qfl'); };
     box.style.setProperty('--nm', JSON.stringify(String(d.charName || 'سَنَد')));
     setFollow(null);
-    const grid = () => { if (!QK || d.chat.length) return; $('#sugg').hidden = true; box.insertAdjacentHTML('beforeend', '<div class="qgrid">' + QK.grid.slice(0, 4).map(g => '<button class="qcard2" data-say="' + esc(g[1]) + '"><span>' + g[0] + '</span><b>' + esc(g[1]) + '</b></button>').join('') + '</div>'); };
+    const grid = () => { return; $('#sugg').hidden = true; box.insertAdjacentHTML('beforeend', '<div class="qgrid">' + QK.grid.slice(0, 4).map(g => '<button class="qcard2" data-say="' + esc(g[1]) + '"><span>' + g[0] + '</span><b>' + esc(g[1]) + '</b></button>').join('') + '</div>'); };
     const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { const th = App.Tone && App.Tone.hello(); if (th) { addBot(th, [], false); return; } const sh = App.Season && App.Season.hello && App.Season.hello(); if (sh) { addBot(sh, [], false); return; } addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else { d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); const lb = d.chat.slice().reverse().find(m => m.who === 'bot'); setFollow(lb ? lb.follow || (lb.acts || []).filter(a => a.say).map(a => a.say) : null); } };
     /* رسالتك بتطلع من خانة الكتابة لليمين، وتحتها «Sending…» وبعدين «Seen» بنقطة برتقاني */
     function addMe(text, save = true) {
@@ -1005,12 +1007,13 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     const LINES = (App.Voice && App.Voice.LINES) || ['سند بيفكر…'];
     const sleep = ms => new Promise(r => setTimeout(r, ms)), reduced = () => document.documentElement.dataset.motion === 'reduce';
     function typing() {
+      App.chatStatus('سَنَد بيكتب…');
       const el = U.el('<div class="bot-row typing-row">' + Char.html('', 34) + '<div class="msg bot typing" aria-label="سند بيكتب"><span class="tdots"><i></i><i></i><i></i></span><span class="tline"></span></div></div>');
       box.appendChild(el); const ln = el.querySelector('.tline'); let k = 0;
       const put = () => { ln.textContent = LINES[k++ % LINES.length]; ln.classList.remove('in'); void ln.offsetWidth; ln.classList.add('in'); if (App.Voice && App.Voice.ui) { App.Voice.ui.line = ln.textContent; App.Voice.draw(); } };
       put(); const tm = setInterval(put, 800);
       App.chatDown();
-      return () => { clearInterval(tm); el.remove(); if (App.Voice && App.Voice.ui) App.Voice.ui.line = ''; };
+      return () => { clearInterval(tm); el.remove(); App.chatStatus(''); if (App.Voice && App.Voice.ui) App.Voice.ui.line = ''; };
     }
     /* الرسالة اللي تتبعت وهو بيرد بتستنى دورها ومتضيعش */
     const Q = []; let busy = false;
@@ -1041,8 +1044,8 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       const thinkReply = async r0 => {
         const r = tone(r0);
         const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"></div></div>'); box.appendChild(row);
-        const msg = row.querySelector('.msg'), ch = row.querySelector('.char'); Char.act(ch, 'think'); down();
-        const secs = await App.Thinking.live(msg, r.think, { quick: call, tick: down });
+        const msg = row.querySelector('.msg'), ch = row.querySelector('.char'); Char.act(ch, 'think'); down(); App.chatStatus('سَنَد بيفكر…');
+        const secs = await App.Thinking.live(msg, r.think, { quick: call, tick: down }); App.chatStatus('');
         const links = (r.acts || []).filter(a => a.href), says = (r.acts || []).filter(a => a.say).map(a => a.say);
         msg.insertAdjacentHTML('beforeend', '<div class="tk-ans">' + r.text + linksHTML(links) + '</div>');
         const ans = msg.querySelector('.tk-ans'); App.reveal(ans);

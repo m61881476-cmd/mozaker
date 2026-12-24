@@ -124,6 +124,8 @@
   });
   /* قسم «المراجعات النهائية»: مراجعة كل مادة + النماذج النهائية (مقفولة: لسه بتجهز) */
   Router.on('finals', view => {
+    /* الامتحان الجاي قانون: على المراجعة على طول */
+    { const x = self.MZBrief && MZBrief.current(); if (x && x.id === 'law' && self.Sub && Sub.vip() && App.S('law') && App.S('law').final) return Router.go('final/law', { replace: true }); }
     header(view, 'المراجعات النهائية');
     /* المراجعات النهائية للـ VIP بس */
     if (self.Sub && !Sub.vip()) { view.insertAdjacentHTML('beforeend', (App.trialCard ? App.trialCard() : '') + (App.hubCard ? App.hubCard() : '') + (App.mockCard ? App.SUBJ.map(s => App.mockCard(s)).join('') : '') + Sub.vipWallHTML('المراجعات النهائية للـ VIP بس', 'المراجعة الشاملة لكل مادة، وماراثون الأسئلة المتوقعة، والنماذج النهائية (100 سؤال لكل مادة) كلهم في باقة VIP ⭐')); return; }

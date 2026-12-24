@@ -196,7 +196,7 @@
     if (bye && Date.now() - bye < 36e5) return 'شطور يا ' + n + '! 💙 كده كفاية النهارده، ارتاح. السلسلة اتحفظت 🔥 وأشوفك بكرة نكمّل خطوة.';
     const sn = App.Season && App.Season.nudge && App.Season.nudge(); if (sn) return sn;
     const away = Object.keys(d.days).length ? E.daysBetween(new Date(Object.keys(d.days).sort().pop()), new Date()) : 0;
-    if (ex) { const left = E.daysBetween(new Date(), new Date(ex.date)), s = S(ex.subject); if (left >= 0 && left <= 7) return left === 0 ? 'امتحان <b>' + esc(s ? s.short : '') + '</b> النهارده! مراجعة خفيفة وبس، وإنت قدها 💪' : 'فاضل <b>' + left + (left === 1 ? ' يوم' : ' أيام') + '</b> على امتحان ' + esc(s ? s.short : '') + '. كل خطوة دلوقتي بتفرق 🎯'; }
+    if (ex) { const left = E.daysBetween(new Date(), new Date(ex.date)), s = S(ex.subject); if (left >= 0 && left <= 7) return left === 0 ? 'امتحان <b>' + esc(s ? s.short : '') + '</b> النهارده! مراجعة خفيفة وبس، وإنت قدها 💪' : 'فاضل <b>' + (left === 1 ? 'يوم واحد' : left === 2 ? 'يومين' : left + ' أيام') + '</b> على امتحان ' + esc(s ? s.short : '') + '. كل خطوة دلوقتي بتفرق 🎯'; }
     if (away >= 3) return 'وحشتني يا ' + n + '! 💙 مش مهم اللي فات. نبدأ بحاجة خفيفة، <b>5 دقايق بس</b>؟';
     if (mins >= (d.settings.goal || 30)) return 'خلصت هدف النهارده 👏 أي حاجة زيادة دي بونص، ولو تعبت ارتاح، إنت عملت اللي عليك.';
     if (st >= 2) return 'سلسلة <b>' + st + ' أيام</b> ورا بعض 🔥 خطوة واحدة النهارده وتفضل شغالة.';

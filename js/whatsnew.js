@@ -77,8 +77,6 @@
   const go = d => { const n = Math.max(0, Math.min(list.length - 1, k + d)); if (n !== k) { k = n; hap(); page(); } };
 
   function show() {
-    /* إعلان «عائلة سَنَد» أهم: مانفتحش أخبار قديمة قبله أو وراه في نفس الزيارة */
-    try { if (document.querySelector('.fm-root') || (App.Family && App.Family.pending()) || (App.Season && App.Season.due && App.Season.due()) || sessionStorage.getItem('mz:introNow')) return; } catch (e) { /* */ }
     if (el || document.hidden || document.querySelector('.ln-root')) return; /* شيت الإطلاق الكبير الأول */
     list = pending(); if (!list.length) return; k = 0;
     el = document.createElement('div'); el.className = 'wn';
@@ -102,30 +100,6 @@
     sh.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(1); else if (e.key === 'ArrowRight') go(-1); });
   }
 
-  /* بيظهر أول ما الرئيسية تترسم، وكمان لما ترجع للتطبيق بعد ما كان في الخلفية */
-  let shown = false;
-  const prev = App.afterRender;
-  App.afterRender = (view, r) => {
-    if (prev) prev(view, r);
-    if (r && (r.name === 'home' || r.name === 'chat') && !shown) { shown = true; setTimeout(show, 900); }
-  };
-  let hid = 0;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { hid = Date.now(); return; }
-    if (hid && Date.now() - hid > 60e3 && Router && Router.cur && (Router.cur.name === 'home' || Router.cur.name === 'chat')) setTimeout(show, 600);
-  });
+  /* مابيطلعش لوحده (كان بيغطّي المحادثة والطالب بيكتب). بيتفتح من القايمة ← «الجديد» */
   App.WhatsNew = { show, pending, ITEMS };
-  App.afterLaunch = () => { if (Router && Router.cur && (Router.cur.name === 'home' || Router.cur.name === 'chat')) show(); };
-})();
-
-/* الكيبورد: أول ما تدوس على خانة كتابة بنخفي الشريط اللي تحت (html.kb) عشان الشاشة ماتتنططش، ونرجّعه لما تخلص */
-(function () {
-  'use strict';
-  const typing = el => el && (el.isContentEditable || (el.tagName === 'TEXTAREA') || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color)$/i.test(el.type)));
-  const root = document.documentElement;
-  document.addEventListener('focusin', e => { if (typing(e.target)) root.classList.add('kb'); });
-  document.addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) root.classList.remove('kb'); }, 120));
-  /* أندرويد ساعات بيقفل الكيبورد بزرار الرجوع والخانة لسه عليها التركيز: نعرف من مقاس الشاشة */
-  const vv = window.visualViewport; let top = 0;
-  if (vv) vv.addEventListener('resize', () => { top = Math.max(top, vv.height); if (root.classList.contains('kb') && vv.height > top * 0.9) { const a = document.activeElement; if (typing(a)) a.blur(); } });
 })();

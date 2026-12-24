@@ -41,7 +41,7 @@
       sessionStorage.setItem('mz:gname', shown || name);
       if (vip) sessionStorage.setItem('mz:gate', JSON.stringify({ name, code: PHRASE }));
     } catch (e) {}
-    location.replace(location.pathname + '#home'); location.reload();
+    location.replace(location.pathname + '#chat'); location.reload();
   };
   const go = async () => {
     const name = inp.value.trim(); if (!name) { inp.focus(); return; }

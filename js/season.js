@@ -223,7 +223,7 @@
   };
 
   /* الكارت: مرة واحدة عند كل تبديل، أول ما الشاشة تفضى. وبيتقلب لوحده الساعة 12 حتى لو التطبيق مفتوح */
-  const busy = () => document.querySelector('.fm-root, .ln-root, .nag, .thx-ov, .sn-root, .sheet, .lock, .tour, .wn-sheet, .award-pop, .qb-ov');
+  const busy = () => (document.activeElement && document.activeElement.id === 'chatIn') || document.querySelector('.fm-root, .ln-root, .nag, .thx-ov, .sn-root, .sheet, .lock, .tour, .wn-sheet, .award-pop, .qb-ov');
   let last = '', forced = false;
   function tick() {
     if (!D()) return;

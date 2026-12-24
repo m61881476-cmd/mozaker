@@ -404,7 +404,7 @@
       const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot cook"><div class="cook-h">🍳 <b>Let\'s cook يا اسطى!</b></div><div class="cook-think">بفكّر في الخطة<span class="dots"><i></i><i></i><i></i></span></div><ol class="cook-l"></ol><div class="bar cook-bar"><i style="width:0"></i></div><div class="cook-end"></div></div></div>');
       box.appendChild(row);
       const ol = $('.cook-l', row), bar = $('.cook-bar i', row), think = $('.cook-think', row), ch = row.querySelector('.char');
-      const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      const down = () => (document.querySelector('.view.v-chat') ? App.chatDown() : window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }));
       const wait = ms => new Promise(r => setTimeout(r, ms * fast));
       Char.act(ch, 'think'); down();
       (async () => {

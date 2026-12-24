@@ -245,7 +245,7 @@
       const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"></div></div>');
       box.appendChild(row);
       const msg = row.querySelector('.msg'), ch = row.querySelector('.char');
-      const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      const down = () => (document.querySelector('.view.v-chat') ? App.chatDown() : window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }));
       Char.act && Char.act(ch, 'think'); down();
       Thinking.live(msg, steps, { quick: opts && opts.quick, tick: down }).then(secs => {
         const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).join('');

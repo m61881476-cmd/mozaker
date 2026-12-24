@@ -295,7 +295,7 @@
     parse() { const h = decodeURIComponent(location.hash.slice(1) || 'chat'); const [path, qs] = h.split('?'); const parts = path.split('/'); return { name: parts[0], args: parts.slice(1), q: Object.fromEntries(new URLSearchParams(qs || '')), raw: h }; },
     render() {
       let r = this.parse();
-      if (r.name && !this.routes[r.name]) { history.replaceState(null, '', '#home'); r = this.parse(); } // صفحة مش موجودة ← الرئيسية
+      if (r.name && !this.routes[r.name]) { history.replaceState(null, '', '#chat'); r = this.parse(); } // صفحة مش موجودة ← المحادثة
       const fn = this.routes[r.name] || this.routes.home;
       const prev = this.cur; this.cur = r;
       const root = n => n === 'home' || n === 'chat', depth = r.args.length + (root(r.name) ? 0 : 1), pdepth = prev ? prev.args.length + (root(prev.name) ? 0 : 1) : 0;

@@ -954,15 +954,18 @@
     haptic && haptic();
     const it = (href, ic, t, sub) => '<a class="row tap" href="' + href + '" data-mn><span class="mn-i">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + icon('chev', 'chev') + '</a>';
     const body = '<div class="group">' + it('#review', '🗂️', 'المراجعة', 'البطاقات المستحقة') + it('#plan', '📅', 'الجدول', 'الامتحانات والخطة والمؤقت') + it('#stats', '📈', 'تقدمي') + it('#search', '🔍', 'دوّر في الملخصات') + '</div>'
-      + '<div class="group">' + it('#subscribe', '🎟️', 'الاشتراك') + it('#settings', '⚙️', 'الإعدادات') + (chat ? '<button class="row tap" data-mnclr><span class="mn-i">🗑️</span><span class="tx"><b style="color:var(--red)">امسح المحادثة</b></span></button>' : '') + '</div>';
+      + '<div class="group">' + (App.WhatsNew && App.WhatsNew.pending().length ? '<button class="row tap" data-mnnew><span class="mn-i">✨</span><span class="tx"><b>الجديد</b></span></button>' : '') + it('#subscribe', '🎟️', 'الاشتراك') + it('#settings', '⚙️', 'الإعدادات') + (chat ? '<button class="row tap" data-mnclr><span class="mn-i">🗑️</span><span class="tx"><b style="color:var(--red)">امسح المحادثة</b></span></button>' : '') + '</div>';
     const sh = U.sheet({ title: 'القايمة', body });
     const root = sh && (sh.el || sh.root || document.querySelector('.sheet.on'));
     const close = () => { try { sh.close ? sh.close(false) : null; } catch (e) {} };
     (root || document).querySelectorAll('[data-mn]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const h = a.getAttribute('href'); close(); setTimeout(() => { location.hash = h; }, 260); }));
+    const nw = (root || document).querySelector('[data-mnnew]'); if (nw) nw.onclick = () => { close(); setTimeout(() => App.WhatsNew.show(), 300); };
     const c = (root || document).querySelector('[data-mnclr]'); if (c) c.onclick = () => { close(); setTimeout(() => { const b = $('#clr'); if (b) b.click(); }, 250); };
   };
+  /** ينزل لآخر المحادثة (الرسايل بس اللي بتتحرك، والخانة ثابتة) */
+  App.chatDown = (smooth = true) => { const b = $('#chatBox'); if (b) requestAnimationFrame(() => b.scrollTo({ top: b.scrollHeight, behavior: smooth && document.documentElement.dataset.motion !== 'reduce' ? 'smooth' : 'auto' })); };
   Router.on('chat', view => {
-    const d = D();
+    const d = D(); view.classList.add('v-chat');
     /* شريط فوق زي دُفعة: حرفك (الإعدادات) · سند في النص · القايمة */
     view.dataset.title = d.charName;
 const L1 = (String(d.name || '').trim()[0] || '؟');
@@ -985,7 +988,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       const el = U.el('<div class="msg me sent">' + esc(text) + '</div>'), st = U.el('<div class="mst" dir="ltr"><i></i><span>Sending…</span></div>');
       box.appendChild(el); box.appendChild(st);
       d.chat.push({ who: 'me', text, t: now() }); Store.save();
-      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      App.chatDown();
       return { el, seen() { box.querySelectorAll('.mst').forEach(x => { if (x !== st && x.classList.contains('on')) x.remove(); }); st.classList.add('on'); st.querySelector('span').textContent = 'Seen'; } };
     }
     const linksHTML = links => links.length ? '<div class="acts">' + links.map(a => '<a class="btn' + (a.wa ? ' wa' : '') + '" href="' + esc(a.href) + '"' + (/^https?:/.test(a.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a.label) + '</a>').join('') + '</div>' : '';
@@ -995,7 +998,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       box.appendChild(row);
       if (save) { d.chat.push({ who: 'bot', text, acts, t: now() }); Store.save(); setFollow(says.map(a => a.say)); App.reveal(row.querySelector('.msg')); }
       if (mood) Char.act(row.querySelector('.char'), mood);
-      window.scrollTo({ top: document.body.scrollHeight, behavior: save ? 'smooth' : 'auto' });
+      if (save) App.chatDown();
       return row;
     }
     /* 3 نقط قبل أي رد، وتحتها سطر تفكير بيتغير بالعربي والإنجليزي */
@@ -1006,7 +1009,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       box.appendChild(el); const ln = el.querySelector('.tline'); let k = 0;
       const put = () => { ln.textContent = LINES[k++ % LINES.length]; ln.classList.remove('in'); void ln.offsetWidth; ln.classList.add('in'); if (App.Voice && App.Voice.ui) { App.Voice.ui.line = ln.textContent; App.Voice.draw(); } };
       put(); const tm = setInterval(put, 800);
-      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      App.chatDown();
       return () => { clearInterval(tm); el.remove(); if (App.Voice && App.Voice.ui) App.Voice.ui.line = ''; };
     }
     /* الرسالة اللي تتبعت وهو بيرد بتستنى دورها ومتضيعش */
@@ -1032,7 +1035,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       await sleep(reduced() ? 0 : 650); if (me) me.seen();
       const call = !!(fromVoice && App.Voice && App.Voice.on());
       const quick = r => { const stop = typing(); return sleep(call ? 600 : 850).then(() => { stop(); const row = addBot(r.text, r.acts || [], true, r.mood); return { html: r.speak || r.text, el: row.querySelector('.msg') }; }); };
-      const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      const down = () => App.chatDown();
       /* رد معاه خطوات تفكير: «بيفكر» زي دُفعة، وبعدها الإجابة */
       const thinkReply = async r => {
         const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"></div></div>'); box.appendChild(row);
@@ -1070,6 +1073,9 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     }
     renderAll();
     const inp = $('#chatIn'), sendB = $('#chatF .send');
+    /* أي حتة في الكبسولة بتفتح الكتابة، وزرار الإرسال مابيقفلش الكيبورد */
+    $('.cmp .pill-in').addEventListener('click', e => { if (!e.target.closest('button')) inp.focus(); });
+    sendB.addEventListener('pointerdown', e => e.preventDefault()); sendB.addEventListener('mousedown', e => e.preventDefault());
     inp.oninput = () => { sendB.disabled = !inp.value.trim(); };
     $('#chatF').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; sendB.disabled = true; say(v); };
     const qb = $('#qkBtn'); if (qb) qb.onclick = () => { haptic(); App.think.quickSheet(t => say(t)); };
@@ -1089,7 +1095,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     view.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) { e.preventDefault(); say(b.dataset.say); } });
     $('#clr').onclick = async () => { if (await confirmBox('تمسح المحادثة؟', { ok: 'امسح', danger: true })) { d.chat = []; d.chatCtx = null; Brain.ctx = null; if (App.Tutor) App.Tutor.reset(); Store.save(); renderAll(); } };
     if (App.pendingSay) { const t = App.pendingSay; App.pendingSay = null; setTimeout(() => say(t), 250); }
-    window.scrollTo(0, document.body.scrollHeight);
+    if (d.chat.some(m => m.who === 'me')) App.chatDown(false);
   });
 
   /* ---------- «المخ»: ردود المحادثة ---------- */

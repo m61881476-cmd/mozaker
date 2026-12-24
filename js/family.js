@@ -94,7 +94,7 @@
     show(0); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on'))); sh.focus({ preventScroll: true });
     return true;
   }
-  const busy = () => document.querySelector('.sheet.on, .wn, .ln-root, .sn-root, .fm-root, .tour, .lock, .award-pop, .nag, .thx-ov');
+  const busy = () => (document.activeElement && document.activeElement.id === 'chatIn') || document.querySelector('.sheet.on, .wn, .ln-root, .sn-root, .fm-root, .tour, .lock, .award-pop, .nag, .thx-ov');
   let trying = false;
   function maybe(n) {
     if (seen() || !Store.data || !cur()) return void (trying = false);

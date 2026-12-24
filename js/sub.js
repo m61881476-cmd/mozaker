@@ -210,20 +210,20 @@ const lo = { kind: 'code', code: License.extract(text), name, plan: r.plan, exp:
   /* جاي من البوابة (js/gate.js) بكود اتأكد منه: نفعّله على طول */
   try {
     const g = JSON.parse(sessionStorage.getItem('mz:gate') || 'null');
-    if (g && g.code) { sessionStorage.removeItem('mz:gate'); activate(g.code, g.name).then(r => { if (r && r.ok) { sessionStorage.setItem('mz:welcome', r.who || 'sub'); location.hash = '#home'; location.reload(); } }); }
+    if (g && g.code) { sessionStorage.removeItem('mz:gate'); activate(g.code, g.name).then(r => { if (r && r.ok) { sessionStorage.setItem('mz:welcome', r.who || 'sub'); location.hash = '#chat'; location.reload(); } }); }
   } catch (e) { /* مفيش */ }
   /* تفعيل تلقائي للاشتراكات بالاسم: (1) لينك ?vip=الاسم  (2) حد داخل من قبل والبروفايل باسمه (مثلًا Menna hany) */
   (async () => {
     try {
       const q = (new URLSearchParams(location.search).get('vip') || '').trim();
-      if (q) history.replaceState(null, '', location.pathname + (location.hash || '#home'));
+      if (q) history.replaceState(null, '', location.pathname + (location.hash || '#chat'));
       /* فاطمة: لو حسابها كان اتقفل في نسخة 3.37.1، يرجعلها لوحده بكودها الخاص */
       if (LS.get('mz:needcode', null) && !LS.get('mz:lic', null)) {
         LS.del('mz:needcode');
         for (const n of (LS.get('mz:profiles', []) || []).map(p => String(p.name || '').trim()).filter(Boolean)) {
           const v = await License.tryVanity('I love you', n, KEYS.vanity, KEYS.vsalt); if (!v || v.who !== 'fatma') continue;
           const r = await activate('I love you', n);
-          if (r && r.ok) { sessionStorage.setItem('mz:welcome', 'fatma'); location.hash = '#home'; location.reload(); return; }
+          if (r && r.ok) { sessionStorage.setItem('mz:welcome', 'fatma'); location.hash = '#chat'; location.reload(); return; }
         }
       }
       const cur = LS.get('mz:lic', null), tag = (KEYS.vsalt || '') + ':' + (KEYS.vanity || []).length;
@@ -233,7 +233,7 @@ const lo = { kind: 'code', code: License.extract(text), name, plan: r.plan, exp:
       for (const n of names) {
         const v = await License.tryVanity('mz-gate', n, KEYS.vanity, KEYS.vsalt); if (!v) continue;
         const r = await activate('mz-gate', n);
-        if (r && r.ok) { sessionStorage.setItem('mz:welcome', r.who || 'sub'); location.hash = '#home'; location.reload(); }
+        if (r && r.ok) { sessionStorage.setItem('mz:welcome', r.who || 'sub'); location.hash = '#chat'; location.reload(); }
         return;
       }
     } catch (e) { /* مفيش */ }
@@ -314,7 +314,7 @@ const lo = { kind: 'code', code: License.extract(text), name, plan: r.plan, exp:
       if (!res.ok) { msgEl.innerHTML = '<p class="warn mt">' + esc(res.msg) + (res.reason === 'device' ? '<br>رقم جهازك: <b dir="ltr">' + esc(License.prettyDevice(d)) + '</b>' : '') + '</p>'; haptic('error'); return; }
       haptic('success'); beep('done');
       sessionStorage.setItem('mz:welcome', res.who || 'sub');
-      location.hash = '#home'; location.reload();
+      location.hash = '#chat'; location.reload();
     };
     $('#sbGo').onclick = go;
     if (r.args[0] && (pend.name || nameIn.value)) setTimeout(go, 300);

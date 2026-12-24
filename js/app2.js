@@ -244,7 +244,7 @@
     $$('[data-th]').forEach(b => b.onclick = () => { Pre.set({ theme: b.dataset.th === 'system' ? null : b.dataset.th }); Router.render(); });
     $$('[data-ac]').forEach(b => b.onclick = () => { Pre.set({ accent: b.dataset.ac || null }); Router.render(); });
     $('#sFs').onchange = e => Pre.set({ fs: +e.target.value }); $('#sMotion').onchange = e => Pre.set({ motion: e.target.checked ? 'reduce' : null });
-    if ($('#sYear')) $('#sYear').onchange = e => { try { localStorage.setItem('mz:year', e.target.value); } catch (er) {} location.hash = '#home'; location.reload(); };
+    if ($('#sYear')) $('#sYear').onchange = e => { try { localStorage.setItem('mz:year', e.target.value); } catch (er) {} location.hash = '#chat'; location.reload(); };
     $('#sName').onclick = () => textSheet('اسمك', d.name, v => { d.name = v; Store.updateProfile({ name: v }); Store.save(); });
     $('#sChar').onclick = () => textSheet('اسم الشخصية', d.charName, v => { d.charName = v; Store.save(); });
     $('#sPin').onclick = () => Lock.setPin();
@@ -362,7 +362,7 @@
   App.Lock = Lock;
 
   /* ---------- التشغيل ---------- */
-  App.VERSION = '4.2.0';
+  App.VERSION = '4.2.1';
   App.after = (fresh) => {
     App.refreshSubjects(); App.migrate();
     document.removeEventListener('keydown', Lock.keyH);

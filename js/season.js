@@ -167,6 +167,16 @@
   const mstate = () => { const d = D(); return d.mizan || (d.mizan = {}); };
   if (self.Mizan && self.Sub && Sub.court) self.Mizan.setData(Sub.court()); /* محكمة القانون: لباقة 200 بس */
   const paid = () => !!(self.Sub && Sub.on && Sub.on());
+  /** خطوات «بيفكر»: اللي المحكمة عملته فعلًا مع السؤال ده (js/mizan.js). الحكم على قضية ولا قضية جديدة مايحتاجوش خطوات */
+  const steps = r => {
+    const t = D() && D().track === 'ext' ? 'انتساب' : 'انتظام';
+    if (r.kind === 'topic') return [['بدوّر في مقرر القانون', ['مقرر ' + t]], ['لقيت القاعدة', ['بجيب معاها مثال']], ['برتّبها زي ما بتتكتب في الورقة', []]];
+    if (r.kind === 'out') return [['بدوّر في مقرر القانون', ['مقرر ' + t]], ['براجع اللي عليك واللي ملغي', []]];
+    if (r.kind === 'traps') return [['براجع أسئلة الدكتورة', ['بطلّع الحتت اللي بتوقّع']]];
+    if (r.kind === 'nums') return [['بلمّ الأرقام من المقرر', ['مقرر ' + t]]];
+    if (r.kind === 'format') return [['براجع شكل الامتحان', ['مسارك: ' + t]]];
+    return null;
+  };
   /** رد الموديل الحالي قبل «المخ» العادي، أو null */
   function handle(text) {
     const id = cur(); if (!MODELS[id]) return null;
@@ -174,9 +184,11 @@
     if (id === 'law' && self.Mizan && self.Mizan.ready()) {
       r = self.Mizan.reply(text, mstate(), { paid: paid(), track: D() && D().track });
       try { Store.save(); } catch (e) { /* */ }
-      if (r && r.kind !== 'none') return { text: r.html, acts: (r.follow || []).map(s => ({ say: s })), mood: r.mood || 'nod' };
+      if (r && r.kind !== 'none') return { text: r.html, think: steps(r), acts: (r.follow || []).map(s => ({ say: s })), mood: r.mood || 'nod' };
     }
     const o = otherSubject(text, id); if (o) return redirect(o, id);
+    /* المحكمة مالقتش، بس «سند بيفكر» عنده الرد (شكل الامتحان، الملغي، أهم حاجة): نسيبه يرد */
+    if (r && App.think && App.think.match(text)) return null;
     return r ? { text: r.html, acts: (r.follow || []).map(s => ({ say: s })), mood: 'think' } : null;
   }
   function hello() {

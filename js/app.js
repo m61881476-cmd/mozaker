@@ -965,9 +965,10 @@
     const d = D();
     /* شريط فوق زي دُفعة: حرفك (الإعدادات) · سند في النص · القايمة */
     view.dataset.title = d.charName;
-    view.insertAdjacentHTML('beforeend', '<div class="nav topbar"><button class="tb-b" id="tbMenu" aria-label="القايمة">' + MENU_SVG + '</button><button class="tb-n" id="tbName" type="button"><b>' + esc(d.charName) + '</b><small>بيجاوب من منهجك</small></button><a class="tb-d" id="tbDay" href="#plan" hidden></a><button id="clr" hidden aria-label="مسح المحادثة"></button></div>');
+const L1 = (String(d.name || '').trim()[0] || '؟');
+    view.insertAdjacentHTML('beforeend', '<div class="nav topbar"><a class="tb-me" href="#settings" aria-label="حسابك والإعدادات">' + esc(L1) + '</a><button class="tb-n" id="tbName" type="button" aria-label="' + esc(d.charName) + '">' + Char.html('', 37) + '</button><button class="tb-b" id="tbMenu" aria-label="القايمة">' + MENU_SVG + '</button><button id="clr" hidden aria-label="مسح المحادثة"></button></div>');
     $('#tbMenu').onclick = () => App.openMenu({ chat: true });
-    view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="اختصارات سريعة">⚡</button>' : '') + '<input id="chatIn" placeholder="اسأل سند أي حاجة…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك">' + (App.Voice && App.Voice.can ? '<button type="button" class="mic-btn" id="micBtn" aria-label="كلّم سند بصوتك"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') + '<button class="send" aria-label="إرسال" disabled>' + icon('send') + '</button></form></div>');
+    view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF"><div class="pill-in">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="كل الأسئلة"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>' : '') + '<input id="chatIn" placeholder="اكتب لسَنَد…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك"><button class="send" aria-label="إرسال" disabled><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 14.5V4M4.5 8.5L9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' + (App.Voice && App.Voice.can ? '<button type="button" class="mic-btn" id="micBtn" aria-label="كلّم سَنَد بصوتك"><span class="bars"><i></i><i></i><i></i><i></i></span></button>' : '') + '</form></div>');
     const box = $('#chatBox');
     const QK = App.think && App.think.quick ? App.think.quick() : null;
     const SN = App.Season && App.Season.chips ? App.Season.chips() : null;
@@ -1019,7 +1020,15 @@
       while (Q.length) { const it = Q.shift(); let out = null; try { out = await turn(it); } catch (e) {} it.res(out); }
       busy = false;
     }
-    async function turn({ text, me, fromVoice }) {
+    /* سؤال عام عن الامتحان من غير اسم مادة = مادة الامتحان الجاي */
+    const about = t => {
+      const x = self.MZBrief && MZBrief.current(), n = E.norm(t); if (!x || /محاسب|اقتصاد|احصا|قانون|تسويق|انتاج|عمليات/.test(n)) return t;
+      if (/^(ايه )?شكل الامتحان( ايه)?$/.test(n)) return 'شكل امتحان ' + x.n + ' إيه؟';
+      if (/^(ايه )?(هي )?(اهم|ال)? ?(الاسيله|اسيله|حاجه)( المتوقعه| المهمه)?$/.test(n)) return 'إيه أهم حاجة في ' + x.n + '؟';
+      return t;
+    };
+    async function turn({ text: raw, me, fromVoice }) {
+      const text = about(raw);
       await sleep(reduced() ? 0 : 650); if (me) me.seen();
       const call = !!(fromVoice && App.Voice && App.Voice.on());
       const quick = r => { const stop = typing(); return sleep(call ? 600 : 850).then(() => { stop(); const row = addBot(r.text, r.acts || [], true, r.mood); return { html: r.speak || r.text, el: row.querySelector('.msg') }; }); };
@@ -1039,7 +1048,7 @@
       };
       /* الموديل الحالي (js/season.js): سَنَد المحامي في القانون، ولو سألت عن مادة تانية بيقولك هي عند مين */
       const fl = App.finalsLock && App.finalsLock(text); if (fl) return quick(fl);
-      const sn = App.Season && App.Season.handle(text); if (sn) return quick(sn);
+      const sn = App.Season && App.Season.handle(text); if (sn) return sn.think && !call ? thinkReply(sn) : quick(sn);
       const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return ed.think && App.Thinking ? thinkReply(ed) : quick(ed);
       const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);
       const pv = App.Voice && App.Voice.privacy(text); if (pv) return quick(pv);

@@ -47,7 +47,8 @@
 
   /* ---------- رسالة غير المشتركين ---------- */
   const day = () => new Date().toISOString().slice(0, 10);
-  const busy = () => document.querySelector('.sheet.on,.wn,.ln-root,.sn-root,.fm-root,.tour,.lock,.thx-ov,.award-pop');
+  const typing = () => { const i = document.getElementById('chatIn'); return !!i && (document.activeElement === i || !!i.value || !!document.querySelector('.msg.me')); };
+  const busy = () => typing() || document.querySelector('.sheet.on,.wn,.ln-root,.sn-root,.fm-root,.tour,.lock,.thx-ov,.award-pop');
   App.offerSheet = () => {
     const s = U.sheet({ title: 'افتح مذاكِر كله', cancelText: 'بعدين', body: '<div class="of-sheet">' + ticket('vip') + ticket('term') + Sub.payHTML('vip') + '<p class="note center">بعد التحويل بنبعتلك كود، وكل حاجة بتتفتح على جهازك. <a href="#subscribe" data-of-more>التفاصيل</a></p></div>' });
     const pick = k => { $$('.pln', s.el).forEach(x => x.classList.toggle('sel', x.classList.contains(k))); const o = $('.of-pay', s.el); o.outerHTML = Sub.payHTML(k); };

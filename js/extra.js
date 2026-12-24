@@ -298,6 +298,8 @@
       this.pop(fresh[0], fresh.length - 1);
     },
     pop(a, more) {
+      /* في الامتحان والنتيجة: سطر صغير بس، من غير كارت يغطّي الشاشة */
+      if (document.querySelector('.v-qz') || (Router.cur && Router.cur.name === 'quiz')) { toast(a.ic + ' جايزة جديدة: ' + a.t, 'spark'); return; }
       if ($('.award-pop')) return;
       const w = document.createElement('div'); w.className = 'award-pop'; w.setAttribute('role', 'dialog');
       w.innerHTML = '<div class="ap-in"><div class="ap-ic">' + a.ic + '</div><div class="ap-k">جايزة جديدة!</div><b>' + esc(a.t) + '</b><small>' + esc(a.d) + '</small>' + (more > 0 ? '<small>و' + more + ' كمان 🎁</small>' : '') + '<div class="btns"><a class="btn" href="#awards">شوف الرف 🏆</a><button class="btn gray" data-x>حلو</button></div></div>';

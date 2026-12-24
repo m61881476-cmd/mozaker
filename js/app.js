@@ -655,60 +655,68 @@
     Router.go('quiz?run=1');
   }
   App.startQuiz = startQuiz;
+  /* شاشة الامتحان زي دُفعة: بملء الشاشة، فوق ✕ واسم الامتحان والعدّاد وخط صغير، وتحت السؤال واختياراته.
+     التدريب: بعد كل إجابة صح ولا غلط في سطرين وزرار «التالي». الامتحان بوقت: من غير تصحيح لحد الآخر. */
+  const X_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const rightOf = q => q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
+  const mineOf = it => it.skipped || it.ans == null ? 'ماجاوبتش' : it.q.type === 'tf' ? (it.ans === 0 ? 'صح' : 'خطأ') : it.q.type === 'mcq' ? it.q.options[it.ans] : String(it.ans);
+  const quizName = () => { const m = QZ.meta || {}, l = m.lid && LESSONS[m.lid], s = l ? S(l.s) : (m.sel || []).length === 1 ? S(m.sel[0]) : null; return s ? s.short || s.name : ''; };
   function runQuiz(view) {
-    header(view, QZ.mode === 'exam' ? 'امتحان' : 'تدريب', { back: { label: 'إنهاء' }, right: QZ.limit ? '<span class="pill timer-pill" id="tmr"></span>' : '' });
-    view.querySelector('[data-back]').onclick = async () => { if (await confirmBox('تنهي الامتحان دلوقتي وتشوف النتيجة؟', { ok: 'أنهي' })) finishQuiz(); };
-    const box = document.createElement('div'); view.appendChild(box);
+    view.classList.add('v-qz'); view.dataset.title = QZ.mode === 'exam' ? 'امتحان' : 'تدريب';
+    const nm = quizName();
+    view.insertAdjacentHTML('beforeend', '<header class="qz-h"><button class="qz-x" id="qzX" aria-label="إنهاء">' + X_SVG + '</button><div class="qz-t"><b>' + (QZ.mode === 'exam' ? 'امتحان' : 'تدريب') + (nm ? ' · ' + esc(nm) : '') + '</b><small id="qzC"></small></div><span class="qz-tm" id="tmr"></span><i class="qz-bar" id="qzBar"></i></header><article class="qz-b" id="qzB"></article><footer class="qz-f" id="nav"></footer>');
+    const box = $('#qzB', view), nav = $('#nav', view);
+    $('#qzX', view).onclick = async () => {
+      const did = QZ.qs.some(x => x.shown);
+      if (!did) { clearInterval(QZ.tm); QZ = null; return history.length > 1 ? history.back() : Router.go('quiz'); }
+      if (await confirmBox('تنهي وتشوف النتيجة؟', { ok: 'أنهي' })) finishQuiz();
+    };
     if (QZ.limit) {
-      const tick = () => { const left = QZ.limit - Math.floor((now() - QZ.start) / 1000); const t = $('#tmr'); if (!t) return clearInterval(QZ.tm); t.textContent = '⏱ ' + Math.floor(Math.max(0, left) / 60) + ':' + String(Math.max(0, left) % 60).padStart(2, '0'); if (left <= 0) { clearInterval(QZ.tm); toast('الوقت خلص'); finishQuiz(); } };
+      const tick = () => { const left = QZ.limit - Math.floor((now() - QZ.start) / 1000); const t = $('#tmr'); if (!t) return clearInterval(QZ.tm); t.textContent = Math.floor(Math.max(0, left) / 60) + ':' + String(Math.max(0, left) % 60).padStart(2, '0'); t.classList.toggle('low', left <= 60); if (left <= 0) { clearInterval(QZ.tm); toast('الوقت خلص'); finishQuiz(); } };
       clearInterval(QZ.tm); QZ.tm = setInterval(tick, 1000); tick();
     }
+    const head = () => { const n = QZ.qs.length, done = QZ.qs.filter(x => x.shown).length, ok = QZ.qs.filter(x => x.shown && x.res && x.res.ok).length; $('#qzC').textContent = (QZ.i + 1) + ' من ' + n + (QZ.mode === 'exam' ? '' : ' · صح ' + ok); $('#qzBar').style.transform = 'scaleX(' + (done / n) + ')'; };
     const draw = () => {
-      const it = QZ.qs[QZ.i], q = it.q, l = LESSONS[q.l];
-      const opts = q.type === 'tf' ? ['صح', 'خطأ'] : q.options;
-      let html = '<div class="progress-top"><span class="pill qkind">' + (q.type === 'tf' ? 'صح وغلط' : q.type === 'mcq' ? 'اختيار من متعدد' : q.type === 'num' ? 'مسألة' : 'أكمل') + '</span><span class="num">' + (QZ.i + 1) + '/' + QZ.qs.length + '</span><div class="bar"><i style="width:' + (QZ.i / QZ.qs.length * 100) + '%"></i></div></div>';
-      html += '<div class="qcard' + (q.star ? ' starred' : '') + '"><div style="display:flex;gap:6px;flex-wrap:wrap">' + (S(q.s) ? '<span class="pill acc">' + esc(S(q.s).short) + '</span>' : '') + (l ? '<span class="pill">' + esc(l.title) + '</span>' : '') + (q.star ? '<span class="pill star">⭐ هام</span>' : '') + '</div>';
-      if (q.star) html += '<div class="star-say">' + Char.html('', 40) + '<div class="bubble"><b>ركّز هنا، ده سؤال هام ⭐</b>' + (q.why ? '<br>' + esc(q.why) : '') + '</div></div>';
-      html += '<div class="q">' + esc(q.q) + '</div>';
-      if (q.type === 'mcq' || q.type === 'tf') html += '<div class="opts">' + opts.map((o, i) => '<button class="opt" data-o="' + i + '"><span class="k">' + (q.type === 'tf' ? (i ? '✗' : '✓') : 'أبجد'[i]) + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
-      else html += '<form id="fillF"><input class="input" id="fillIn" ' + (q.type === 'num' ? 'inputmode="decimal" dir="ltr" placeholder="اكتب الرقم"' : 'placeholder="اكتب الإجابة"') + ' autocomplete="off" enterkeyhint="done"><button class="btn block mt">' + (QZ.mode === 'exam' ? 'التالي' : 'صحّح') + '</button></form>';
-      html += '<div id="fb"></div></div><div class="btns" id="nav"></div>';
-      box.innerHTML = html;
+      const it = QZ.qs[QZ.i], q = it.q;
+      let html = '<p class="qz-q"><span class="qz-n">' + (QZ.i + 1) + '</span>' + esc(q.q) + '</p>';
+      if (q.type === 'tf') html += '<div class="qz-o tf">' + ['صح', 'خطأ'].map((o, i) => '<button class="opt" data-o="' + i + '">' + o + '</button>').join('') + '</div>';
+      else if (q.type === 'mcq') html += '<div class="qz-o">' + q.options.map((o, i) => '<button class="opt" data-o="' + i + '"><span class="l">' + 'أبجدهو'[i] + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
+      else html += '<form id="fillF" class="qz-fill"><input class="input" id="fillIn" ' + (q.type === 'num' ? 'inputmode="decimal" dir="ltr" placeholder="اكتب الرقم"' : 'placeholder="اكتب الإجابة"') + ' autocomplete="off" enterkeyhint="done"><button class="btn">' + (QZ.mode === 'exam' ? 'التالي' : 'صحّح') + '</button></form>';
+      html += '<div id="fb" aria-live="polite"></div>';
+      box.innerHTML = html; box.scrollTop = 0; nav.innerHTML = ''; head();
       const answer = val => {
         if (it.shown) return;
         it.ans = val;
-        let res;
-        if (q.type === 'tf') res = E.grade(q, val === 0);
-        else res = E.grade(q, val);
+        const res = q.type === 'tf' ? E.grade(q, val === 0) : E.grade(q, val);
         it.res = res;
         const d = D(); if (S(q.s) && LESSONS[q.l]) d.attempts.push({ q: q.id, s: q.s, l: q.l, ok: !!res.ok, t: now() }); logDay({ q: 1, ok: res.ok ? 1 : 0 });
-        if (QZ.mode === 'exam') { it.shown = true; return next(); }
-        it.shown = true; reveal();
-        if (self.Pal) Pal.react(res.ok ? 'ok' : 'bad', QZ.streak + (res.ok ? 1 : 0));
-        if (res.ok) { QZ.streak++; beep('ok'); haptic('success'); if (QZ.streak === 3 || QZ.streak === 6 || QZ.streak === 10) buddy(['3 ورا بعض! 🔥', '6 صح ورا بعض، إيه الحلاوة دي', '10 صح! أنت جاهز للامتحان 💪'][[3, 6, 10].indexOf(QZ.streak)], 'fire', 2200); }
-        else { QZ.streak = 0; beep('bad'); haptic('error'); box.querySelector('.qcard').classList.add('shake'); }
+        it.shown = true;
+        if (QZ.mode === 'exam') { const b = $('[data-o="' + val + '"]', box); if (b) b.classList.add('picked'); head(); return setTimeout(next, 220); }
+        reveal();
+        if (res.ok) { QZ.streak++; beep('ok'); haptic('success'); } else { QZ.streak = 0; beep('bad'); haptic('error'); }
       };
       const reveal = () => {
         const res = it.res;
-        if (q.type === 'mcq' || q.type === 'tf') {
-          const correct = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer;
-          $$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === correct) b.classList.add('ok'); else if (i === it.ans) b.classList.add('bad'); });
-        } else { const f = $('#fillIn'); if (f) { f.value = it.ans; f.disabled = true; } }
-        const right = q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
-        /* 😹 القطة بتتريق لو غلط في سؤال سهل (q.roast)، وبعدها الشرح عادي */
-        const cat = !res.ok && q.roast ? '<div class="roast"><img src="icons/cat-laugh.jpg" alt="قطة بتضحك وبتشاور"><div><b>' + ['هههههه 😹', 'بجد؟ 😹', 'القطة مش قادرة 😹'][QZ.i % 3] + '</b><p>' + esc(q.roast) + '</p></div></div>' : '';
-        $('#fb').innerHTML = cat + '<div class="feedback ' + (res.ok ? 'ok' : 'bad') + '"><b>' + (res.ok ? (res.close ? 'صح (فيه غلطة إملائية بسيطة)' : 'صح 👏') : 'غلط — الإجابة: ' + esc(right)) + '</b>' + explainHTML(q, !res.ok, false, q.type === 'mcq' && !res.ok ? it.ans : undefined) + '</div>';
-        bindExplain($('#fb'));
-        $('#nav').innerHTML = '<button class="btn block" id="nextB">' + (QZ.i < QZ.qs.length - 1 ? 'السؤال اللي بعده' : 'النتيجة') + '</button>';
+        if (q.type === 'mcq' || q.type === 'tf') { const c = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer; $$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === c) b.classList.add('ok'); else if (i === it.ans) b.classList.add('bad'); }); }
+        else { const f = $('#fillIn'); if (f) { f.value = it.ans; f.disabled = true; } }
+        const fix = q.fix && q.type === 'tf' && !q.answer ? '<p><b>العبارة الصح:</b> ' + esc(q.fix) + '</p>' : '';
+        const c = conceptFor(q);
+        $('#fb').innerHTML = res.ok
+          ? '<div class="qz-why ok"><p><b>✓ صح!</b>' + (res.close ? ' (فيه غلطة إملائية بسيطة)' : '') + ' ' + esc(q.explain || '') + '</p>' + fix + '</div>'
+          : '<div class="qz-why bad"><p><b>✗ إجابتك:</b> ' + esc(mineOf(it)) + '</p><p><b>✓ الصح:</b> ' + esc(rightOf(q)) + '</p>' + fix + (q.explain ? '<p class="how"><b>ليه؟</b> ' + esc(q.explain) + '</p>' : '') + (c ? '<button class="qz-ask" data-ask="' + esc('اشرحلي ' + c.k) + '">سَنَد يشرحهولي</button>' : '') + '</div>';
+        const a = $('[data-ask]', box); if (a) a.onclick = () => { App.pendingSay = a.dataset.ask; Router.go('chat'); };
+        head();
+        nav.innerHTML = '<button class="btn block" id="nextB">' + (QZ.i < QZ.qs.length - 1 ? 'التالي' : 'النتيجة') + '</button>';
         $('#nextB').onclick = next; $('#nextB').focus({ preventScroll: true });
+        requestAnimationFrame(() => { const f = $('#fb'); if (f && f.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' }); });
       };
-      const next = () => { if (QZ.i < QZ.qs.length - 1) { QZ.i++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else finishQuiz(); };
+      const next = () => { if (QZ.i < QZ.qs.length - 1) { QZ.i++; draw(); } else finishQuiz(); };
       $$('.opt', box).forEach(b => b.onclick = () => answer(+b.dataset.o));
       const ff = $('#fillF'); if (ff) ff.onsubmit = e => { e.preventDefault(); const v = $('#fillIn').value.trim(); if (!v) return $('#fillIn').focus(); answer(v); };
       if (it.shown && QZ.mode !== 'exam') reveal();
     };
     draw();
-    App.keys = e => { if (e.target.matches('input,textarea')) return; const k = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]; if (k != null) { const b = $('[data-o="' + k + '"]'); b && b.click(); } if (e.key === 'Enter') { const n = $('#nextB'); n && n.click(); } };
+    App.keys = e => { if (e.target.matches('input,textarea')) return; const k = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]; if (k != null) { const b = $('[data-o="' + k + '"]'); b && b.click(); } if (e.key === 'Enter') { const n = $('#nextB'); n && n.click(); } if (e.key === 'Escape') { const x = $('#qzX'); x && x.click(); } };
   }
   function finishQuiz() {
     clearInterval(QZ.tm);
@@ -754,48 +762,28 @@
   }
 
   function quizResult(view) {
-    header(view, 'النتيجة', { back: { to: 'quiz', label: 'امتحان جديد' } });
+    header(view, 'النتيجة', { back: { to: 'quiz', label: 'امتحني' } });
     const tot = QZ.qs.length, ok = QZ.qs.filter(x => x.res && x.res.ok).length, p = ok / tot;
-    const byL = {}; QZ.qs.forEach(it => { const k = it.q.l; const x = byL[k] || (byL[k] = { n: 0, ok: 0 }); x.n++; if (it.res.ok) x.ok++; });
-    const msg = p >= 0.9 ? 'إيه ده! ممتاز جدًا 🏆' : p >= 0.75 ? 'شغل حلو أوي 👏 فاضل حبة تفاصيل.' : p >= 0.5 ? 'نص الطريق. ركز على الدروس اللي تحت دي.' : 'ولا يهمك، الغلط هنا أحسن من الغلط في الامتحان. يلا نراجع الدروس دي.';
-    let html = '<div class="result-big">' + ring(p, 110, p >= 0.75 ? 'var(--green)' : p >= 0.5 ? 'var(--orange)' : 'var(--red)') + '<div><div style="font-size:22px;font-weight:700"><span class="num">' + ok + '/' + tot + '</span></div><div class="note">' + (Math.round((QZ.end - QZ.start) / 60000) < 1 ? 'أقل من دقيقة' : Math.round((QZ.end - QZ.start) / 60000) + ' دقيقة') + '</div></div></div>';
+    const msg = p >= 0.9 ? 'إيه ده! إنت جاهز للامتحان 🔥' : p >= 0.75 ? 'حلو أوي 👏 راجع غلطاتك وإنت تقفلها.' : p >= 0.5 ? 'كويس كبداية 💪 راجع غلطاتك تحت.' : 'ولا يهمك، الغلط هنا أحسن من الغلط في اللجنة. راجع غلطاتك تحت.';
+    let html = '<section class="qr"><b class="qr-n">' + ok + '<small> من ' + tot + '</small></b><p class="qr-p">' + Math.round(p * 100) + '% · ' + (p >= 0.85 ? 'امتياز' : p >= 0.75 ? 'جيد جدًا' : p >= 0.65 ? 'جيد' : p >= 0.5 ? 'مقبول' : 'محتاج مراجعة') + '</p><p class="qr-m">' + esc(msg) + '</p>';
     if (QZ.meta && QZ.meta.chapter) {
       const pass = QZ.meta.pass || 0.7, need = Math.ceil(pass * tot), d0 = D(); d0.examRuns = d0.examRuns || {};
       const old = d0.examRuns[QZ.meta.chapter] || { best: 0, times: 0 };
       if (!QZ.saved) { QZ.saved = 1; d0.examRuns[QZ.meta.chapter] = { best: Math.max(old.best, p), last: p, lastOk: ok, n: tot, times: (old.times || 0) + 1, at: now() }; Store.save(); }
-      html += '<div class="passbar ' + (p >= pass ? 'ok' : 'no') + '">' + (p >= pass ? '🎉 <b>ناجح!</b> جبت ' + Math.round(p * 100) + '% والنجاح من ' + Math.round(pass * 100) + '%' : '<b>لسه شوية</b> · النجاح من ' + Math.round(pass * 100) + '% (' + need + ' صح). فاضلك <b>' + (need - ok) + '</b> ' + ((need - ok) === 1 ? 'سؤال' : (need - ok) === 2 ? 'سؤالين' : (need - ok) <= 10 ? 'أسئلة' : 'سؤال') + ' صح كمان') + '</div>';
+      html += '<p class="qr-pass ' + (p >= pass ? 'ok' : 'no') + '">' + (p >= pass ? '✓ عدّيت امتحان الدرس' : 'النجاح من ' + need + ' صح، فاضلك ' + (need - ok)) + '</p>';
     }
-    { const cnt = {}; QZ.qs.forEach(it => { const sid = it.q.s; if (sid) cnt[sid] = (cnt[sid] || 0) + 1; }); const main = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
-      html += '<div class="scoreline"><b>' + Math.round(p * 100) + '%</b> · ' + (p >= 0.85 ? 'امتياز' : p >= 0.75 ? 'جيد جدًا' : p >= 0.65 ? 'جيد' : p >= 0.5 ? 'مقبول' : 'محتاج مراجعة') + ' في الامتحان ده</div>' + (main && !QZ.meta.share ? gradeLineHTML(main) : ''); }
-    if (QZ.meta.chapter && LESSONS[QZ.meta.chapter]) {
-      const cl = LESSONS[QZ.meta.chapter], cs = S(cl.s), sib = cs.lessons.filter(x => !x.locked && x.id !== cs.final), nx = sib[sib.indexOf(cl) + 1], full = lessonProgress(cl.id) >= 0.995;
-      const passed = ((D().examRuns || {})[cl.id] || {}).last >= PASS;
-      html += passed
-        ? '<div class="card mb stepdone"><div class="bigcheck"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>' + (full || lessonDoneAll(cl.id) ? 'الدرس ده خلص ✅ برافو عليك!' : 'عدّيت امتحان الدرس 🎉') + '</b><div class="note">كده إنت فاهم «' + esc(cl.title) + '». وده اتحسب في تقديرك المتوقع 🎯</div></div>'
-          + nextStepHTML({ kicker: '🚀 خطوة كمان؟ نفس الحماس' })
-          + '<div class="btns mb"><a class="btn sm gray" href="#home" id="enoughBtn">كفاية كده النهارده 👋</a><a class="btn sm tint" href="#lesson/' + cl.id + '">📖 ارجع للدرس</a></div>'
-        : '<div class="card mb stepdone retry"><b>قربت جدًا 💪 النجاح من ' + Math.round(PASS * 100) + '%</b><div class="note">مفيش مشكلة خالص، كده بنتعلم. بص على الأسئلة اللي غلطت فيها تحت وشرحها، أو راجع الملخص 5 دقايق وارجع امتحن تاني: هيجيلك اللي غلطت فيه الأول.</div>'
-          + '<div class="btns mt"><a class="btn sm" href="#exam/' + cl.id + '">🔁 امتحن تاني</a><a class="btn sm tint" href="#lesson/' + cl.id + '?go=read">📖 راجع الملخص</a></div></div>';
-    }
-    html += '<div class="hero">' + Char.html('', 70) + '<div class="bubble">' + esc(msg) + '</div></div>';
+    html += '</section>';
     if (QZ.meta.share) html += App.takeResultHTML(QZ);
-    html += '<div class="group-h">حسب الدرس</div><div class="group">' + Object.entries(byL).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([lid, x]) => { const l = LESSONS[lid]; return '<a class="row tap" href="#lesson/' + lid + '">' + ring(x.ok / x.n, 34, x.ok / x.n >= 0.75 ? 'var(--green)' : x.ok / x.n >= 0.5 ? 'var(--orange)' : 'var(--red)') + '<span class="tx"><b>' + esc(l ? l.title : lid) + '</b><small>' + x.ok + ' من ' + x.n + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>';
     const wrong = QZ.qs.filter(x => !x.res.ok);
-    if (wrong.length) {
-      html += reviewHTML(wrong.map(x => x.q));
-      html += '<div class="group-h">الأسئلة اللي غلطت فيها</div><div class="group">' + wrong.map(it => { const q = it.q; const right = q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : (q.type === 'num' ? E.fmt(q.answer, 4) : q.answer); const mine = it.skipped ? 'ماجاوبتش' : q.type === 'tf' ? (it.ans === 0 ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[it.ans] : it.ans; return '<div class="row noicon"><span class="tx"><b style="font-size:15px">' + esc(q.q) + '</b><small><span class="check-bad">إجابتك: ' + esc(mine) + '</span> · <span class="check-ok">الصح: ' + esc(right) + '</span>' + '</small>' + explainHTML(q, true, true, q.type === 'mcq' && !it.skipped ? it.ans : undefined) + (sec => sec ? '<a class="bt-one" href="' + secHref(q.l, sec.t) + '">📖 ارجع على: <b>' + esc(sec.t) + '</b></a>' : '')(sectionFor(q)) + '</span></div>'; }).join('') + '</div>';
-      html += '<button class="btn block" id="redo">' + icon('reset') + 'عيد الأسئلة اللي غلطت فيها</button>';
-    }
-    html += '<div class="btns mt"><button class="btn tint" id="again">' + (QZ.meta.share ? 'حله تاني' : 'امتحان تاني بنفس الإعدادات') + '</button>' + (QZ.meta.share ? '' : '<button class="btn tint" id="shareSame">' + icon('share') + 'ابعت نفس الأسئلة لصاحبك</button>') + '<a class="btn gray" href="#home">الرئيسية</a></div>';
-    if (QZ.meta.marathon) html += '<a class="btn block mt" href="#marathon/' + QZ.meta.marathon + '">⭐ ارجع للماراثون وكمّل</a>';
-    if (QZ.meta.journey && App.journeyResultHTML) { const jr = App.journeyResultHTML(QZ); html = jr + html + jr.replace('jresult mb', 'jresult mt'); }
+    if (wrong.length) html += '<div class="group-h">غلطاتك (' + wrong.length + ')</div>' + wrong.map(it => { const q = it.q; return '<div class="qr-w"><p class="qr-q">' + esc(q.q) + '</p><p><b class="bad">✗</b> ' + esc(mineOf(it)) + '</p><p><b class="ok">✓</b> ' + esc(rightOf(q)) + '</p>' + (q.explain ? '<p class="how">' + esc(q.explain) + '</p>' : '') + '</div>'; }).join('');
+    html += '<div class="qr-btns">' + (wrong.length ? '<button class="btn block" id="redo">عيد غلطاتك بس (' + wrong.length + ')</button>' : '') + '<button class="btn block ' + (wrong.length ? 'tint' : '') + '" id="again">' + (QZ.meta.share ? 'حله تاني' : 'امتحان تاني') + '</button>'
+      + (QZ.meta.marathon ? '<a class="btn block tint" href="#marathon/' + QZ.meta.marathon + '">ارجع للماراثون وكمّل</a>' : '') + (QZ.meta.chapter && LESSONS[QZ.meta.chapter] ? '<a class="btn block tint" href="#lesson/' + QZ.meta.chapter + '">ارجع للدرس</a>' : '') + '</div>';
+    if (QZ.meta.journey && App.journeyResultHTML) html = App.journeyResultHTML(QZ) + html;
     view.insertAdjacentHTML('beforeend', html);
-    bindExplain(view);
     if (QZ.meta.share) App.bindTakeResult(view, QZ);
-    const sS = $('#shareSame'); if (sS) sS.onclick = () => App.shareSheet({ fixed: QZ.qs.map(x => x.q), mode: QZ.mode, title: QZ.meta.lid ? 'امتحان ' + LESSONS[QZ.meta.lid].title : '' });
     const R = $('#redo'); if (R) R.onclick = () => startQuiz(wrong.map(x => x.q), QZ.mode, QZ.meta);
     $('#again').onclick = () => startQuiz(QZ.meta.share ? QZ.qs.map(x => x.q) : pickQuestions(QZ.meta.sel || [], QZ.meta.lid, QZ.qs.length, QZ.meta.star, QZ.meta.sc), QZ.mode, QZ.meta);
-    setTimeout(() => { Char.act(view.querySelector('.hero .char'), p >= 0.75 ? 'cheer' : p >= 0.5 ? 'nod' : 'sad'); if (p >= 0.75) beep('done'); }, 300);
+    if (p >= 0.75) setTimeout(() => beep('done'), 300);
   }
 
   /* ---------- ورقات الإضافة ---------- */

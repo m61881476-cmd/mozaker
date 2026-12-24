@@ -51,7 +51,8 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('✗ ' + m); } 
   const { execSync } = require('child_process'), files = execSync('git ls-files -co --exclude-standard', { cwd: R('.') }).toString().trim().split('\n').filter(f => fs.existsSync(R(f)));
   ok(!files.some(f => /\.pdf$/i.test(f)), 'مفيش PDF'); ok(!files.some(f => /content-src|\.mz-(master|secret)/.test(f)), 'المصادر والمفاتيح مش في الريبو');
   ok(files.filter(f => /^try\/.*\.html$/.test(f) && !/law-mini/.test(f)).every(f => fs.statSync(R(f)).size < 1500), 'صفحات الامتحانات في try باب بس، من غير محتوى');
-  const html = fs.readFileSync(R('index.html'), 'utf8'); ok(/Content-Security-Policy/.test(html) && !/<script>/.test(html) && !/\son\w+=/.test(html) && !/https?:\/\//.test(html.replace(/<svg[^>]*>/g, '')), 'سياسة الأمان شغالة ومفيش كود جوه الصفحة ولا روابط لمواقع تانية');
+  const html = fs.readFileSync(R('index.html'), 'utf8'); ok(/Content-Security-Policy/.test(html) && !/<script>/.test(html) && !/\son\w+=/.test(html) && /connect-src 'self' https:\/\/zehocmlovlukfuyewopi\.supabase\.co;/.test(html) && !/https?:\/\//.test(html.replace(/<svg[^>]*>/g, '').replace('https://zehocmlovlukfuyewopi.supabase.co;', '')), 'سياسة الأمان شغالة ومفيش كود جوه الصفحة ولا روابط لمواقع تانية');
+  { const src = files.filter(f => /\.(js|html|cjs|sql)$/.test(f) && !/^tests\//.test(f)).map(f => fs.readFileSync(R(f), 'utf8')).join('\n'); ok(!/sb_secret_[A-Za-z0-9]/.test(src) && !/eyJhbGciOi[\w-]+\.[\w-]+\./.test(src), 'مفيش مفتاح سري لقاعدة المستخدمين'); }
   // المجاني مافيهوش ملخصات الدروس المقفولة
   const fc = { self: {} }; fc.self.self = fc.self; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/content/free.js'), 'utf8'), fc.self);
   const free = fc.self.MZ_CONTENT; ok(free.every(s => s.lessons.filter(l => l.locked).every(l => !l.summary)), 'الدروس المقفولة فاضية في المجاني');

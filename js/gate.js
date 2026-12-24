@@ -26,7 +26,7 @@
   box.innerHTML = '<img src="icons/char.png" alt="" class="g-ch"><h2>أهلًا بيك في مذاكِر 👋</h2><p>أنا <b>سَنَد</b>، هكون معاك طول الترم. قولّي اسمك عشان نبدأ.</p>'
     + '<input id="gN" placeholder="اسمك" autocomplete="name" enterkeyhint="go">'
     + (!Y1_ON ? '' : '<div class="g-yr" role="radiogroup" aria-label="إنت في سنة كام؟"><span>إنت في سنة كام؟</span><div><button type="button" data-y="1">سنة أولى</button><button type="button" data-y="2">سنة تانية</button></div></div>')
-    + '<button id="gGo">يلا بينا</button>' + (self.MZTrack && self.MZTrack.on() ? '<p style="font-size:13px;opacity:.75;margin-top:10px">اسمك وباقتك ونوع جهازك وآخر مرة فتحت بيتسجلوا عند إدارة مذاكِر بس.</p>' : '');
+    + '<button id="gGo">يلا بينا</button>' + (self.MZTrack && self.MZTrack.on() ? '<p style="font-size:13px;opacity:.75;margin-top:10px">اسمك وباقتك ومسارك ونوع جهازك وآخر مرة فتحت بيتسجلوا عند إدارة مذاكِر بس.</p>' : '');
   const inp = document.getElementById('gN'), btn = document.getElementById('gGo');
   let year = Y1_ON ? '' : '2'; if (Y1_ON) try { year = localStorage.getItem('mz:year') || ''; } catch (e) {}
   const yb = [...box.querySelectorAll('[data-y]')], yset = y => { year = y; yb.forEach(b => b.classList.toggle('on', b.dataset.y === y)); };

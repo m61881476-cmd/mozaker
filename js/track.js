@@ -5,7 +5,7 @@
    - عند التشغيل: زوّد الرابط في connect-src في index.html. */
 (function () {
   'use strict';
-  const CFG = { url: '', key: '' };
+  const CFG = { url: 'https://zehocmlovlukfuyewopi.supabase.co', key: 'sb_publishable_0e2ZGczDavwmKJjpMmWnAg_nH4D1UE2' };
   const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
   const on = () => !!(CFG.url && CFG.key);
   const dev = () => { let d = LS.get('mz:tid'); if (!d) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); LS.set('mz:tid', d); } return d; };

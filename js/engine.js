@@ -386,7 +386,7 @@
     ctx = ctx || {};
     text = String(text || '').replace(/^\s*(عرّف|عرف)\s+(?=\S)/, ''); /* «عرف الشركة» = عرّف، مش «العرف» */
     text = text.replace(/\s+(في|فى)\s+(ال)?قانون (ال)?تجاري\s*[؟?]?\s*$/, ' ');
-    text = text.replace(/(امتحان|ماده|مذاكره|منهج|مراجعه) (ال)?قانون( (ال)?تجاري)?/g, '$1');
+    text = text.replace(/(امتحان|ماده|مذاكره|منهج|مراجعه|اذاكر|نذاكر|ذاكر|ذاكرلي) (ال)?قانون( (ال)?تجاري)?/g, '$1');
     text = text.replace(/\s(في|فى|ف)\s(ال)?قانون( (ال)?تجاري)?(?=\s|$|[؟?])/g, ' '); /* «امتحان القانون» اسم المادة */ /* «… في القانون التجاري» اسم المادة، مش «القانون» بمعنى المعادلة */
     const kind = askKind(text), words = norm(text).split(' ').length;
     let found = findConcepts(concepts, text); const fz = fuzzyConcepts(concepts, text), blen = c => c ? bare(c.k).length : 0;

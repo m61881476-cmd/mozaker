@@ -1,5 +1,5 @@
 /* مذاكِر — service worker: نسخة كاملة من البرنامج للشغل من غير نت + كاش للخطوط */
-const VERSION = 'mozaker-4.8.5';
+const VERSION = 'mozaker-4.8.6';
 /* رسالة «بعد الامتحان» وإشعارها (js/brief.js) */
 try { importScripts('./js/brief.js'); } catch (e) { /* */ }
 const SHELL = [

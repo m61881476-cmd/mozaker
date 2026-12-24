@@ -362,7 +362,7 @@
   App.Lock = Lock;
 
   /* ---------- التشغيل ---------- */
-  App.VERSION = '4.8.3';
+  App.VERSION = '4.8.4';
   App.after = (fresh) => {
     /* المحادثة زي دُفعة: بتفضل طول ما البرنامج مفتوح (حتى لو عمل تحديث)، ولما تقفله وتفتحه تاني بتبدأ من الأول */
     try { if (!sessionStorage.getItem('mz:chatOn') && Store.data) { sessionStorage.setItem('mz:chatOn', '1'); if (Store.data.chat.length) { Store.data.chat = []; Store.data.chatCtx = null; Store.save(true); } } } catch (e) { /* */ }

@@ -197,6 +197,8 @@
   /* سَنَد بيرد عادي: من غير أسماء موديلات ولا كروت إطلاق ولا شارات. اللي فاضل: أسئلة محكمة القانون لباقة 200 */
   function court(text) {
     if (cur() !== 'law' || !(self.Mizan && self.Mizan.ready())) return null;
+    if (App.otherHit && App.otherHit(text)) return null;
+    if (App.lawHit && App.lawHit(text) && !/(قضيه|قضية|حاله عمليه|حالة عملية|المحكمه|المحكمة|فخ|فخاخ)/.test(text)) return null;
     const r = self.Mizan.reply(text, mstate(), { paid: paid(), track: D() && D().track });
     try { Store.save(); } catch (e) { /* */ }
     return r && r.kind !== 'none' ? { text: r.html, acts: (r.follow || []).map(s => ({ say: s })), mood: r.mood || 'nod' } : null;

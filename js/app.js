@@ -46,6 +46,10 @@
     E.setSubjects(SUBJ);
   }
   App.refreshSubjects = refreshSubjects;
+  /** السؤال ده عن مفهوم قانون معروف بالاسم؟ (المحكمة بتسيبه للشرح العادي عشان ماتردش برد قريب بس مش هو) */
+  /** السؤال عن مفهوم من مادة تانية بالاسم ومفيش مفهوم قانون فيه: المحكمة ماتردش */
+  App.otherHit = t => { try { const f = E.findConcepts(CONCEPTS, t); return f.some(c => c.s && c.s !== 'law' && E.bare(c.k).trim().length >= 6) && !App.lawHit(t); } catch (e) { return false; } };
+  App.lawHit = t => { try { return E.findConcepts(CONCEPTS, t).some(c => (c.s === 'law' || (LESSONS[c.l] && LESSONS[c.l].s === 'law')) && E.bare(c.k).trim().length >= 5); } catch (e) { return false; } };
   /* حاجة مش في المقرر أصلًا: ماتتقالش «موجودة في درس للمشتركين» */
   const OUT = c => c && c.s === 'law' && /اوراق تجاريه/.test(E.bare(c.k)) ? { text: 'الأوراق التجارية (الكمبيالة والسند لأمر والشيك) ليست من مقرر القانون التجاري هذا الترم.', mood: 'nod' } : null;
   /* مادة الامتحان الجاي (js/brief.js): سَنَد بيفضّلها لو السؤال ينفع لأكتر من مادة */
@@ -1278,7 +1282,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       if (si && !(si.kind === 'teach' && si.ord == null && E.findConcepts(CONCEPTS, text).some(c => E.bare(c.k).length > 5))) { const r0 = Brain.study(si, p, text); if (r0) return r0; }
       let tt = E.norm(text); SUBJ.forEach(x => (x.rewrite || []).forEach(([from, to]) => from.forEach(ph => { tt = tt.split(E.norm(ph)).join(E.norm(to)); })));
       /* «صور الجزاء» / «اذكر خصائص…» / «خطوات…»: الرد بالقسم كله من الملخص مش بتعريف واحد */
-      const lm = nt.match(/^(?:اذكر|عدد|عددلي|قولي|ايه|ما هي|اي|هي ايه)?\s*(?:هي\s+)?(انواع|صور|خصائص|خصايص|مراحل|عناصر|خطوات|وظائف|وظايف|اهداف|مكونات|شروط|مصادر|طرق|اشكال|مستويات|فروع|مميزات|عيوب)\s+\S/);
+      const lm = nt.match(/^(?:اذكر|عدد|عددلي|قولي|ايه|ما هي|اي|هي ايه)?\s*(?:هي\s+)?(انواع|صور|خصائص|خصايص|مراحل|عناصر|خطوات|وظائف|وظايف|اهداف|مكونات|شروط|مصادر|طرق|اشكال|مستويات|فروع|مميزات|عيوب|اسباب|الاسباب|اركان|الاركان|نتايج|نتائج|اثار|الاثار|حالات)\s+\S/);
       if (lm) { const topic = nt.slice(nt.indexOf(lm[1]) + lm[1].length).split(' ').map(w => w.replace(/^(وال|بال|لل|ال)/, '').replace(/(ات|ه|ها)$/, '')).filter(w => w.length > 2); let best = null; SUBJ.forEach(x => x.lessons.forEach(l => { if (!l.summary) return; const r = E.bestSection(l.summary, text); if (!r) return; const h = E.norm(r.head); if (!topic.length || !topic.every(w => h.includes(w))) return; const sc = r.sc + (h.includes(lm[1]) ? 3 : 0); if (!best || sc > best.sc) best = { r, l, sc }; })); if (best) return { text: '<b>' + esc(best.r.head) + '</b> (من «' + esc(best.l.title) + '»):<br>' + esc(best.r.text).replace(/\n/g, '<br>') + (best.r.more ? '<br><small>…والباقي في الدرس 👇</small>' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + best.l.id + '?hl=' + encodeURIComponent(text) }, { label: 'امتحني فيه', href: '#quiz?l=' + best.l.id }], mood: 'happy' }; }
       const tu = E.tutor(CONCEPTS, tt, Object.assign({}, Brain.ctx, { prefer: curExamId() }));
       /* سؤال شرح عن حاجة في درس مقفول ← قوله فين ومتعملش «جدول مذاكرة» بالغلط */

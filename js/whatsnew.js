@@ -77,6 +77,8 @@
   const go = d => { const n = Math.max(0, Math.min(list.length - 1, k + d)); if (n !== k) { k = n; hap(); page(); } };
 
   function show() {
+    /* إعلان «عائلة سَنَد» أهم: مانفتحش أخبار قديمة قبله أو وراه في نفس الزيارة */
+    try { if (document.querySelector('.fm-root') || (App.Family && App.Family.pending()) || sessionStorage.getItem('mz:introNow')) return; } catch (e) { /* */ }
     if (el || document.hidden || document.querySelector('.ln-root')) return; /* شيت الإطلاق الكبير الأول */
     list = pending(); if (!list.length) return; k = 0;
     el = document.createElement('div'); el.className = 'wn';

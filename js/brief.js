@@ -70,7 +70,7 @@
       await c.put(key(k), new Response(JSON.stringify(v)));
     } catch (e) { return null; }
   }
-  G.MZBrief = { EXAMS, card, focus, current, notice, endOf, meta };
+  G.MZBrief = { EXAMS, card, focus, current, notice, endOf, meta, when };
 })(self);
 
 /* ---------- الشكل (الصفحة بس) ---------- */

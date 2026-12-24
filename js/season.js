@@ -99,7 +99,7 @@
   function sheetHTML(id) {
     const nm = name();
     if (id === 'end') return '<div class="sn-top" style="--c1:#1d1d1f;--c2:#ff9500">' + SCENE.party() + '</div><div class="sn-body"><span class="sn-badge">خلّصنا الترم 🎉</span><h2 class="sn-title">6 من 6' + (nm ? ' يا ' + esc(nm) : '') + '!</h2><p class="sn-desc">المحاسبة، والإنتاج، والقانون، والتسويق، والإحصاء، والاقتصاد. كله خلص.</p>'
-      + '<div class="sn-sanad"><img src="icons/sanad-hero.png" alt=""><span class="sn-say">فخور بيك جدًا 🤍 ارتاح، إنت تستاهل.</span></div>'
+      + '<div class="sn-sanad"><img src="icons/char.png" alt=""><span class="sn-say">فخور بيك جدًا 🤍 ارتاح، إنت تستاهل.</span></div>'
       + '<div class="sn-btns"><button class="btn block sn-go">شكرًا يا سَنَد 🤍</button></div></div>';
     const m = MODELS[id], go = m.first;
     return '<div class="sn-top" style="--c1:' + m.c1 + ';--c2:' + m.c2 + '">' + SCENE[m.scene](m, id) + '</div>'
@@ -112,8 +112,8 @@
   }
   function open(id, opt) {
     opt = opt || {};
-    /* القانون: كارت «بنقدّملك سَنَد المحامي» (js/lawintro.js) هو الإعلان الوحيد، وبيفتح لوحده مرة واحدة */
-    if (id === 'law' && App.LawIntro) { if (opt.replay) App.LawIntro.open(); return; }
+    /* كل موديل بينزل بكارت «عائلة سَنَد» (js/family.js). الكارت القديم فاضل لاحتفال آخر الترم بس */
+    if (MODELS[id] && App.Family) { if (App.Family.open(id) && !opt.replay) markSeen(id); return; }
     if (!id || document.querySelector('.sn-root')) return;
     const el = document.createElement('div'); el.className = 'sn-root sn-' + id;
     el.innerHTML = '<div class="sn-scrim"></div><div class="sn-sheet" role="dialog" aria-modal="true" aria-labelledby="sn-t"><button class="sn-x" aria-label="اقفل"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' + sheetHTML(id) + '</div>';
@@ -196,7 +196,7 @@
   }
 
   const safe = f => function () { try { return f.apply(null, arguments); } catch (e) { return null; } };
-  App.Season = { MODELS, cur: safe(cur), handle: safe(handle), hello: safe(hello), chips: safe(chips), nudge: safe(nudge), open, full };
+  App.Season = { MODELS, markSeen, cur: safe(cur), handle: safe(handle), hello: safe(hello), chips: safe(chips), nudge: safe(nudge), open, full };
 
   /* شارة الموديل في الرئيسية والمحادثة، ولبس المادة على سَنَد */
   const prevAfter = App.afterRender;
@@ -211,7 +211,7 @@
   };
 
   /* الكارت: مرة واحدة عند كل تبديل، أول ما الشاشة تفضى. وبيتقلب لوحده الساعة 12 حتى لو التطبيق مفتوح */
-  const busy = () => document.querySelector('.ln-root, .nag, .thx-ov, .sn-root, .sheet, .lock, .tour, .wn-sheet, .award-pop, .qb-ov');
+  const busy = () => document.querySelector('.fm-root, .ln-root, .nag, .thx-ov, .sn-root, .sheet, .lock, .tour, .wn-sheet, .award-pop, .qb-ov');
   let last = '', forced = false;
   function tick() {
     if (!D()) return;
@@ -220,7 +220,7 @@
     if (!f && last && last !== id && Router && Router.cur) Router.render();
     last = id;
     if (f ? forced : seenList().includes(id)) return;
-    if (busy() || !Router || !Router.cur || Router.cur.name !== 'home') return;
+    if (busy() || !Router || !Router.cur || !/^(home|chat)$/.test(Router.cur.name) || (!f && App.Family && App.Family.pending())) return;
     if (f) forced = true;
     open(id, { replay: !!f });
   }

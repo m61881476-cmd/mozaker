@@ -18,7 +18,7 @@
   const ALLOW = ["de29dea0","3bb918b0","ad43fec8","cd1d6785","38362ed3","9d3aeb3c","dd280e11","cfe6310e","cbae1f7b","07c48945","4efb6b75","682bed07","a2b8650f","53f5a47b","ad7a118c","a7c2fd4e","43eafdef","bd832518","f4cb1cb5","d1a68f26","e26df69a","8aae767c","87cd584a","c65f408a","75ca6952","f8dc0ceb","9b25442d","95c00e56","e8d1665f","85046ccc","d37dfbb9","66ee1fe3","75f1833f","6b2f85f9","3e7f8e55","321b812c","8684fdd9","1d73933f","422627b8","b67abc0d","206714b2","8d5728a7","82f05141","accbbb51","2d7e39cb","78c6e753","afc9c4b5","e6afd04a","1c659d18","bfd46b41","06a5754e","0ef44c7b","c9558fbc","49948c58","954195a6","0c5c898c","5db62c60","0b819fd3","25425684","cf28fa76","3b775e07","354b6a10","5352737d","f625604e","05cc54e2","ca8dfb94","af31c272","7883cf12","0fdbc2de","25e443f7","5b62c561","2fe4ef9a","35eeea83","f843cf78","fbe0360d","791a2cc7","4dc03d33","4b59b1d5","b019f5a1","e4d739f9","77368fce","5445e914","14ccf82d","5740eaca","b980e5df","4e4b5f68","93b0f914","b8a1dfc2","24502ae0","99723c14"];
   const H = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
   const banned = n => { const w = words(n); if (ALLOW.includes(H(w.join(' ')))) return false; return !!w.length && (BAN_FIRST.includes(H(w[0])) || w.some(x => BAN_ANY.includes(H(x)))); };
-  const log = (n, st) => { try { if (self.MZTrack) { self.MZTrack.send(n, st); localStorage.setItem('mz:logged', '1'); } } catch (e) { /* مفيش */ } };
+  const log = (n, st) => { try { if (self.MZTrack) self.MZTrack.send(n, st); } catch (e) { /* مفيش */ } };
   const first = s => String(s || '').trim().toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^a-z0-9ء-ي\s]/g, ' ').trim().split(/\s+/)[0] || '';
   const Y1_ON = false; /* سنة أولى مقفولة حاليًا */
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -26,7 +26,7 @@
   box.innerHTML = '<img src="icons/char.png" alt="" class="g-ch"><h2>أهلًا بيك في مذاكِر 👋</h2><p>أنا <b>سَنَد</b>، هكون معاك طول الترم. قولّي اسمك عشان نبدأ.</p>'
     + '<input id="gN" placeholder="اسمك" autocomplete="name" enterkeyhint="go">'
     + (!Y1_ON ? '' : '<div class="g-yr" role="radiogroup" aria-label="إنت في سنة كام؟"><span>إنت في سنة كام؟</span><div><button type="button" data-y="1">سنة أولى</button><button type="button" data-y="2">سنة تانية</button></div></div>')
-    + '<button id="gGo">يلا بينا</button>';
+    + '<button id="gGo">يلا بينا</button>' + (self.MZTrack && self.MZTrack.on() ? '<p style="font-size:13px;opacity:.75;margin-top:10px">اسمك وباقتك ونوع جهازك وآخر مرة فتحت بيتسجلوا عند إدارة مذاكِر بس.</p>' : '');
   const inp = document.getElementById('gN'), btn = document.getElementById('gGo');
   let year = Y1_ON ? '' : '2'; if (Y1_ON) try { year = localStorage.getItem('mz:year') || ''; } catch (e) {}
   const yb = [...box.querySelectorAll('[data-y]')], yset = y => { year = y; yb.forEach(b => b.classList.toggle('on', b.dataset.y === y)); };

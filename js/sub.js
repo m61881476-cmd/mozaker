@@ -244,7 +244,7 @@
       const L = LS.get('mz:lic', null), P = (LS.get('mz:profiles', []) || [])[0];
       const nm = (L && L.name) || (P && P.name) || '؟';
       const yr = LS.get('mz:year', 2) === 1 ? ' · سنة أولى' : ' · سنة تانية';
-      self.MZTrack.once(nm, (Sub.on() ? (L && L.plan === 'vip' ? 'كان داخل · VIP ⭐' : 'كان داخل · مشترك 99') : 'كان داخل · مجاني') + yr);
+      self.MZTrack.once(nm, (Sub.on() ? (L && L.plan === 'vip' ? 'باقة 200' : 'باقة 99') : 'مجاني') + yr);
     } catch (e) { /* مفيش */ }
   }, 4000);
 

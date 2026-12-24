@@ -225,9 +225,9 @@
     }
     if (r && r.name === 'home' && view && !view.querySelector('.aftcard')) { const h = afterCard(); if (h) { const hero = view.querySelector('.hero, .fcard, .card'); if (hero) hero.insertAdjacentHTML('afterend', h); else view.insertAdjacentHTML('afterbegin', h); } }
     if (view) mountRides(view);
-    if (r && (r.name === 'home' || r.name === 'chat') && !tried) { tried = true; setTimeout(() => { try { if (D() && D().tourDone !== false) show(); } catch (e) {} }, 700); }
+    if (r && (r.name === 'home' || r.name === 'chat') && !tried) { tried = true; setTimeout(() => { try { if (D() && D().tourDone !== false && !(App.Family && App.Family.pending())) show(); } catch (e) {} }, 700); }
     /* لو الشيت اتقفل وهو برا الرئيسية: الشرح التوضيحي أول ما يرجع لها */
-    else if (r && r.name === 'home' && !el && !pending() && D() && !(D().launched || {})[ID + '-tour']) setTimeout(() => { if (!document.querySelector('.ln-root,.wn,.sheet.on,.tour')) explain(); }, 900);
+    else if (r && r.name === 'home' && !el && !pending() && D() && !(App.Family && App.Family.pending()) && !(D().launched || {})[ID + '-tour']) setTimeout(() => { if (!document.querySelector('.ln-root,.wn,.sheet.on,.tour')) explain(); }, 900);
   };
   try { if (/[?&]launch\b/.test(location.search)) setTimeout(() => show(true), 1200); } catch (e) {}
 

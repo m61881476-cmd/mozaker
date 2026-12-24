@@ -27,7 +27,7 @@
   };
 
   /* ---------- شكرًا ---------- */
-  const WHO = [['lawyer', 'المحامي'], ['accountant', 'المحاسب'], ['engineer', 'المهندس'], ['hero', 'البطل']];
+  const WHO = [['lawyer', 'المحامي'], ['accountant', 'المحاسب'], ['engineer', 'المهندس']];
   App.thanksCard = () => (new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) > '2027-01-06' ? '' : '<button class="card tap thxcard mb" data-thanks><span class="tc">' + WHO.slice(1, 3).map(w => '<img src="icons/sanad-' + w[0] + '.png" alt="">').join('') + '</span><span style="flex:1"><b>شكرًا إنك معانا 🤍</b><span class="note" style="display:block">قيّم سَنَد ومذاكِر وقولنا رأيك في التوقعات</span></span><span class="chev-t">‹</span></button>');
 
   function show() {

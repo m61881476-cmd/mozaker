@@ -1,23 +1,29 @@
-/* مذاكِر — سجل الدخول: كل حد بيكتب اسمه (أو بيتحظر) بيتسجل صف في شيت جوجل عند محمد، عن طريق جوجل فورم.
-   الفورم فيها 4 أسئلة نصية: الاسم، الحالة، رقم الجهاز، الجهاز. لما CFG.form يبقى فاضي، الملف ده مابيعملش حاجة. */
+/* مذاكِر — سجل المستخدمين: مين بيستخدم البرنامج (الاسم، الباقة، المسار، نوع الجهاز، وآخر مرة فتح).
+   - بيتبعت مرة واحدة في اليوم لكل جهاز، لقاعدة بيانات محمد. الجدول للكتابة بس من البرنامج: محدش يقدر يقراه غير صاحبه (tools/users.sql).
+   - مفيش درجات ولا إجابات ولا رقم موبايل ولا مكان. وصفحة الدخول بتقول للطالب إن اسمه بيتسجل.
+   - لما CFG.url أو CFG.key يبقى فاضي، الملف ده مابيبعتش أي حاجة. المفتاح هنا publishable (عام)، وممنوع service_role.
+   - عند التشغيل: زوّد الرابط في connect-src في index.html. */
 (function () {
   'use strict';
-  const CFG = { form: '', name: '', status: '', dev: '', kind: '' };
-  const dev = () => { try { let d = localStorage.getItem('mz:tid'); if (!d) { d = Math.random().toString(36).slice(2, 10).toUpperCase(); localStorage.setItem('mz:tid', d); } return d; } catch (e) { return '?'; } };
+  const CFG = { url: '', key: '' };
+  const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* */ } } };
+  const on = () => !!(CFG.url && CFG.key);
+  const dev = () => { let d = LS.get('mz:tid'); if (!d) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); LS.set('mz:tid', d); } return d; };
   const kind = () => { const u = navigator.userAgent; return /iPhone|iPad/.test(u) ? 'آيفون' : /Android/.test(u) ? 'أندرويد' : /Windows/.test(u) ? 'ويندوز' : /Mac/.test(u) ? 'ماك' : 'تاني'; };
-  /** يبعت صف واحد للشيت (بيكمّل حتى لو الصفحة اتقفلت أو عملت ريفرش) */
-  function send(name, status) {
-    if (!CFG.form || !CFG.name) return false;
-    const p = new URLSearchParams();
-    p.append(CFG.name, String(name || '').trim().slice(0, 80) || '؟');
-    if (CFG.status) p.append(CFG.status, String(status || ''));
-    if (CFG.dev) p.append(CFG.dev, dev());
-    if (CFG.kind) p.append(CFG.kind, kind());
-    const body = p.toString();
-    try { if (navigator.sendBeacon && navigator.sendBeacon(CFG.form, new Blob([body], { type: 'application/x-www-form-urlencoded' }))) return true; } catch (e) { /* نجرب fetch */ }
-    try { fetch(CFG.form, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }); return true; } catch (e) { return false; }
+  const track = () => { const d = self.UI && UI.Store && UI.Store.data; return d && d.track === 'ext' ? 'انتساب' : d && d.track === 'reg' ? 'انتظام' : ''; };
+  async function send(name, status) {
+    if (!on()) return false;
+    try {
+      const r = await fetch(CFG.url + '/rest/v1/rpc/mz_seen', { method: 'POST', keepalive: true, headers: { apikey: CFG.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_dev: dev(), p_name: String(name || '').trim().slice(0, 80) || '؟', p_status: String(status || '').slice(0, 60), p_track: track(), p_kind: kind() }) });
+      return r.ok;
+    } catch (e) { return false; }
   }
-  /** مرة واحدة بس لكل جهاز */
-  function once(name, status) { try { if (localStorage.getItem('mz:logged') === '1') return; if (send(name, status)) localStorage.setItem('mz:logged', '1'); } catch (e) { /* مفيش */ } }
-  self.MZTrack = { send, once, dev, on: () => !!CFG.form };
+  /** مرة في اليوم، ولو الاسم أو الباقة اتغيروا */
+  async function once(name, status) {
+    const k = new Date().toLocaleDateString('en-CA') + '|' + name + '|' + status + '|' + track();
+    if (!on() || LS.get('mz:logged') === k) return;
+    if (await send(name, status)) LS.set('mz:logged', k);
+  }
+  self.MZTrack = { send, once, dev, on };
 })();

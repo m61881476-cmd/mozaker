@@ -10,10 +10,7 @@
   const reduced = () => !!(self.Pal && Pal.reduced && Pal.reduced());
   const wait = ms => new Promise(r => setTimeout(r, reduced() ? ms * 0.25 : ms));
   const WORDS = ['بيفكر', 'بيراجع', 'بيقارن', 'بيرتّب', 'بيتأكد', 'بيدوّر', 'بيحسبها'];
-  /** المراجعات النهائية لباقة 200 بس، والتسميع للمشتركين: غيرهم مايشوفوش الزرار أصلًا */
-  const hid = h => { const S = self.Sub; return !!S && ((/^(#(final|finals|mock|model|marathon|journey)\b|try\/)/.test(h) && !S.vip()) || (/^#recite/.test(h) && !S.on())); };
-  const clean = t => String(t).replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s]+/u, '');
-  const btn = (t, h) => hid(h) ? '' : '<a class="btn sm' + (h[0] === '#' ? '' : ' tint') + '" href="' + h + '">' + clean(t) + '</a>';
+  const btn = (t, h) => '<a class="btn sm' + (h[0] === '#' ? '' : ' tint') + '" href="' + h + '">' + t + '</a>';
 
   /* ---------- المواد: شكل الامتحان والملغي (من كلام الدكاترة ومن الجروبين) ---------- */
   const SUBJ = [
@@ -36,7 +33,7 @@
       go: { reg: [['🏁 المراجعة النهائية', '#final/stat']], ext: [['🏁 المراجعة النهائية', '#final/stat']] } },
     law: { reg: 'جزئين: <b>اختيارات</b> (4 اختيارات) + <b>مقالي إجباري</b>: سؤال عن <b>الأعمال التجارية والتاجر</b> وسؤال عن <b>الشركات</b>، والدرجة غالبًا <b>نص بنص</b>. المقالي من <b>الأسئلة العشرة</b> وبنفس صياغتها تقريبًا. الوقت <b>ساعتين</b>، وأرقام المواد <b>مش مطلوبة</b> غير <b>المادة 505 مدني</b>.',
       ext: '<b>100 سؤال موضوعي</b>: <b>50 صح وغلط</b> + <b>50 اختيار من متعدد</b>، و<b>مفيش مقالي</b>. يعني محتاج <b>تفهم المنهج المقرر كله</b> وتركز على التفاصيل والتعريفات والفروق، مش حفظ إجابات مقالي.',
-      go: { reg: [['📋 المراجعة النهائية', '#final/law'], ['🏁 الأسئلة العشرة بإجاباتها', '#final/law'], ['🎤 سمّعلي المقالي', '#recite/law']], ext: [['📝 امتحان زي الورقة (50 صح وغلط + 50 اختيار)', '#quiz?s=law&go=1&tf=50&mc=50&mode=exam'], ['🏁 المراجعة النهائية', '#final/law']] } },
+      go: { reg: [['⚖️ محكمة القانون (الخطة بعلامات ✓)', 'try/law-court.html'], ['🏁 الأسئلة العشرة بإجاباتها', '#final/law'], ['🎤 سمّعلي المقالي', '#recite/law']], ext: [['📝 امتحان زي الورقة (50 صح وغلط + 50 اختيار)', '#quiz?s=law&go=1&tf=50&mc=50&mode=exam'], ['🏁 المراجعة النهائية', '#final/law']] } },
     mkt: { reg: '<b>حوالي 50 صح وخطأ + 30 اختيارات</b> = 80 درجة (الماكينة بتصحح)، و<b>مقالي 20: رسم + مقارنة</b> من قايمة محددة. <b>الانتظام والانتساب زي بعض</b>، و<b>الفصل الأول والترويج</b> أهم حاجة.',
       ext: '<b>حوالي 50 صح وخطأ + 30 اختيارات</b> = 80 درجة، و<b>مقالي 20 على الرسومات والمقارنات</b>. <b>الانتظام والانتساب زي بعض</b>، و<b>الفصل الأول والترويج</b> أهم حاجة.',
       go: { reg: [['🎯 درس امتحان التسويق', '#lesson/mke']], ext: [['🎯 درس امتحان التسويق', '#lesson/mke']] } },
@@ -192,17 +189,16 @@
   /* ---------- «بيفكر» زي دُفعة بالظبط ----------
      دواير صغيرة بتنبض + سطر بيلمع ويتغير، والخطوات بتظهر واحدة واحدة على خط، وتحت كل خطوة سطورها «↳».
      أول ما يخلص بيتقفل لسطر «فكّر 3 ثواني ‹» تدوس عليه يفتح ويقفل في مكانه. */
-  const secsTxt = n => 'فكّر ' + (n === 1 ? 'ثانية' : n === 2 ? 'ثانيتين' : n + (n <= 10 ? ' ثواني' : ' ثانية'));
+  const secsTxt = n => 'فكّر ' + n + ' ' + (n === 1 ? 'ثانية' : n <= 10 ? 'ثواني' : 'ثانية');
   const stepsHTML = steps => steps.map(([t, logs]) => '<li><b>' + esc(t) + '</b>' + (logs || []).map(l => '<span class="th-log">' + esc(l) + '</span>').join('') + '</li>').join('');
   const Thinking = {
     /** شكله وهو مقفول (للرسايل القديمة وللحفظ) */
-    html(steps, secs) { steps = steps.slice(0, 3).map(([t, logs]) => [t, (logs || []).slice(0, 1)]); return '<div class="th"><button class="th-h" type="button" aria-expanded="false"><span class="th-done">' + secsTxt(secs) + '</span><i class="th-chev">‹</i></button><div class="th-b"><div><ol class="th-ol">' + stepsHTML(steps) + '</ol></div></div></div>'; },
+    html(steps, secs) { return '<div class="th"><button class="th-h" type="button" aria-expanded="false"><span class="th-done">' + secsTxt(secs) + '</span><i class="th-chev">‹</i></button><div class="th-b"><div><ol class="th-ol">' + stepsHTML(steps) + '</ol></div></div></div>'; },
     /** بيشتغل جوه host، ولما يخلص بيرجع عدد الثواني */
     live(host, steps, opts) {
       opts = opts || {};
-      const k = (opts.quick ? 0.35 : 0.6) * (reduced() ? 0.25 : 1), sleep = ms => new Promise(r => setTimeout(r, ms * k));
+      const k = (opts.quick ? 0.35 : 1) * (reduced() ? 0.25 : 1), sleep = ms => new Promise(r => setTimeout(r, ms * k));
       const LN = (App.Voice && App.Voice.LINES) || WORDS.map(w => 'سند ' + w + '…');
-      steps = steps.slice(0, 3).map(([t, logs]) => [t, (logs || []).slice(0, 1)]);
       const el = U.el('<div class="th running open"><button class="th-h" type="button" aria-expanded="true" disabled><span class="th-orb" aria-hidden="true"><i></i><i></i><i></i></span><span class="th-w">' + esc(LN[0]) + '</span></button><div class="th-b"><div><ol class="th-ol"></ol></div></div></div>');
       host.prepend(el);
       let w = el.querySelector('.th-w'); const ol = el.querySelector('.th-ol'), tick = () => opts.tick && opts.tick();
@@ -249,11 +245,10 @@
       const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"></div></div>');
       box.appendChild(row);
       const msg = row.querySelector('.msg'), ch = row.querySelector('.char');
-      const down = () => (document.querySelector('.view.v-chat') ? App.chatDown() : window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }));
-      Char.act && Char.act(ch, 'think'); down(); App.chatStatus && App.chatStatus('سَنَد بيفكر…');
+      const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      Char.act && Char.act(ch, 'think'); down();
       Thinking.live(msg, steps, { quick: opts && opts.quick, tick: down }).then(secs => {
-        App.chatStatus && App.chatStatus('');
-        const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).filter(Boolean).slice(0, 2).join('');
+        const go = (q.go ? q.go(s, t) : []).map(x => btn(x[0], x[1])).join('');
         msg.insertAdjacentHTML('beforeend', '<div class="tk-ans">' + q.ans(s, t) + (go ? '<div class="acts">' + go + '</div>' : '') + '</div>');
         App.reveal && App.reveal(msg.querySelector('.tk-ans'));
         const follow = s ? NEXT(q.id, s) : [];

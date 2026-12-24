@@ -1,13 +1,13 @@
 /* رسالة «بعد الامتحان» (سنة تانية): كارت بسيط برسمة بخط الإيد، عنوان عريض، سطرين، ونقطة بالخطوة الجاية.
-   بيظهر أول المحادثة مع سَنَد أول ما الامتحان يخلص (الساعة 12)، **مرة واحدة بس**: في الفتحة دي للبرنامج،
-   ولما تفتحه تاني مابيرجعش (وتقدر تقفله قبلها). وللي مثبّت مذاكِر ومشغّل الإشعارات: إشعار «خلّصت … 👏».
+   بيظهر فوق في الرئيسية وأول المحادثة مع سَنَد أول ما الامتحان يخلص (الساعة 12)، لحد ما تقفله أو تدوس على النقطة،
+   ومابيفضلش أكتر من 3 أيام. وللي مثبّت مذاكِر ومشغّل الإشعارات: إشعار «خلّصت … 👏».
    الجزء الأول من غير DOM عشان sw.js بيستخدمه برضه (importScripts). */
 (function (G) {
   'use strict';
   const EXAMS = [
     { id: 'acc', n: 'المحاسبة', e: '🧾', c: '#34c759', d: '2026-12-19' },
     { id: 'prod', n: 'الإنتاج', e: '🏭', c: '#ff9500', d: '2026-12-22', href: 'try/prod-hub.html', go: 'ادخل غرفة امتحان الإنتاج', note: 'عد تنازلي، و3 امتحانات بالشرح، وكروت القوانين وفخاخ الدكتور.' },
-    { id: 'law', n: 'القانون', e: '⚖️', c: '#af52de', d: '2026-12-26', href: '#final/law', go: 'افتح المراجعة النهائية', note: 'المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها (للمشتركين).' },
+    { id: 'law', n: 'القانون', e: '⚖️', c: '#af52de', d: '2026-12-26', href: 'try/law-court.html', go: 'ادخل محكمة القانون', note: 'المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها (للمشتركين).' },
     { id: 'mkt', n: 'التسويق', e: '📣', c: '#ff2d55', d: '2026-12-29' },
     { id: 'stat', n: 'الإحصاء', e: '📊', c: '#30b0c7', d: '2027-01-02' },
     { id: 'eco', n: 'الاقتصاد', e: '📈', c: '#007aff', d: '2027-01-05' }
@@ -70,7 +70,7 @@
       await c.put(key(k), new Response(JSON.stringify(v)));
     } catch (e) { return null; }
   }
-  G.MZBrief = { EXAMS, card, focus, current, notice, endOf, meta, when };
+  G.MZBrief = { EXAMS, card, focus, current, notice, endOf, meta };
 })(self);
 
 /* ---------- الشكل (الصفحة بس) ---------- */
@@ -96,12 +96,8 @@
     /* من غير الباقة الكاملة: مفيش لينك لمراجعة نهائية ولا كلام إنها مستنياه */
     if (c && !(self.Sub && Sub.vip()) && c.status) { delete c.status; if (/^now-/.test(c.id)) c.title = 'الجاي: ' + (c.tag || '').replace(/^\S+\s/, '').split(' · ')[0]; const paid = self.Sub && Sub.on(); if (/^(now|after|eve)-/.test(c.id)) c.text = paid ? 'راجع ملخصات الدروس وحل أسئلة كل درس، وركّز على اللي غلطت فيه.' : 'ملخصات المنهج وأسئلته بشرحها جاهزة في الاشتراك.'; c.b = paid ? { t: 'ذاكر الدروس', d: 'ملخص وأسئلة وشرح على السبورة لكل درس.', href: '#subject/' + c.next } : { t: 'شوف الباقات', d: 'مرة واحدة لحد آخر الترم.', href: '#subscribe' }; }
     if (!c || get(ACK).includes(c.id)) return null;
-    /* مرة واحدة بس: لو اتشافت قبل كده في فتحة تانية للبرنامج، خلاص مابترجعش */
-    if (get(SEEN).includes(c.id) && !nowSeen().includes(c.id)) return null;
     return c;
   }
-  const nowSeen = () => { try { return JSON.parse(sessionStorage.getItem('mz:bcNow') || '[]'); } catch (e) { return []; } };
-  const markNow = id => { try { const a = nowSeen(); if (!a.includes(id)) { a.push(id); sessionStorage.setItem('mz:bcNow', JSON.stringify(a)); } } catch (e) { /* */ } };
   async function loadReady() {
     try {
       const r = await fetch('data/focus.json', { cache: 'no-store' }); if (!r.ok) return;
@@ -142,22 +138,22 @@
   }
   function put(where, c) {
     if (!where || where.querySelector('[data-bc]')) return;
-    const fresh = !get(SEEN).includes(c.id); add(SEEN, c.id); markNow(c.id);
+    const fresh = !get(SEEN).includes(c.id); add(SEEN, c.id);
     where.insertAdjacentHTML('afterbegin', html(c, fresh));
     bind(where.querySelector('[data-bc]'), c);
     if (/^after-/.test(c.id)) B.meta('notified-done-' + c.id.split('-')[1], 1);
   }
   function place(view, r) {
     const c = current(); if (!c || !r || !view) return;
-    /* شكل دُفعة: الجواب في المحادثة بس (المحادثة هي البداية)، مش متكرر في «المذاكرة» */
-    /* اتشال: المحادثة لسَنَد بس، من غير كروت أخبار فوقها */
+    if (r.name === 'home') { const h = view.querySelector('.hero'); if (h) { const box = document.createElement('div'); box.className = 'bc-home'; h.before(box); put(box, c); } }
+    if (r.name === 'chat') put(view.querySelector('#chatBox'), c);
   }
   const prev = App.afterRender;
   App.afterRender = (view, r) => { if (prev) prev(view, r); place(view, r); };
   /* الصفحة اللي اترسمت قبل ما الملف ده يتحمّل */
   setTimeout(() => { if (Router && Router.cur) place(document.getElementById('view'), Router.cur); }, 0);
   /* بعد «امسح المحادثة» الكارت بيرجع أول الشات لو لسه ماتقفلش */
-  false && new MutationObserver(() => { if (!Router || !Router.cur || Router.cur.name !== 'chat') return; const box = document.getElementById('chatBox'); if (box && box.children.length && !box.querySelector('[data-bc]')) { const c = current(); if (c) put(box, c); } }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { if (!Router || !Router.cur || Router.cur.name !== 'chat') return; const box = document.getElementById('chatBox'); if (box && box.children.length && !box.querySelector('[data-bc]')) { const c = current(); if (c) put(box, c); } }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
 
   /* ---------- الإشعارات (للي مثبّت مذاكِر) ---------- */
   async function show(title, body) {

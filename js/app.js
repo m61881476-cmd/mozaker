@@ -196,7 +196,7 @@
     if (bye && Date.now() - bye < 36e5) return 'شطور يا ' + n + '! 💙 كده كفاية النهارده، ارتاح. السلسلة اتحفظت 🔥 وأشوفك بكرة نكمّل خطوة.';
     const sn = App.Season && App.Season.nudge && App.Season.nudge(); if (sn) return sn;
     const away = Object.keys(d.days).length ? E.daysBetween(new Date(Object.keys(d.days).sort().pop()), new Date()) : 0;
-    if (ex) { const left = E.daysBetween(new Date(), new Date(ex.date)), s = S(ex.subject); if (left >= 0 && left <= 7) return left === 0 ? 'امتحان <b>' + esc(s ? s.short : '') + '</b> النهارده! مراجعة خفيفة وبس، وإنت قدها 💪' : 'فاضل <b>' + (left === 1 ? 'يوم واحد' : left === 2 ? 'يومين' : left + ' أيام') + '</b> على امتحان ' + esc(s ? s.short : '') + '. كل خطوة دلوقتي بتفرق 🎯'; }
+    if (ex) { const left = E.daysBetween(new Date(), new Date(ex.date)), s = S(ex.subject); if (left >= 0 && left <= 7) return left === 0 ? 'امتحان <b>' + esc(s ? s.short : '') + '</b> النهارده! مراجعة خفيفة وبس، وإنت قدها 💪' : 'فاضل <b>' + left + (left === 1 ? ' يوم' : ' أيام') + '</b> على امتحان ' + esc(s ? s.short : '') + '. كل خطوة دلوقتي بتفرق 🎯'; }
     if (away >= 3) return 'وحشتني يا ' + n + '! 💙 مش مهم اللي فات. نبدأ بحاجة خفيفة، <b>5 دقايق بس</b>؟';
     if (mins >= (d.settings.goal || 30)) return 'خلصت هدف النهارده 👏 أي حاجة زيادة دي بونص، ولو تعبت ارتاح، إنت عملت اللي عليك.';
     if (st >= 2) return 'سلسلة <b>' + st + ' أيام</b> ورا بعض 🔥 خطوة واحدة النهارده وتفضل شغالة.';
@@ -224,34 +224,64 @@
   /* غرفة امتحان الإنتاج (try/prod-hub.html): كارت واحد بيظهر في الرئيسية وصفحة المادة والمراجعات النهائية، للباقتين ولكل الناس، لحد يوم الامتحان */
   App.prodCard = () => now() >= Date.parse('2026-12-22T12:00:00+02:00') ? '' : '<a class="card tap prio mb" href="try/prod-hub.html"><span class="prio-tag">🔥 أولوية · امتحان الإنتاج ' + (today() === '2026-12-22' ? 'النهارده' : today() === '2026-12-21' ? 'بكرة' : 'التلات') + '</span><b>غرفة امتحان الإنتاج 🏭</b><span class="note">عد تنازلي، و3 امتحانات بالشرح (المتوقع 2027، وامتحان 2023 الحقيقي، والمحاكاة)، وكروت القوانين، وفخاخ الدكتور</span><span class="prio-go">ادخل ←</span></a>';
   /* محاكاة القانون 2027 لحد يوم الامتحان (26/12): كل شعبة تشوف نسختها. الانتساب يظهر للانتساب بس، والانتظام لأي حد تاني */
-  /* كارت المراجعة النهائية للقانون مكان غرفة الإنتاج لحد يوم الامتحان (26/12): للمشتركين بس. غير المشترك بيشوف كارت مقفول بيوديه للاشتراك */
+  /* محكمة القانون (try/law-court.html) مكان غرفة الإنتاج لحد يوم الامتحان (26/12): للمشتركين بس. غير المشترك بيشوف كارت مقفول بيوديه للاشتراك */
   App.lawCard = () => {
     if (today() > '2026-12-26') return '';
     const ext = D() && D().track === 'ext', when = today() === '2026-12-26' ? 'النهارده' : today() === '2026-12-25' ? 'بكرة' : 'السبت';
-    if (!(self.Sub && Sub.vip && Sub.vip())) return !Sub.on() ? '' : '<a class="card tap prio mb" href="#finals"><span class="prio-tag">🔒 الباقة الكاملة · امتحان القانون ' + when + '</span><b>المراجعة النهائية للقانون</b><span class="note">الملخص، والامتحان زي الورقة، والخطة لحد السبت. كلها جوه الباقة الكاملة.</span><span class="prio-go">اشترك وافتحها ←</span></a>';
-    return '<a class="card tap prio mb courtcard" href="#final/law"><span class="prio-tag">⚖️ امتحان القانون ' + when + '</span><b>المراجعة النهائية</b><span class="note">الملخص، والامتحان زي الورقة' + (ext ? ' (50 صح وغلط + 50 اختيار)' : ' (50 اختيار + مقاليين)') + '، والخطة لحد السبت.</span><span class="prio-go">افتحها ←</span></a>';
+    if (!(self.Sub && Sub.vip && Sub.vip())) return !Sub.on() ? '' : '<a class="card tap prio mb" href="#finals"><span class="prio-tag">🔒 الباقة الكاملة · امتحان القانون ' + when + '</span><b>محكمة القانون ⚖️</b><span class="note">المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها، والمحاكاة بنسختين. كلها جوه الاشتراك.</span><span class="prio-go">اشترك وافتحها ←</span></a>';
+    return '<a class="card tap prio mb courtcard" href="try/law-court.html?t=' + (ext ? 'ext' : 'reg') + '"><span class="prio-tag">⚖️ سَنَد المحامي في انتظارك · امتحان القانون ' + when + '</span><b>محكمة القانون</b><span class="note">المراجعة النهائية الكاملة، والخطة كاملة لحد السبت' + (ext ? '، والأرقام والفخاخ، ومحاكاة الانتساب (50 صح وغلط + 50 اختيار)' : '، والمقالي العشرة بإجاباتها النموذجية، ومحاكاة الانتظام') + '</span><span class="prio-go">ادخل المحكمة ←</span></a>';
   };
   /* أرقام اللي متاح على الجهاز ده، لشاشة الشكر (js/thanks.js) */
   App.hubCard = () => App.prodCard() || App.lawCard();
   Router.on('home', view => {
     const d = D();
-    const nav = header(view, 'المذاكرة', { sub: esc(greeting() + (d.name ? '، ' + d.name : '')), right: '<button class="tb-b" id="hmMenu" aria-label="القايمة">' + MENU_SVG + '</button>' });
-    view.querySelector('h1').style.fontSize = '32px';
-    $('#hmMenu', nav).onclick = () => App.openMenu();
+    const nav = header(view, greeting() + (d.name ? '، ' + d.name : ''), { right: '<button class="btn-nav" data-go="settings" aria-label="الإعدادات">' + icon('gear') + '</button>' });
+    view.querySelector('h1').style.fontSize = '30px';
     const due = dueCards().length, st = streakNow(), mins = (d.days[today()] || {}).min || 0, goal = d.settings.goal || 30;
     const exs = upcomingExams();
     const p = plan(); const todayItems = p[today()] || [];
     const weak = E.weakness(d.attempts.filter(a => LESSONS[a.l]).map(a => ({ subject: a.s, lesson: a.l, ok: a.ok, t: a.t })), { min: 3 }).filter(w => w.score < 0.7).slice(0, 3);
-    /* المذاكرة: «كمّل من مكان ما وقفت»، وتحته دروس مادة الامتحان الجاي بس. الباقي في التابات والقايمة */
-    const cx = self.MZBrief && MZBrief.current(), cs = (cx && S(cx.id)) || SUBJ.find(x => !x.custom && x.lessons.length);
-    let html = (App.offerCard ? App.offerCard() : '');
-    if (!SUBJ.length) html += '<div class="card mb startcard"><b>يلا نبدأ! ضيف أول مادة</b><div class="btns mt"><button class="btn" data-addsubj>' + icon('plus') + 'ضيف مادة</button></div></div>';
-    if (BUILT.length) html += nextStepHTML();
-    if (cs) {
-      const ls = cs.lessons.filter(l => l.id !== cs.final);
-      html += '<div class="group-h">دروس ' + esc(cs.name) + '</div><div class="group hm-ls">' + ls.map(l => { const lp = lessonProgress(l.id); return '<a class="row tap' + (l.locked ? ' locked' : '') + '" href="#lesson/' + l.id + '">' + ring(lp, 34, 'var(--' + cs.color + ')') + '<span class="tx"><b>' + esc(l.title) + '</b></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>';
+    let html = '<div class="hero">' + Char.html('', 86) + '<div class="bubble" id="homeBubble">' + (BUILT.length ? sanadNudge() : homeBubble()) + '</div></div>';
+    if (today() < '2026-12-19') html += '<a class="card tap prio mb" href="try/acc-2027.html"><span class="prio-tag">🔥 أولوية · امتحان المحاسبة ' + (today() === '2026-12-19' ? 'النهارده' : 'بكرة') + '</span><b>محاكاة امتحان المحاسبة 2027</b><span class="note">40 سؤال بتصحيح فوري، ولو غلطت سَنَد يشرحلك ليه خطوة خطوة</span><span class="prio-go">ابدأ دلوقتي ←</span></a>';
+    else if (App.hubCard) html += App.hubCard();
+    if (App.journeyHTML) html += App.journeyHTML();
+    if (App.thanksCard) html += App.thanksCard();
+    if (App.connect) html += App.connect.card();
+    let more = '';
+    if (BUILT.length) html += nextStepHTML() + '<div class="todayline"><span>🔥 <b>' + st + '</b> ' + (st === 1 ? 'يوم' : 'أيام') + ' ورا بعض</span><span>⏱ <b>' + mins + '</b> من ' + goal + ' دقيقة النهارده</span>' + (exs[0] && S(exs[0].subject) ? '<span>📅 ' + esc(S(exs[0].subject).short) + ' بعد <b>' + E.daysBetween(new Date(), new Date(exs[0].date)) + '</b> يوم</span>' : '') + '</div>';
+
+    more += '<div class="chips">' + (BUILT.length ? ['ذاكرلي', 'امتحني 10 أسئلة', 'إيه أهم الأسئلة المتوقعة؟', 'وريني الرسومات', 'قسملي خطة', 'مراجعة نهائية'] : ['عايز أراجع', 'امتحني 10 أسئلة', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'شغل بومودورو']).map(t => '<button class="chip" data-say="' + esc(t) + '">' + esc(t) + '</button>').join('') + '</div>';
+    more += '<div class="stats3">'
+      + (due || !newCards().length ? '<a class="stat" href="#review">' + icon('cards', 'c-blue') + '<span class="n">' + due + '</span><span class="l">بطاقة مستحقة</span></a>' : '<a class="stat" href="#review?mode=new">' + icon('cards', 'c-blue') + '<span class="n">' + newCards().length + '</span><span class="l">بطاقة جديدة</span></a>')
+      + '<a class="stat" href="#stats">' + icon('flame', 'c-orange') + '<span class="n">' + st + '</span><span class="l">يوم ورا بعض</span></a>'
+      + '<a class="stat" href="#plan?tab=timer"><span class="ring" style="--p:' + Math.min(100, Math.round(mins / goal * 100)) + ';--s:44px;--c:var(--green)"><span>' + mins + '</span></span><span class="l">من ' + goal + ' دقيقة</span></a></div>';
+    if (SUBJ.some(x => x.final)) more += '<a class="card tap finalcard mb" href="#finals">' + Char.html('', 46) + '<span style="flex:1"><b>🏁 المراجعات النهائية</b><span class="note" style="display:block">ملخص المراجعة + 20 سؤال تسخين + نموذجين نهائيين لكل مادة (100 سؤال).</span></span>' + icon('chev', 'chev') + '</a>';
+    if (!SUBJ.length) html += '<div class="card mb startcard"><div style="display:flex;gap:12px;align-items:center">' + Char.html('', 60) + '<div style="flex:1"><b>يلا نبدأ! ضيف أول مادة</b><div class="note">اكتب اسم المادة، وبعدين ضيف محاضراتها: العنوان والشرح أو الملخص بتاعك. بعدها تقدر تعمل بطاقات وأسئلة وتمتحن نفسك وتبعت امتحانات لصحابك.</div></div></div><button class="btn block mt" data-addsubj>' + icon('plus') + 'ضيف مادة</button></div>';
+    if (exs.length) {
+      more += '<div class="group-h">الامتحانات الجاية <a href="#plan?tab=exams">الكل</a></div><div class="group">';
+      exs.slice(0, 3).forEach(e => { const s = S(e.subject), left = E.daysBetween(new Date(), new Date(e.date)); more += '<a class="row tap" href="#subject/' + e.subject + '"><span class="countdown"><span class="d"><b>' + left + '</b><small>' + (left === 1 ? 'يوم' : 'أيام') + '</small></span></span><span class="tx"><b>' + esc((e.kind || 'امتحان') + ' ' + (s ? s.name : '')) + '</b><small>' + esc(E.prettyDate(e.date)) + (e.time ? ' — الساعة ' + esc(e.time) : '') + (e.note ? ' — ' + esc(e.note) : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; });
+      more += '</div>';
+      const e0 = exs[0], s0 = S(e0.subject), sc0 = E.examScope(e0.kind), sc1 = sc0 === 'mid' && s0 && !hasMid(s0.id) ? 'all' : sc0, ns = s0 ? questionsOf(s0.id).filter(q => q.star && (sc1 === 'all' || inSc(q.l, sc1))).length : 0;
     }
-    view.insertAdjacentHTML('beforeend', html);
+    more += '<div class="group-h">خطة النهارده <a href="#plan">الجدول</a></div><div class="group">';
+    if (due) more += '<a class="row tap" href="#review"><span class="ic bg-blue">' + icon('cards') + '</span><span class="tx"><b>راجع البطاقات المستحقة</b><small>' + due + ' بطاقة — حوالي ' + Math.max(1, Math.round(due * 0.25)) + ' دقيقة</small></span>' + icon('chev', 'chev') + '</a>';
+    todayItems.slice(0, 6).forEach(it => {
+      const s = S(it.subject);
+      if (it.type === 'lesson') { const l = LESSONS[it.lesson]; more += '<a class="row tap" href="#lesson/' + l.id + '">' + subjIcon(s) + '<span class="tx"><b>' + esc(l.title) + '</b><small>' + esc(s.name) + ' — ' + Math.round(lessonProgress(l.id) * 100) + '%</small></span>' + icon('chev', 'chev') + '</a>'; }
+      else more += '<a class="row tap" href="' + (s.final ? '#final/' + s.id : '#subject/' + s.id) + '">' + '<span class="ic bg-red">' + icon('target') + '</span><span class="tx"><b>مراجعة شاملة وامتحان تجريبي</b><small>' + esc(s.name) + ' — الامتحان قرب</small></span>' + icon('chev', 'chev') + '</a>';
+    });
+    if (!due && !todayItems.length) more += '<div class="row noicon"><span class="tx"><b>مفيش حاجة متجدولة</b><small>ضيف مواعيد امتحاناتك وأنا أوزعلك الدروس على الأيام. أو اختار درس من المواد.</small></span><a class="btn sm tint" href="#plan?tab=exams">ضيف امتحان</a></div>';
+    more += '</div>';
+    if (weak.length) {
+      more += '<div class="group-h">محتاج تركز على</div><div class="group">';
+      weak.forEach(w => { const l = LESSONS[w.lesson]; if (!l) return; more += '<a class="row tap" href="#exam/' + l.id + '"><span class="ic bg-orange">' + icon('target') + '</span><span class="tx"><b>' + esc(l.title) + '</b><small>' + esc(S(l.s).short) + ' — صح ' + w.ok + ' من ' + w.n + '</small></span><span class="pill orange">' + Math.round(w.acc * 100) + '%</span></a>'; });
+      more += '</div>';
+    }
+    if (SUBJ.length) html += '<div class="group-h">المواد <a href="#subjects">الكل</a></div><div class="subjects">' + SUBJ.map(subjCard).join('') + '</div>';
+    more += '<div class="group"><a class="row tap" href="#notes"><span class="ic bg-yellow">' + icon('note') + '</span><span class="tx"><b>ملاحظاتي</b><small>' + d.notes.length + ' ملاحظة</small></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#stats"><span class="ic bg-purple">' + icon('chart') + '</span><span class="tx"><b>تقدمي ونقط ضعفي</b></span>' + icon('chev', 'chev') + '</a><a class="row tap" href="#chat"><span class="ic bg-teal">' + icon('chat') + '</span><span class="tx"><b>كلّم ' + esc(d.charName) + '</b><small>اسأله بالعامية</small></span>' + icon('chev', 'chev') + '</a></div>';
+    if (more) html += BUILT.length ? '<details class="more"><summary>🧰 حاجات تانية (البطاقات، الخطة، اسأل سند…)</summary>' + more + '</details>' : more;
+    view.insertAdjacentHTML('beforeend', html + askBar());
+    view.querySelector('[data-go]').onclick = () => Router.go('settings');
     bindAskBar(view);
     $$('[data-say]').forEach(b => b.onclick = () => { App.pendingSay = b.dataset.say; Router.go('chat'); });
     $$('[data-addsubj]', view).forEach(b => b.onclick = () => App.subjectSheet());
@@ -315,8 +345,12 @@
     header(view, s.name, { back: { to: 'subjects', label: 'المواد' }, right: s.custom ? '<button class="btn-nav" id="editS" aria-label="تعديل المادة">' + icon('edit') + '</button>' : '' });
     const p = subjectProgress(s.id), due = dueCards(s.id).length, nw = newCards(s.id).length, qs = questionsOf(s.id).length;
     const nextEx = upcomingExams().find(e => e.subject === s.id);
-    let html = '<p class="sub">' + s.lessons.filter(l => l.id !== s.final).length + ' دروس' + (qs ? ' · ' + qs + ' سؤال' : '') + '</p>';
-    if (s.paid && !s.unlocked) html += '<a class="card tap subbar mb" href="#subscribe"><span style="flex:1"><b>افتح كل فصول ' + esc(s.short) + '</b><span class="note" style="display:block">مع الاشتراك</span></span>' + icon('chev', 'chev') + '</a>';
+    let html = (s.id === 'prod' && App.prodCard ? App.prodCard() : s.id === 'law' && App.lawCard ? App.lawCard() : '') + (App.journeyCard ? App.journeyCard(s) : '') + (App.mockCard ? App.mockCard(s) : '') + (s.lessons[0] && VIDEOS[s.lessons[0].id] && !s.lessons[0].locked ? videoHTML(s.lessons[0].id, true) : '');
+    html += '<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:16px">' + ring(p, 64, 'var(--' + s.color + ')') + '<div style="flex:1"><b>' + esc(s.kind) + '</b><div class="note">' + (s.lessons.length === 1 ? 'درس واحد' : s.lessons.length === 2 ? 'درسين' : s.lessons.length + (s.lessons.length <= 10 ? ' دروس' : ' درس')) + ' · ' + cardsOf(s.id).length + ' بطاقة · ' + qs + ' سؤال' + (nextEx ? '<br>الامتحان ' + esc(E.inDaysText(E.daysBetween(new Date(), new Date(nextEx.date)))) : '') + '</div></div></div>';
+    if (!s.custom && !s.only) html += gradeCardHTML(s);
+    if (s.partial) html += '<div class="warn">' + icon('info') + ' ' + esc(s.partial) + '</div>';
+    if (s.paid && !s.unlocked) html += '<a class="card tap subbar mb" href="#subscribe">' + Char.html('', 44) + '<span style="flex:1"><b>⭐ افتح كل فصول ' + esc(s.short) + '</b><span class="note" style="display:block">اشتراك الترم كامل ' + self.Sub.PRICE + ' ج ويفتح كل المواد.</span></span>' + icon('chev', 'chev') + '</a>';
+    html += '<div class="btns mb"><a class="btn" href="#review/' + s.id + '">' + icon('cards') + (due ? 'راجع ' + due : nw ? 'ابدأ البطاقات' : 'راجع') + '</a></div>';
     const tabs = [['lessons', 'الدروس'], ...(s.tools.length ? [['tools', 'تمارين وحاسبات']] : []), ...(self.Figs && Figs.list(s.id).length ? [['figs', 'الرسومات']] : []), ['cards', 'البطاقات']];
     html += '<div class="seg" role="tablist">' + tabs.map(([k, t]) => '<button role="tab" aria-selected="' + (k === tab) + '" class="' + (k === tab ? 'on' : '') + '" data-tab2="' + k + '">' + t + '</button>').join('') + '</div><div id="tabBody"></div>';
     view.insertAdjacentHTML('beforeend', html);
@@ -326,11 +360,13 @@
     const body = $('#tabBody');
     if (tab === 'lessons') {
       const nMid = s.lessons.filter(l => inSc(l.id, 'mid')).length, nFin = s.lessons.filter(l => inSc(l.id, 'final')).length;
-      body.innerHTML = ''
+      body.innerHTML = '<div class="card mb scopecard"><div style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>منهج الميدترم والفاينال</b><div class="note">' + (nMid ? 'الميدترم: ' + nMid + ' درس · الفاينال: ' + nFin + ' درس' : 'لسه ماحددتش الميدترم. كل الدروس محسوبة على الفاينال.') + '</div></div><button class="btn sm tint" id="scopeBtn">حدد</button></div>'
+        + '</div>'
         + '<div class="group">' + s.lessons.map((l, i) => { const lp = lessonProgress(l.id), v = D().scope[l.id]; return '<a class="row tap' + (l.locked ? ' locked' : '') + (lp >= 0.995 ? ' is-done' : '') + '" href="#lesson/' + l.id + '">' + (l.locked ? '<span class="ic bg-gray">' + icon('lock') + '</span>' : ring(lp, 34, 'var(--' + s.color + ')')) + '<span class="tx"><b>' + (i + 1) + '. ' + esc(l.title) + (s.paid && !s.unlocked && !l.locked ? ' <span class="pill green">🎁 مجاني</span>' : '') + (s.final === l.id && self.Sub && !Sub.vip() ? ' <span class="pill star">⭐ VIP</span>' : '') + (v === 'mid' || v === 'both' ? ' <span class="pill sc-mid">ميدترم</span>' : '') + '</b><small>' + esc(l.source) + (D().lessonsDone[l.id] ? ' · ✓ خلصته' : D().lessonsRead[l.id] ? ' · قريته' : '') + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>'
+        + (App.reciteTools && App.reciteAllowed && App.reciteAllowed(s) ? '<div class="group-h">✍️ الامتحان مقالي: سمّع لنفسك</div>' + App.reciteTools(s) : '')
         + (s.only && App.modelCards ? '<div class="group-h">مراجعة سريعة (اختياري)</div>' + App.modelCards(s) : '')
         + (s.custom ? (s.lessons.length ? '' : '<div class="empty" style="padding:18px 0">' + Char.html('', 70) + '<p>لسه مفيش محاضرات في المادة دي.</p></div>') + '<button class="btn block tint" id="addL">' + icon('plus') + 'ضيف محاضرة</button>' : '');
-      const sb = $('#scopeBtn'); if (sb) sb.onclick = () => scopeSheet(s);
+      $('#scopeBtn').onclick = () => scopeSheet(s);
       const al = $('#addL'); if (al) al.onclick = () => App.lessonSheet({ s: s.id });
     } else if (tab === 'tools') {
       body.innerHTML = '<div class="group">' + s.tools.map(t => { const T = self.Tools && Tools.meta[t]; if (!T) return ''; return '<a class="row tap" href="#tool/' + t + '"><span class="ic bg-' + s.color + '">' + icon(T.icon) + '</span><span class="tx"><b>' + esc(T.title) + '</b><small>' + esc(T.desc) + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div><p class="group-f">كل حاسبة بتطلعلك الحل بالخطوات زي ما بيتكتب في الامتحان، وفيه تمارين متولدة تحلها وأنا أصححها.</p>';
@@ -611,7 +647,35 @@
       if (pre.tf || pre.mc) { const pool = pickQuestions(sel0, lid0, 99999, st0, sc0), tf = pool.filter(q => q.type === 'tf').slice(0, +pre.tf || 0), mc = pool.filter(q => q.type === 'mcq').slice(0, +pre.mc || 0); if (tf.length + mc.length) return startQuiz(tf.concat(mc), pre.mode === 'exam' ? 'exam' : 'practice', { lid: lid0, sel: sel0, star: st0, sc: sc0 }); }
       return startQuiz(pickQuestions(sel0, lid0, +pre.n || D().settings.quizCount || 10, st0, sc0), pre.mode === 'exam' ? 'exam' : 'practice', { lid: lid0, sel: sel0, star: st0, sc: sc0 });
     }
-    App.quizHub(view, pre); /* js/quizhub.js */
+    header(view, 'امتحني', { sub: 'أسئلة اختيار وصح وغلط وأكمل ومسائل، وبتركز على الحاجات اللي بتغلط فيها' });
+    const lid = pre.l && LESSONS[pre.l] ? pre.l : null;
+    let sel = lid ? [LESSONS[lid].s] : pre.s ? pre.s.split(',').filter(S) : SUBJ.map(s => s.id);
+    let n = +pre.n || D().settings.quizCount || 10, mode = pre.mode || (D().settings.timer ? 'exam' : 'practice'), star = !!pre.star, sc = pre.sc || 'all';
+    const box = document.createElement('div'); view.appendChild(box);
+    const draw = () => {
+      const avail = (lid ? questionsOf(null, lid) : allQuestions().filter(q => sel.includes(q.s) && (sc === 'all' || inSc(q.l, sc)))).filter(q => !star || q.star).length;
+      const noMid = !lid && sc === 'mid' && sel.some(x => !hasMid(x));
+      box.innerHTML = (lid ? '<div class="card mb"><b>' + esc(LESSONS[lid].title) + '</b><div class="note">' + esc(S(LESSONS[lid].s).name) + ' — ' + avail + ' سؤال</div></div>' :
+        '<div class="group-h">المواد</div><div class="group">' + SUBJ.map(s => '<label class="row tap">' + subjIcon(s) + '<span class="tx"><b>' + esc(s.name) + '</b><small>' + questionsOf(s.id).length + ' سؤال</small></span><span class="switch"><input type="checkbox" data-s="' + s.id + '" ' + (sel.includes(s.id) ? 'checked' : '') + '><span></span></span></label>').join('') + '</div>')
+        + (lid ? '' : '<div class="group-h">المنهج</div><div class="seg">' + ['all', 'mid', 'final'].map(k => '<button data-sc="' + k + '" class="' + (k === sc ? 'on' : '') + '">' + (k === 'all' ? 'الكل' : SCN[k]) + '</button>').join('') + '</div>'
+          + (noMid ? '<p class="group-f warn-t" style="margin-top:-8px">فيه مواد لسه ماحددتش منهج الميدترم بتاعها. حدده من صفحة المادة ← الدروس ← «حدد الميدترم والفاينال».</p>' : ''))
+        + '<div class="group-h">نوع الأسئلة</div><div class="seg"><button data-st="0" class="' + (star ? '' : 'on') + '">كل الأسئلة</button><button data-st="1" class="' + (star ? 'on' : '') + '">⭐ المتوقع بس</button></div>'
+        + (star ? '<p class="group-f" style="margin-top:-8px">الأسئلة اللي عليها نجمة: متكررة في المحاضرات والسكاشن أو أمثلة الدكتور نفسها، وكل واحد معاه سبب أهميته وشرح مفصل.</p>' : '')
+        + '<div class="group-h">عدد الأسئلة</div><div class="seg">' + [5, 10, 20, 30, 999].map(k => '<button data-n="' + k + '" class="' + (k === n ? 'on' : '') + '">' + (k === 999 ? 'الكل' : k) + '</button>').join('') + '</div>'
+        + '<div class="group-h">النظام</div><div class="seg"><button data-m="practice" class="' + (mode === 'practice' ? 'on' : '') + '">تدريب (تصحيح فوري)</button><button data-m="exam" class="' + (mode === 'exam' ? 'on' : '') + '">امتحان بوقت</button></div>'
+        + '<p class="group-f" style="margin-top:-8px">' + (mode === 'exam' ? 'دقيقة ونص لكل سؤال، والتصحيح في الآخر زي الامتحان الحقيقي.' : 'بعد كل سؤال هتعرف الصح والشرح.') + '</p>'
+        + '<button class="btn block" id="go" ' + (avail ? '' : 'disabled') + '>' + icon('play') + 'ابدأ (' + Math.min(n, avail) + ' سؤال)</button>'
+        + '<button class="btn block tint mt" id="shareX" ' + (avail ? '' : 'disabled') + '>' + icon('share') + 'ابعت الامتحان ده لصاحبك بلينك</button>'
+        + App.sentListHTML();
+      $$('[data-s]', box).forEach(i => i.onchange = () => { sel = $$('[data-s]', box).filter(x => x.checked).map(x => x.dataset.s); draw(); });
+      $$('[data-n]', box).forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
+      $$('[data-m]', box).forEach(b => b.onclick = () => { mode = b.dataset.m; draw(); });
+      $$('[data-st]', box).forEach(b => b.onclick = () => { star = b.dataset.st === '1'; draw(); });
+      $$('[data-sc]', box).forEach(b => b.onclick = () => { sc = b.dataset.sc; draw(); });
+      $('#shareX').onclick = () => App.shareSheet({ sel, lid, n, star, sc, mode });
+      $('#go').onclick = () => startQuiz(pickQuestions(sel, lid, n, star, sc), mode, { lid, sel, star, sc });
+    };
+    draw();
   });
   function startQuiz(qs, mode, meta) {
     if (!qs.length) return toast('مفيش أسئلة');
@@ -619,68 +683,60 @@
     Router.go('quiz?run=1');
   }
   App.startQuiz = startQuiz;
-  /* شاشة الامتحان زي دُفعة: بملء الشاشة، فوق ✕ واسم الامتحان والعدّاد وخط صغير، وتحت السؤال واختياراته.
-     التدريب: بعد كل إجابة صح ولا غلط في سطرين وزرار «التالي». الامتحان بوقت: من غير تصحيح لحد الآخر. */
-  const X_SVG = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  const rightOf = q => q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
-  const mineOf = it => it.skipped || it.ans == null ? 'ماجاوبتش' : it.q.type === 'tf' ? (it.ans === 0 ? 'صح' : 'خطأ') : it.q.type === 'mcq' ? it.q.options[it.ans] : String(it.ans);
-  const quizName = () => { const m = QZ.meta || {}, l = m.lid && LESSONS[m.lid], s = l ? S(l.s) : (m.sel || []).length === 1 ? S(m.sel[0]) : null; return s ? s.short || s.name : ''; };
   function runQuiz(view) {
-    view.classList.add('v-qz'); view.dataset.title = QZ.mode === 'exam' ? 'امتحان' : 'تدريب';
-    const nm = quizName();
-    view.insertAdjacentHTML('beforeend', '<header class="qz-h"><button class="qz-x" id="qzX" aria-label="إنهاء">' + X_SVG + '</button><div class="qz-t"><b>' + (QZ.mode === 'exam' ? 'امتحان' : 'تدريب') + (nm ? ' · ' + esc(nm) : '') + '</b><small id="qzC"></small></div><span class="qz-tm" id="tmr"></span><i class="qz-bar" id="qzBar"></i></header><article class="qz-b" id="qzB"></article><footer class="qz-f" id="nav"></footer>');
-    const box = $('#qzB', view), nav = $('#nav', view);
-    $('#qzX', view).onclick = async () => {
-      const did = QZ.qs.some(x => x.shown);
-      if (!did) { clearInterval(QZ.tm); QZ = null; return history.length > 1 ? history.back() : Router.go('quiz'); }
-      if (await confirmBox('تنهي وتشوف النتيجة؟', { ok: 'أنهي' })) finishQuiz();
-    };
+    header(view, QZ.mode === 'exam' ? 'امتحان' : 'تدريب', { back: { label: 'إنهاء' }, right: QZ.limit ? '<span class="pill timer-pill" id="tmr"></span>' : '' });
+    view.querySelector('[data-back]').onclick = async () => { if (await confirmBox('تنهي الامتحان دلوقتي وتشوف النتيجة؟', { ok: 'أنهي' })) finishQuiz(); };
+    const box = document.createElement('div'); view.appendChild(box);
     if (QZ.limit) {
-      const tick = () => { const left = QZ.limit - Math.floor((now() - QZ.start) / 1000); const t = $('#tmr'); if (!t) return clearInterval(QZ.tm); t.textContent = Math.floor(Math.max(0, left) / 60) + ':' + String(Math.max(0, left) % 60).padStart(2, '0'); t.classList.toggle('low', left <= 60); if (left <= 0) { clearInterval(QZ.tm); toast('الوقت خلص'); finishQuiz(); } };
+      const tick = () => { const left = QZ.limit - Math.floor((now() - QZ.start) / 1000); const t = $('#tmr'); if (!t) return clearInterval(QZ.tm); t.textContent = '⏱ ' + Math.floor(Math.max(0, left) / 60) + ':' + String(Math.max(0, left) % 60).padStart(2, '0'); if (left <= 0) { clearInterval(QZ.tm); toast('الوقت خلص'); finishQuiz(); } };
       clearInterval(QZ.tm); QZ.tm = setInterval(tick, 1000); tick();
     }
-    const head = () => { const n = QZ.qs.length, done = QZ.qs.filter(x => x.shown).length, ok = QZ.qs.filter(x => x.shown && x.res && x.res.ok).length; $('#qzC').textContent = (QZ.i + 1) + ' من ' + n + (QZ.mode === 'exam' ? '' : ' · صح ' + ok); $('#qzBar').style.transform = 'scaleX(' + (done / n) + ')'; };
     const draw = () => {
-      const it = QZ.qs[QZ.i], q = it.q;
-      let html = '<p class="qz-q"><span class="qz-n">' + (QZ.i + 1) + '</span>' + esc(q.q) + '</p>';
-      if (q.type === 'tf') html += '<div class="qz-o tf">' + ['صح', 'خطأ'].map((o, i) => '<button class="opt" data-o="' + i + '">' + o + '</button>').join('') + '</div>';
-      else if (q.type === 'mcq') html += '<div class="qz-o">' + q.options.map((o, i) => '<button class="opt" data-o="' + i + '"><span class="l">' + 'أبجدهو'[i] + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
-      else html += '<form id="fillF" class="qz-fill"><input class="input" id="fillIn" ' + (q.type === 'num' ? 'inputmode="decimal" dir="ltr" placeholder="اكتب الرقم"' : 'placeholder="اكتب الإجابة"') + ' autocomplete="off" enterkeyhint="done"><button class="btn">' + (QZ.mode === 'exam' ? 'التالي' : 'صحّح') + '</button></form>';
-      html += '<div id="fb" aria-live="polite"></div>';
-      box.innerHTML = html; box.scrollTop = 0; nav.innerHTML = ''; head();
+      const it = QZ.qs[QZ.i], q = it.q, l = LESSONS[q.l];
+      const opts = q.type === 'tf' ? ['صح', 'خطأ'] : q.options;
+      let html = '<div class="progress-top"><span class="pill qkind">' + (q.type === 'tf' ? 'صح وغلط' : q.type === 'mcq' ? 'اختيار من متعدد' : q.type === 'num' ? 'مسألة' : 'أكمل') + '</span><span class="num">' + (QZ.i + 1) + '/' + QZ.qs.length + '</span><div class="bar"><i style="width:' + (QZ.i / QZ.qs.length * 100) + '%"></i></div></div>';
+      html += '<div class="qcard' + (q.star ? ' starred' : '') + '"><div style="display:flex;gap:6px;flex-wrap:wrap">' + (S(q.s) ? '<span class="pill acc">' + esc(S(q.s).short) + '</span>' : '') + (l ? '<span class="pill">' + esc(l.title) + '</span>' : '') + (q.star ? '<span class="pill star">⭐ هام</span>' : '') + '</div>';
+      if (q.star) html += '<div class="star-say">' + Char.html('', 40) + '<div class="bubble"><b>ركّز هنا، ده سؤال هام ⭐</b>' + (q.why ? '<br>' + esc(q.why) : '') + '</div></div>';
+      html += '<div class="q">' + esc(q.q) + '</div>';
+      if (q.type === 'mcq' || q.type === 'tf') html += '<div class="opts">' + opts.map((o, i) => '<button class="opt" data-o="' + i + '"><span class="k">' + (q.type === 'tf' ? (i ? '✗' : '✓') : 'أبجد'[i]) + '</span><span>' + esc(o) + '</span></button>').join('') + '</div>';
+      else html += '<form id="fillF"><input class="input" id="fillIn" ' + (q.type === 'num' ? 'inputmode="decimal" dir="ltr" placeholder="اكتب الرقم"' : 'placeholder="اكتب الإجابة"') + ' autocomplete="off" enterkeyhint="done"><button class="btn block mt">' + (QZ.mode === 'exam' ? 'التالي' : 'صحّح') + '</button></form>';
+      html += '<div id="fb"></div></div><div class="btns" id="nav"></div>';
+      box.innerHTML = html;
       const answer = val => {
         if (it.shown) return;
         it.ans = val;
-        const res = q.type === 'tf' ? E.grade(q, val === 0) : E.grade(q, val);
+        let res;
+        if (q.type === 'tf') res = E.grade(q, val === 0);
+        else res = E.grade(q, val);
         it.res = res;
         const d = D(); if (S(q.s) && LESSONS[q.l]) d.attempts.push({ q: q.id, s: q.s, l: q.l, ok: !!res.ok, t: now() }); logDay({ q: 1, ok: res.ok ? 1 : 0 });
-        it.shown = true;
-        if (QZ.mode === 'exam') { const b = $('[data-o="' + val + '"]', box); if (b) b.classList.add('picked'); head(); return setTimeout(next, 220); }
-        reveal();
-        if (res.ok) { QZ.streak++; beep('ok'); haptic('success'); } else { QZ.streak = 0; beep('bad'); haptic('error'); }
+        if (QZ.mode === 'exam') { it.shown = true; return next(); }
+        it.shown = true; reveal();
+        if (self.Pal) Pal.react(res.ok ? 'ok' : 'bad', QZ.streak + (res.ok ? 1 : 0));
+        if (res.ok) { QZ.streak++; beep('ok'); haptic('success'); if (QZ.streak === 3 || QZ.streak === 6 || QZ.streak === 10) buddy(['3 ورا بعض! 🔥', '6 صح ورا بعض، إيه الحلاوة دي', '10 صح! أنت جاهز للامتحان 💪'][[3, 6, 10].indexOf(QZ.streak)], 'fire', 2200); }
+        else { QZ.streak = 0; beep('bad'); haptic('error'); box.querySelector('.qcard').classList.add('shake'); }
       };
       const reveal = () => {
         const res = it.res;
-        if (q.type === 'mcq' || q.type === 'tf') { const c = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer; $$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === c) b.classList.add('ok'); else if (i === it.ans) b.classList.add('bad'); }); }
-        else { const f = $('#fillIn'); if (f) { f.value = it.ans; f.disabled = true; } }
-        const fix = q.fix && q.type === 'tf' && !q.answer ? '<p><b>العبارة الصح:</b> ' + esc(q.fix) + '</p>' : '';
-        const c = conceptFor(q);
-        $('#fb').innerHTML = res.ok
-          ? '<div class="qz-why ok"><p><b>✓ صح!</b>' + (res.close ? ' (فيه غلطة إملائية بسيطة)' : '') + ' ' + esc(q.explain || '') + '</p>' + fix + '</div>'
-          : '<div class="qz-why bad"><p><b>✗ إجابتك:</b> ' + esc(mineOf(it)) + '</p><p><b>✓ الصح:</b> ' + esc(rightOf(q)) + '</p>' + fix + (q.explain ? '<p class="how"><b>ليه؟</b> ' + esc(q.explain) + '</p>' : '') + (c ? '<button class="qz-ask" data-ask="' + esc('اشرحلي ' + c.k) + '">سَنَد يشرحهولي</button>' : '') + '</div>';
-        const a = $('[data-ask]', box); if (a) a.onclick = () => { App.pendingSay = a.dataset.ask; Router.go('chat'); };
-        head();
-        nav.innerHTML = '<button class="btn block" id="nextB">' + (QZ.i < QZ.qs.length - 1 ? 'التالي' : 'النتيجة') + '</button>';
+        if (q.type === 'mcq' || q.type === 'tf') {
+          const correct = q.type === 'tf' ? (q.answer ? 0 : 1) : q.answer;
+          $$('.opt', box).forEach((b, i) => { b.disabled = true; if (i === correct) b.classList.add('ok'); else if (i === it.ans) b.classList.add('bad'); });
+        } else { const f = $('#fillIn'); if (f) { f.value = it.ans; f.disabled = true; } }
+        const right = q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : String(q.type === 'num' ? E.fmt(q.answer, 4) : q.answer);
+        /* 😹 القطة بتتريق لو غلط في سؤال سهل (q.roast)، وبعدها الشرح عادي */
+        const cat = !res.ok && q.roast ? '<div class="roast"><img src="icons/cat-laugh.jpg" alt="قطة بتضحك وبتشاور"><div><b>' + ['هههههه 😹', 'بجد؟ 😹', 'القطة مش قادرة 😹'][QZ.i % 3] + '</b><p>' + esc(q.roast) + '</p></div></div>' : '';
+        $('#fb').innerHTML = cat + '<div class="feedback ' + (res.ok ? 'ok' : 'bad') + '"><b>' + (res.ok ? (res.close ? 'صح (فيه غلطة إملائية بسيطة)' : 'صح 👏') : 'غلط — الإجابة: ' + esc(right)) + '</b>' + explainHTML(q, !res.ok, false, q.type === 'mcq' && !res.ok ? it.ans : undefined) + '</div>';
+        bindExplain($('#fb'));
+        $('#nav').innerHTML = '<button class="btn block" id="nextB">' + (QZ.i < QZ.qs.length - 1 ? 'السؤال اللي بعده' : 'النتيجة') + '</button>';
         $('#nextB').onclick = next; $('#nextB').focus({ preventScroll: true });
-        requestAnimationFrame(() => { const f = $('#fb'); if (f && f.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom) box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' }); });
       };
-      const next = () => { if (QZ.i < QZ.qs.length - 1) { QZ.i++; draw(); } else finishQuiz(); };
+      const next = () => { if (QZ.i < QZ.qs.length - 1) { QZ.i++; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); } else finishQuiz(); };
       $$('.opt', box).forEach(b => b.onclick = () => answer(+b.dataset.o));
       const ff = $('#fillF'); if (ff) ff.onsubmit = e => { e.preventDefault(); const v = $('#fillIn').value.trim(); if (!v) return $('#fillIn').focus(); answer(v); };
       if (it.shown && QZ.mode !== 'exam') reveal();
     };
     draw();
-    App.keys = e => { if (e.target.matches('input,textarea')) return; const k = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]; if (k != null) { const b = $('[data-o="' + k + '"]'); b && b.click(); } if (e.key === 'Enter') { const n = $('#nextB'); n && n.click(); } if (e.key === 'Escape') { const x = $('#qzX'); x && x.click(); } };
+    App.keys = e => { if (e.target.matches('input,textarea')) return; const k = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]; if (k != null) { const b = $('[data-o="' + k + '"]'); b && b.click(); } if (e.key === 'Enter') { const n = $('#nextB'); n && n.click(); } };
   }
   function finishQuiz() {
     clearInterval(QZ.tm);
@@ -726,28 +782,48 @@
   }
 
   function quizResult(view) {
-    header(view, 'النتيجة', { back: { to: 'quiz', label: 'امتحني' } });
+    header(view, 'النتيجة', { back: { to: 'quiz', label: 'امتحان جديد' } });
     const tot = QZ.qs.length, ok = QZ.qs.filter(x => x.res && x.res.ok).length, p = ok / tot;
-    const msg = p >= 0.9 ? 'إيه ده! إنت جاهز للامتحان 🔥' : p >= 0.75 ? 'حلو أوي 👏 راجع غلطاتك وإنت تقفلها.' : p >= 0.5 ? 'كويس كبداية 💪 راجع غلطاتك تحت.' : 'ولا يهمك، الغلط هنا أحسن من الغلط في اللجنة. راجع غلطاتك تحت.';
-    let html = '<section class="qr"><b class="qr-n">' + ok + '<small> من ' + tot + '</small></b><p class="qr-p">' + Math.round(p * 100) + '% · ' + (p >= 0.85 ? 'امتياز' : p >= 0.75 ? 'جيد جدًا' : p >= 0.65 ? 'جيد' : p >= 0.5 ? 'مقبول' : 'محتاج مراجعة') + '</p><p class="qr-m">' + esc(msg) + '</p>';
+    const byL = {}; QZ.qs.forEach(it => { const k = it.q.l; const x = byL[k] || (byL[k] = { n: 0, ok: 0 }); x.n++; if (it.res.ok) x.ok++; });
+    const msg = p >= 0.9 ? 'إيه ده! ممتاز جدًا 🏆' : p >= 0.75 ? 'شغل حلو أوي 👏 فاضل حبة تفاصيل.' : p >= 0.5 ? 'نص الطريق. ركز على الدروس اللي تحت دي.' : 'ولا يهمك، الغلط هنا أحسن من الغلط في الامتحان. يلا نراجع الدروس دي.';
+    let html = '<div class="result-big">' + ring(p, 110, p >= 0.75 ? 'var(--green)' : p >= 0.5 ? 'var(--orange)' : 'var(--red)') + '<div><div style="font-size:22px;font-weight:700"><span class="num">' + ok + '/' + tot + '</span></div><div class="note">' + (Math.round((QZ.end - QZ.start) / 60000) < 1 ? 'أقل من دقيقة' : Math.round((QZ.end - QZ.start) / 60000) + ' دقيقة') + '</div></div></div>';
     if (QZ.meta && QZ.meta.chapter) {
       const pass = QZ.meta.pass || 0.7, need = Math.ceil(pass * tot), d0 = D(); d0.examRuns = d0.examRuns || {};
       const old = d0.examRuns[QZ.meta.chapter] || { best: 0, times: 0 };
       if (!QZ.saved) { QZ.saved = 1; d0.examRuns[QZ.meta.chapter] = { best: Math.max(old.best, p), last: p, lastOk: ok, n: tot, times: (old.times || 0) + 1, at: now() }; Store.save(); }
-      html += '<p class="qr-pass ' + (p >= pass ? 'ok' : 'no') + '">' + (p >= pass ? '✓ عدّيت امتحان الدرس' : 'النجاح من ' + need + ' صح، فاضلك ' + (need - ok)) + '</p>';
+      html += '<div class="passbar ' + (p >= pass ? 'ok' : 'no') + '">' + (p >= pass ? '🎉 <b>ناجح!</b> جبت ' + Math.round(p * 100) + '% والنجاح من ' + Math.round(pass * 100) + '%' : '<b>لسه شوية</b> · النجاح من ' + Math.round(pass * 100) + '% (' + need + ' صح). فاضلك <b>' + (need - ok) + '</b> ' + ((need - ok) === 1 ? 'سؤال' : (need - ok) === 2 ? 'سؤالين' : (need - ok) <= 10 ? 'أسئلة' : 'سؤال') + ' صح كمان') + '</div>';
     }
-    html += '</section>';
+    { const cnt = {}; QZ.qs.forEach(it => { const sid = it.q.s; if (sid) cnt[sid] = (cnt[sid] || 0) + 1; }); const main = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+      html += '<div class="scoreline"><b>' + Math.round(p * 100) + '%</b> · ' + (p >= 0.85 ? 'امتياز' : p >= 0.75 ? 'جيد جدًا' : p >= 0.65 ? 'جيد' : p >= 0.5 ? 'مقبول' : 'محتاج مراجعة') + ' في الامتحان ده</div>' + (main && !QZ.meta.share ? gradeLineHTML(main) : ''); }
+    if (QZ.meta.chapter && LESSONS[QZ.meta.chapter]) {
+      const cl = LESSONS[QZ.meta.chapter], cs = S(cl.s), sib = cs.lessons.filter(x => !x.locked && x.id !== cs.final), nx = sib[sib.indexOf(cl) + 1], full = lessonProgress(cl.id) >= 0.995;
+      const passed = ((D().examRuns || {})[cl.id] || {}).last >= PASS;
+      html += passed
+        ? '<div class="card mb stepdone"><div class="bigcheck"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></div><b>' + (full || lessonDoneAll(cl.id) ? 'الدرس ده خلص ✅ برافو عليك!' : 'عدّيت امتحان الدرس 🎉') + '</b><div class="note">كده إنت فاهم «' + esc(cl.title) + '». وده اتحسب في تقديرك المتوقع 🎯</div></div>'
+          + nextStepHTML({ kicker: '🚀 خطوة كمان؟ نفس الحماس' })
+          + '<div class="btns mb"><a class="btn sm gray" href="#home" id="enoughBtn">كفاية كده النهارده 👋</a><a class="btn sm tint" href="#lesson/' + cl.id + '">📖 ارجع للدرس</a></div>'
+        : '<div class="card mb stepdone retry"><b>قربت جدًا 💪 النجاح من ' + Math.round(PASS * 100) + '%</b><div class="note">مفيش مشكلة خالص، كده بنتعلم. بص على الأسئلة اللي غلطت فيها تحت وشرحها، أو راجع الملخص 5 دقايق وارجع امتحن تاني: هيجيلك اللي غلطت فيه الأول.</div>'
+          + '<div class="btns mt"><a class="btn sm" href="#exam/' + cl.id + '">🔁 امتحن تاني</a><a class="btn sm tint" href="#lesson/' + cl.id + '?go=read">📖 راجع الملخص</a></div></div>';
+    }
+    html += '<div class="hero">' + Char.html('', 70) + '<div class="bubble">' + esc(msg) + '</div></div>';
     if (QZ.meta.share) html += App.takeResultHTML(QZ);
+    html += '<div class="group-h">حسب الدرس</div><div class="group">' + Object.entries(byL).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([lid, x]) => { const l = LESSONS[lid]; return '<a class="row tap" href="#lesson/' + lid + '">' + ring(x.ok / x.n, 34, x.ok / x.n >= 0.75 ? 'var(--green)' : x.ok / x.n >= 0.5 ? 'var(--orange)' : 'var(--red)') + '<span class="tx"><b>' + esc(l ? l.title : lid) + '</b><small>' + x.ok + ' من ' + x.n + '</small></span>' + icon('chev', 'chev') + '</a>'; }).join('') + '</div>';
     const wrong = QZ.qs.filter(x => !x.res.ok);
-    if (wrong.length) html += '<div class="group-h">غلطاتك (' + wrong.length + ')</div>' + wrong.map(it => { const q = it.q; return '<div class="qr-w"><p class="qr-q">' + esc(q.q) + '</p><p><b class="bad">✗</b> ' + esc(mineOf(it)) + '</p><p><b class="ok">✓</b> ' + esc(rightOf(q)) + '</p>' + (q.explain ? '<p class="how">' + esc(q.explain) + '</p>' : '') + '</div>'; }).join('');
-    html += '<div class="qr-btns">' + (wrong.length ? '<button class="btn block" id="redo">عيد غلطاتك بس (' + wrong.length + ')</button>' : '') + '<button class="btn block ' + (wrong.length ? 'tint' : '') + '" id="again">' + (QZ.meta.share ? 'حله تاني' : 'امتحان تاني') + '</button>'
-      + (QZ.meta.marathon ? '<a class="btn block tint" href="#marathon/' + QZ.meta.marathon + '">ارجع للماراثون وكمّل</a>' : '') + (QZ.meta.chapter && LESSONS[QZ.meta.chapter] ? '<a class="btn block tint" href="#lesson/' + QZ.meta.chapter + '">ارجع للدرس</a>' : '') + '</div>';
-    if (QZ.meta.journey && App.journeyResultHTML) html = App.journeyResultHTML(QZ) + html;
+    if (wrong.length) {
+      html += reviewHTML(wrong.map(x => x.q));
+      html += '<div class="group-h">الأسئلة اللي غلطت فيها</div><div class="group">' + wrong.map(it => { const q = it.q; const right = q.type === 'tf' ? (q.answer ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[q.answer] : (q.type === 'num' ? E.fmt(q.answer, 4) : q.answer); const mine = it.skipped ? 'ماجاوبتش' : q.type === 'tf' ? (it.ans === 0 ? 'صح' : 'خطأ') : q.type === 'mcq' ? q.options[it.ans] : it.ans; return '<div class="row noicon"><span class="tx"><b style="font-size:15px">' + esc(q.q) + '</b><small><span class="check-bad">إجابتك: ' + esc(mine) + '</span> · <span class="check-ok">الصح: ' + esc(right) + '</span>' + '</small>' + explainHTML(q, true, true, q.type === 'mcq' && !it.skipped ? it.ans : undefined) + (sec => sec ? '<a class="bt-one" href="' + secHref(q.l, sec.t) + '">📖 ارجع على: <b>' + esc(sec.t) + '</b></a>' : '')(sectionFor(q)) + '</span></div>'; }).join('') + '</div>';
+      html += '<button class="btn block" id="redo">' + icon('reset') + 'عيد الأسئلة اللي غلطت فيها</button>';
+    }
+    html += '<div class="btns mt"><button class="btn tint" id="again">' + (QZ.meta.share ? 'حله تاني' : 'امتحان تاني بنفس الإعدادات') + '</button>' + (QZ.meta.share ? '' : '<button class="btn tint" id="shareSame">' + icon('share') + 'ابعت نفس الأسئلة لصاحبك</button>') + '<a class="btn gray" href="#home">الرئيسية</a></div>';
+    if (QZ.meta.marathon) html += '<a class="btn block mt" href="#marathon/' + QZ.meta.marathon + '">⭐ ارجع للماراثون وكمّل</a>';
+    if (QZ.meta.journey && App.journeyResultHTML) { const jr = App.journeyResultHTML(QZ); html = jr + html + jr.replace('jresult mb', 'jresult mt'); }
     view.insertAdjacentHTML('beforeend', html);
+    bindExplain(view);
     if (QZ.meta.share) App.bindTakeResult(view, QZ);
+    const sS = $('#shareSame'); if (sS) sS.onclick = () => App.shareSheet({ fixed: QZ.qs.map(x => x.q), mode: QZ.mode, title: QZ.meta.lid ? 'امتحان ' + LESSONS[QZ.meta.lid].title : '' });
     const R = $('#redo'); if (R) R.onclick = () => startQuiz(wrong.map(x => x.q), QZ.mode, QZ.meta);
     $('#again').onclick = () => startQuiz(QZ.meta.share ? QZ.qs.map(x => x.q) : pickQuestions(QZ.meta.sel || [], QZ.meta.lid, QZ.qs.length, QZ.meta.star, QZ.meta.sc), QZ.mode, QZ.meta);
-    if (p >= 0.75) setTimeout(() => beep('done'), 300);
+    setTimeout(() => { Char.act(view.querySelector('.hero .char'), p >= 0.75 ? 'cheer' : p >= 0.5 ? 'nod' : 'sad'); if (p >= 0.75) beep('done'); }, 300);
   }
 
   /* ---------- ورقات الإضافة ---------- */
@@ -900,34 +976,11 @@
   /* ---------- المحادثة ---------- */
   /* الرد بيظهر بهدوء حتة ورا حتة (فقرة، نقطة، زرار) بدل ما ينط مرة واحدة */
   App.reveal = el => { if (!el || document.documentElement.dataset.motion === 'reduce') return; el.classList.add('rv'); [...el.children].slice(0, 14).forEach((c, i) => c.style.setProperty('--ri', i)); };
-  /* القايمة (زرار ☰ فوق): كل الصفحات اللي مش في التابات */
-  const MENU_SVG = '<svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
-  App.openMenu = ({ chat } = {}) => {
-    haptic && haptic();
-    const it = (href, ic, t, sub) => '<a class="row tap" href="' + href + '" data-mn><span class="mn-i">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + icon('chev', 'chev') + '</a>';
-    const body = '<div class="group">' + it('#review', '🗂️', 'المراجعة', 'البطاقات المستحقة') + it('#plan', '📅', 'الجدول', 'الامتحانات والخطة والمؤقت') + it('#stats', '📈', 'تقدمي') + it('#search', '🔍', 'دوّر في الملخصات') + '</div>'
-      + '<div class="group">' + (App.WhatsNew && App.WhatsNew.pending().length ? '<button class="row tap" data-mnnew><span class="mn-i">✨</span><span class="tx"><b>الجديد</b></span></button>' : '') + it('#subscribe', '🎟️', 'الاشتراك') + it('#usage', '⏳', 'الاستخدام', 'رسايل سَنَد النهارده') + it('#settings', '⚙️', 'الإعدادات') + (chat ? '<button class="row tap" data-mnclr><span class="mn-i">🗑️</span><span class="tx"><b style="color:var(--red)">امسح المحادثة</b></span></button>' : '') + '</div>';
-    const sh = U.sheet({ title: 'القايمة', body });
-    const root = sh && (sh.el || sh.root || document.querySelector('.sheet.on'));
-    const close = () => { try { sh.close ? sh.close(false) : null; } catch (e) {} };
-    (root || document).querySelectorAll('[data-mn]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const h = a.getAttribute('href'); close(); setTimeout(() => { location.hash = h; }, 260); }));
-    const nw = (root || document).querySelector('[data-mnnew]'); if (nw) nw.onclick = () => { close(); setTimeout(() => App.WhatsNew.show(), 300); };
-    const c = (root || document).querySelector('[data-mnclr]'); if (c) c.onclick = () => { close(); setTimeout(() => { const b = $('#clr'); if (b) b.click(); }, 250); };
-  };
-  /** ينزل لآخر المحادثة (الرسايل بس اللي بتتحرك، والخانة ثابتة) */
-  /** سطر الحالة تحت سَنَد فوق، وحلقة نور حواليه وهو شغال */
-  App.chatStatus = t => { const n = document.getElementById('tbName'); if (!n) return; n.classList.toggle('live', !!t); let st = document.getElementById('tbSt'); if (!t) { if (st) st.remove(); return; } if (!st) { st = document.createElement('span'); st.id = 'tbSt'; st.className = 'tb-st'; n.after(st); } st.innerHTML = '<i></i><em>' + esc(t) + '</em>'; };
-  App.chatDown = (smooth = true) => { const b = $('#chatBox'); if (b) requestAnimationFrame(() => b.scrollTo({ top: b.scrollHeight, behavior: smooth && document.documentElement.dataset.motion !== 'reduce' ? 'smooth' : 'auto' })); };
   Router.on('chat', view => {
-    const d = D(); view.classList.add('v-chat');
-    /* شريط فوق زي دُفعة: حرفك (الإعدادات) · سند في النص · القايمة */
-    view.dataset.title = d.charName;
-const L1 = (String(d.name || '').trim()[0] || '؟');
-    view.insertAdjacentHTML('beforeend', '<div class="nav topbar"><a class="tb-me" href="#settings" aria-label="حسابك والإعدادات">' + esc(L1) + '</a><button class="tb-n" id="tbName" type="button" aria-label="' + esc(d.charName) + '">' + Char.html('', 37) + '</button><button class="tb-b" id="tbMenu" aria-label="القايمة">' + MENU_SVG + '</button><button id="clr" hidden aria-label="مسح المحادثة"></button></div>');
-    $('#tbMenu').onclick = () => App.openMenu({ chat: true });
-    view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF"><div class="pill-in">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="كل الأسئلة"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>' : '') + '<input id="chatIn" placeholder="اكتب لسَنَد…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك"><button class="send" aria-label="إرسال" disabled><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 14.5V4M4.5 8.5L9 4l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>' + (App.Voice && App.Voice.can ? '<button type="button" class="mic-btn" id="micBtn" aria-label="كلّم سَنَد بصوتك"><span class="bars"><i></i><i></i><i></i><i></i></span></button>' : '') + '</form></div>');
+    const d = D();
+    header(view, d.charName, { back: { to: 'home', label: 'الرئيسية' }, right: '<button class="btn-nav" id="clr" aria-label="مسح المحادثة">' + icon('trash') + '</button>' });
+    view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="اختصارات سريعة">⚡</button>' : '') + '<input id="chatIn" placeholder="اسأل سند أي حاجة…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك">' + (App.Voice && App.Voice.can ? '<button type="button" class="mic-btn" id="micBtn" aria-label="كلّم سند بصوتك"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') + '<button class="send" aria-label="إرسال" disabled>' + icon('send') + '</button></form></div>');
     const box = $('#chatBox');
-    new MutationObserver(() => { const a = [...box.querySelectorAll('.bot-row .acts')]; a.forEach((x, i) => { x.hidden = i < a.length - 1 || !!(box.lastElementChild && box.lastElementChild.matches('.msg.me, .mst')); }); }).observe(box, { childList: true, subtree: true });
     const QK = App.think && App.think.quick ? App.think.quick() : null;
     const SN = App.Season && App.Season.chips ? App.Season.chips() : null;
     const sugg = SN ? SN : BUILT.length ? (QK ? QK.top.concat(['امتحني 5 أسئلة', 'ذاكرلي']) : ['ذاكرلي', 'امتحني 5 أسئلة', 'قسملي خطة']) : ['امتحني 5 أسئلة', 'عايز أراجع', 'إيه أضعف حاجة عندي؟', 'أذاكر إيه النهارده؟', 'احسب الوسط ل 4 8 15 16 23 42', 'سجل ملاحظة: أراجع قيود الشهرة'];
@@ -935,43 +988,41 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     const setFollow = list => { const el = $('#sugg'), L = list && list.length ? list : sugg; el.innerHTML = L.map((s, i) => '<button class="chip" style="--ri:' + i + '" data-say="' + esc(s) + '">' + esc(s) + '</button>').join(''); el.scrollLeft = 0; el.classList.remove('qfl'); void el.offsetWidth; el.classList.add('qfl'); };
     box.style.setProperty('--nm', JSON.stringify(String(d.charName || 'سَنَد')));
     setFollow(null);
-    const grid = () => { return; $('#sugg').hidden = true; box.insertAdjacentHTML('beforeend', '<div class="qgrid">' + QK.grid.slice(0, 4).map(g => '<button class="qcard2" data-say="' + esc(g[1]) + '"><span>' + g[0] + '</span><b>' + esc(g[1]) + '</b></button>').join('') + '</div>'); };
-    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { const th = App.Tone && App.Tone.hello(); if (th) { addBot(th, [], false); return; } const sh = App.Season && App.Season.hello && App.Season.hello(); if (sh) { addBot(sh, [], false); return; } addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else { d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); const lb = d.chat.slice().reverse().find(m => m.who === 'bot'); setFollow(lb ? lb.follow || (lb.acts || []).filter(a => a.say).map(a => a.say) : null); } };
+    const grid = () => { if (!QK || d.chat.length) return; $('#sugg').hidden = true; box.insertAdjacentHTML('beforeend', '<div class="qgrid">' + QK.grid.slice(0, 4).map(g => '<button class="qcard2" data-say="' + esc(g[1]) + '"><span>' + g[0] + '</span><b>' + esc(g[1]) + '</b></button>').join('') + '</div>'); };
+    const renderAll = () => { box.innerHTML = ''; if (!d.chat.length) { const sh = App.Season && App.Season.hello && App.Season.hello(); if (sh) { addBot(sh, [], false); return; } addBot(QK ? 'أهلًا يا ' + esc(nick(d) || 'صاحبي') + '! أنا <b>' + esc(d.charName) + '</b> 👋 اسألني أي حاجة عن المذاكرة والامتحانات، أو اختار من هنا:' : Brain.hello(), [], false); grid(); } else { d.chat.forEach(m => m.who === 'me' ? addMe(m.text, false) : addBot(m.text, m.acts || [], false)); const lb = d.chat.slice().reverse().find(m => m.who === 'bot'); setFollow(lb ? lb.follow || (lb.acts || []).filter(a => a.say).map(a => a.say) : null); } };
     /* رسالتك بتطلع من خانة الكتابة لليمين، وتحتها «Sending…» وبعدين «Seen» بنقطة برتقاني */
     function addMe(text, save = true) {
       if (!save) { box.insertAdjacentHTML('beforeend', '<div class="msg me">' + esc(text) + '</div>'); return null; }
       const el = U.el('<div class="msg me sent">' + esc(text) + '</div>'), st = U.el('<div class="mst" dir="ltr"><i></i><span>Sending…</span></div>');
       box.appendChild(el); box.appendChild(st);
       d.chat.push({ who: 'me', text, t: now() }); Store.save();
-      App.chatDown();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       return { el, seen() { box.querySelectorAll('.mst').forEach(x => { if (x !== st && x.classList.contains('on')) x.remove(); }); st.classList.add('on'); st.querySelector('span').textContent = 'Seen'; } };
     }
-    const linksHTML = links => links.length ? '<div class="acts">' + links.slice(0, 2).map(a => '<a class="btn' + (a.wa ? ' wa' : '') + '" href="' + esc(a.href) + '"' + (/^https?:/.test(a.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(String(a.label).replace(/^[\p{Extended_Pictographic}\uFE0F\u200d\s]+/u, '')) + '</a>').join('') + '</div>' : '';
+    const linksHTML = links => links.length ? '<div class="acts">' + links.map(a => '<a class="btn' + (a.wa ? ' wa' : '') + '" href="' + esc(a.href) + '"' + (/^https?:/.test(a.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a.label) + '</a>').join('') + '</div>' : '';
     function addBot(text, acts = [], save = true, mood) {
       const links = acts.filter(a => a.href), says = acts.filter(a => a.say);
       const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot">' + text + linksHTML(links) + '</div></div>');
       box.appendChild(row);
       if (save) { d.chat.push({ who: 'bot', text, acts, t: now() }); Store.save(); setFollow(says.map(a => a.say)); App.reveal(row.querySelector('.msg')); }
       if (mood) Char.act(row.querySelector('.char'), mood);
-      if (save) App.chatDown();
+      window.scrollTo({ top: document.body.scrollHeight, behavior: save ? 'smooth' : 'auto' });
       return row;
     }
     /* 3 نقط قبل أي رد، وتحتها سطر تفكير بيتغير بالعربي والإنجليزي */
     const LINES = (App.Voice && App.Voice.LINES) || ['سند بيفكر…'];
     const sleep = ms => new Promise(r => setTimeout(r, ms)), reduced = () => document.documentElement.dataset.motion === 'reduce';
     function typing() {
-      App.chatStatus('سَنَد بيكتب…');
       const el = U.el('<div class="bot-row typing-row">' + Char.html('', 34) + '<div class="msg bot typing" aria-label="سند بيكتب"><span class="tdots"><i></i><i></i><i></i></span><span class="tline"></span></div></div>');
       box.appendChild(el); const ln = el.querySelector('.tline'); let k = 0;
       const put = () => { ln.textContent = LINES[k++ % LINES.length]; ln.classList.remove('in'); void ln.offsetWidth; ln.classList.add('in'); if (App.Voice && App.Voice.ui) { App.Voice.ui.line = ln.textContent; App.Voice.draw(); } };
       put(); const tm = setInterval(put, 800);
-      App.chatDown();
-      return () => { clearInterval(tm); el.remove(); App.chatStatus(''); if (App.Voice && App.Voice.ui) App.Voice.ui.line = ''; };
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      return () => { clearInterval(tm); el.remove(); if (App.Voice && App.Voice.ui) App.Voice.ui.line = ''; };
     }
     /* الرسالة اللي تتبعت وهو بيرد بتستنى دورها ومتضيعش */
     const Q = []; let busy = false;
     const say = (text, fromVoice) => new Promise(res => {
-      if (App.Usage && !App.Usage.take()) { App.Usage.block(); if (fromVoice && App.Voice) { App.Voice.stop(); toast('رسايلك النهارده خلصت', 'info'); } return res(null); }
       const g = box.querySelector('.qgrid'); if (g) { g.remove(); $('#sugg').hidden = false; }
       Q.push({ text, me: addMe(text), res, fromVoice }); pump();
     });
@@ -980,25 +1031,16 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       while (Q.length) { const it = Q.shift(); let out = null; try { out = await turn(it); } catch (e) {} it.res(out); }
       busy = false;
     }
-    /* سؤال عام عن الامتحان من غير اسم مادة = مادة الامتحان الجاي */
-    const about = t => {
-      const x = self.MZBrief && MZBrief.current(), n = E.norm(t); if (!x || /محاسب|اقتصاد|احصا|قانون|تسويق|انتاج|عمليات/.test(n)) return t;
-      if (/^(ايه )?شكل الامتحان( ايه)?$/.test(n)) return 'شكل امتحان ' + x.n + ' إيه؟';
-      if (/^(ايه )?(هي )?(اهم|ال)? ?(الاسيله|اسيله|حاجه)( المتوقعه| المهمه)?$/.test(n)) return 'إيه أهم حاجة في ' + x.n + '؟';
-      return t;
-    };
-    async function turn({ text: raw, me, fromVoice }) {
-      const text = about(raw);
+    async function turn({ text, me, fromVoice }) {
       await sleep(reduced() ? 0 : 650); if (me) me.seen();
-      const call = !!(fromVoice && App.Voice && App.Voice.on()), tone = r => (App.Tone ? App.Tone.wrap(r, raw) : r);
-      const quick = r0 => { const r = tone(r0), stop = typing(); return sleep(call ? 600 : 850).then(() => { stop(); const row = addBot(r.text, r.acts || [], true, r.mood); return { html: r.speak || r.text, el: row.querySelector('.msg') }; }); };
-      const down = () => App.chatDown();
+      const call = !!(fromVoice && App.Voice && App.Voice.on());
+      const quick = r => { const stop = typing(); return sleep(call ? 600 : 850).then(() => { stop(); const row = addBot(r.text, r.acts || [], true, r.mood); return { html: r.speak || r.text, el: row.querySelector('.msg') }; }); };
+      const down = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       /* رد معاه خطوات تفكير: «بيفكر» زي دُفعة، وبعدها الإجابة */
-      const thinkReply = async r0 => {
-        const r = tone(r0);
+      const thinkReply = async r => {
         const row = U.el('<div class="bot-row">' + Char.html('', 34) + '<div class="msg bot tk"></div></div>'); box.appendChild(row);
-        const msg = row.querySelector('.msg'), ch = row.querySelector('.char'); Char.act(ch, 'think'); down(); App.chatStatus('سَنَد بيفكر…');
-        const secs = await App.Thinking.live(msg, r.think, { quick: call, tick: down }); App.chatStatus('');
+        const msg = row.querySelector('.msg'), ch = row.querySelector('.char'); Char.act(ch, 'think'); down();
+        const secs = await App.Thinking.live(msg, r.think, { quick: call, tick: down });
         const links = (r.acts || []).filter(a => a.href), says = (r.acts || []).filter(a => a.say).map(a => a.say);
         msg.insertAdjacentHTML('beforeend', '<div class="tk-ans">' + r.text + linksHTML(links) + '</div>');
         const ans = msg.querySelector('.tk-ans'); App.reveal(ans);
@@ -1007,23 +1049,21 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
         if (r.after) r.after(); if (App.Awards) App.Awards.check();
         return { html: r.speak || r.text, el: ans };
       };
-      /* الموديل الحالي (js/season.js): سَنَد المحامي في القانون، ولو سألت عن مادة تانية بيقولك هي عند مين */
+      /* سَنَد في القانون، ولو سألت عن مادة تانية بيقولك هي عند مين */
       const fl = App.finalsLock && App.finalsLock(text); if (fl) return quick(fl);
-      const sn = App.Season && App.Season.handle(text); if (sn) return sn.think && !call ? thinkReply(sn) : quick(sn);
+      const sn = App.Season && App.Season.handle(text); if (sn) return quick(sn);
       const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return ed.think && App.Thinking ? thinkReply(ed) : quick(ed);
       const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);
       const pv = App.Voice && App.Voice.privacy(text); if (pv) return quick(pv);
       const own = (mod, opts) => new Promise(done => {
-        const tn = App.Tone && App.Tone.pre(); if (tn) addBot(tn);
         let fin = false, html = ''; const end = () => { if (fin) return; fin = true; clearInterval(iv); const last = box.lastElementChild, el = last && (last.querySelector('.tk-ans') || last.querySelector('.msg')); done({ html, el }); };
         mod.run(text, box, (h, follow) => { d.chat.push({ who: 'bot', text: h, follow, t: now() }); Store.save(); html = h; if (follow) setFollow(follow); setTimeout(end, 30); }, opts);
         const iv = setInterval(() => { if (!mod.busy) setTimeout(end, 60); }, 400);
       });
       if (App.think && App.think.match(text)) return own(App.think, { quick: call });
       if (App.cook && App.cook.match(text)) { const stop = typing(); await sleep(reduced() ? 0 : 550); stop(); return own(App.cook); }
-      const rb = Brain.reply(text);
-      if (rb.think && App.Thinking) return thinkReply(rb);
-      const r = tone(rb);
+      const r = Brain.reply(text);
+      if (r.think && App.Thinking) return thinkReply(r);
       const stop = typing();
       const wait = Math.max(call ? 600 : 800, Math.min(1600, 420 + String(r.text).replace(/<[^>]+>/g, '').length * 2.2)) + Math.random() * 250;
       await sleep(reduced() ? 150 : wait); stop();
@@ -1032,13 +1072,9 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       return { html: r.text, el: row.querySelector('.msg') };
     }
     renderAll();
-    if (App.Usage) App.Usage.bar();
     const inp = $('#chatIn'), sendB = $('#chatF .send');
-    /* أي حتة في الكبسولة بتفتح الكتابة، وزرار الإرسال مابيقفلش الكيبورد */
-    $('.cmp .pill-in').addEventListener('click', e => { if (!e.target.closest('button')) inp.focus(); });
-    sendB.addEventListener('pointerdown', e => e.preventDefault()); sendB.addEventListener('mousedown', e => e.preventDefault());
     inp.oninput = () => { sendB.disabled = !inp.value.trim(); };
-    $('#chatF').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; if (App.Usage && !App.Usage.can()) return App.Usage.block(); inp.value = ''; sendB.disabled = true; say(v); };
+    $('#chatF').onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) return; inp.value = ''; sendB.disabled = true; say(v); };
     const qb = $('#qkBtn'); if (qb) qb.onclick = () => { haptic(); App.think.quickSheet(t => say(t)); };
     /* المكالمة الصوتية: الرد بيتكتب ويتقري في نفس الوقت */
     const mic = $('#micBtn');
@@ -1056,7 +1092,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     view.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if (b) { e.preventDefault(); say(b.dataset.say); } });
     $('#clr').onclick = async () => { if (await confirmBox('تمسح المحادثة؟', { ok: 'امسح', danger: true })) { d.chat = []; d.chatCtx = null; Brain.ctx = null; if (App.Tutor) App.Tutor.reset(); Store.save(); renderAll(); } };
     if (App.pendingSay) { const t = App.pendingSay; App.pendingSay = null; setTimeout(() => say(t), 250); }
-    if (d.chat.some(m => m.who === 'me')) App.chatDown(false);
+    window.scrollTo(0, document.body.scrollHeight);
   });
 
   /* ---------- «المخ»: ردود المحادثة ---------- */

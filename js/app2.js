@@ -231,7 +231,7 @@
       + '<button class="row" id="sShare"><span class="ic bg-purple">' + icon('share') + '</span><span class="tx"><b>شارك بطاقاتك وأسئلتك</b><small>ملف فيه اللي ضفته بس (من غير تقدمك)</small></span></button>'
       + '<button class="row" id="sReset"><span class="ic bg-orange">' + icon('reset') + '</span><span class="tx"><b>صفّر التقدم</b><small>البطاقات والأسئلة والإحصائيات (الامتحانات والملاحظات بتفضل)</small></span></button>'
       + '<button class="row" id="sDel"><span class="ic bg-red">' + icon('trash') + '</span><span class="tx" style="color:var(--red)"><b>امسح البروفايل ده خالص</b></span></button></div><input type="file" id="fileIn" accept=".json,application/json" hidden>';
-    html += '<div class="group-h">عن البرنامج</div><div class="group"><div class="row noicon"><span class="tx"><b>مذاكِر ' + App.VERSION + '</b><small>بيشتغل من غير نت، ومذاكرتك ودرجاتك على جهازك بس. اسمك وباقتك ومسارك ونوع جهازك وآخر مرة فتحت بيتسجلوا عند إدارة مذاكِر. المحتوى مبني على ملفات المنهج اللي في درايف الدفعة.</small></span></div>'
+    html += '<div class="group-h">عن البرنامج</div><div class="group"><div class="row noicon"><span class="tx"><b>مذاكِر ' + App.VERSION + '</b><small>بيشتغل من غير نت وكل بياناتك على جهازك بس. المحتوى مبني على ملفات المنهج اللي في درايف الدفعة.</small></span></div>'
       + '<button class="row noicon" id="sInstall" ' + (App.installEvt ? '' : 'hidden') + '><span class="tx"><b style="color:var(--accent)">ثبّت البرنامج على الجهاز</b></span></button>'
       + '<button class="row noicon" id="sUpd"><span class="tx"><b style="color:var(--accent)">دوّر على تحديث</b></span></button></div>';
     view.insertAdjacentHTML('beforeend', html);
@@ -244,7 +244,7 @@
     $$('[data-th]').forEach(b => b.onclick = () => { Pre.set({ theme: b.dataset.th === 'system' ? null : b.dataset.th }); Router.render(); });
     $$('[data-ac]').forEach(b => b.onclick = () => { Pre.set({ accent: b.dataset.ac || null }); Router.render(); });
     $('#sFs').onchange = e => Pre.set({ fs: +e.target.value }); $('#sMotion').onchange = e => Pre.set({ motion: e.target.checked ? 'reduce' : null });
-    if ($('#sYear')) $('#sYear').onchange = e => { try { localStorage.setItem('mz:year', e.target.value); } catch (er) {} location.hash = '#chat'; location.reload(); };
+    if ($('#sYear')) $('#sYear').onchange = e => { try { localStorage.setItem('mz:year', e.target.value); } catch (er) {} location.hash = '#home'; location.reload(); };
     $('#sName').onclick = () => textSheet('اسمك', d.name, v => { d.name = v; Store.updateProfile({ name: v }); Store.save(); });
     $('#sChar').onclick = () => textSheet('اسم الشخصية', d.charName, v => { d.charName = v; Store.save(); });
     $('#sPin').onclick = () => Lock.setPin();
@@ -362,13 +362,11 @@
   App.Lock = Lock;
 
   /* ---------- التشغيل ---------- */
-  App.VERSION = '4.7.0';
+  App.VERSION = '4.8.0';
   App.after = (fresh) => {
-    /* المحادثة زي دُفعة: بتفضل طول ما البرنامج مفتوح (حتى لو عمل تحديث)، ولما تقفله وتفتحه تاني بتبدأ من الأول */
-    try { if (!sessionStorage.getItem('mz:chatOn') && Store.data) { sessionStorage.setItem('mz:chatOn', '1'); if (Store.data.chat.length) { Store.data.chat = []; Store.data.chatCtx = null; Store.save(true); } } } catch (e) { /* */ }
     App.refreshSubjects(); App.migrate();
     document.removeEventListener('keydown', Lock.keyH);
-    if (!location.hash || (fresh && !/^#(take|res)\b/.test(location.hash))) history.replaceState(null, '', '#chat');
+    if (!location.hash || (fresh && !/^#(take|res)\b/.test(location.hash))) history.replaceState(null, '', '#home');
     Router.cur = null; Router.render();
     if (self.Pal) { Pal.mount(); Pal.sync(); }
     renderBadges();

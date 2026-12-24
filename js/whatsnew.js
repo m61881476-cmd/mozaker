@@ -6,7 +6,7 @@
   'use strict';
   const U = self.UI || {}, Char = U.Char, Router = U.Router;
   const ITEMS = [
-    { id: 'law-court', date: '2026-12-22', until: '2026-12-26', art: 'target', href: '#final/law', tag: 'القانون التجاري', title: 'المراجعة النهائية ⚖️', body: 'سَنَد المحامي جهزلك المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها، كل شعبة باللي يخصها. للمشتركين.', cap: 'ملفك كامل في مكان واحد' },
+    { id: 'law-court', date: '2026-12-22', until: '2026-12-26', art: 'target', href: 'try/law-court.html', tag: 'القانون التجاري', title: 'محكمة القانون ⚖️', body: 'سَنَد المحامي جهزلك المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها، كل شعبة باللي يخصها. للمشتركين.', cap: 'ملفك كامل في مكان واحد' },
     { id: 'journey-2of6', date: '2026-12-22', art: 'paper', tag: 'مشوار الفاينل', title: '2 من 6 خلصوا 🎉', body: 'المحاسبة والإنتاج اتشطبوا في «مشوار الفاينل» في الرئيسية، والقانون هو الجاي.', cap: 'خطوة خطوة' },
     { id: 'look-3644', date: '2026-12-20', art: 'phone', title: 'مذاكِر بقى أنضف وأبسط', body: 'الرئيسية فيها المهم بس: الامتحان الجاي، «يلا نذاكر»، والمواد. والباقي في «حاجات تانية». وبقى فيه وضع غامق مريح بالليل.', cap: 'أبسط… وبالليل غامق 🌙' },
     { id: 'prod-hub', date: '2026-12-20', until: '2026-12-22', art: 'clock', href: 'try/prod-hub.html', tag: 'إدارة الإنتاج', title: 'غرفة امتحان الإنتاج', body: 'عد تنازلي للتلات، و3 امتحانات بالشرح، وكروت القوانين، وفخاخ الدكتور، كلها في مكان واحد.', cap: 'كل اللي تحتاجه في مكان واحد' },
@@ -100,6 +100,30 @@
     sh.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(1); else if (e.key === 'ArrowRight') go(-1); });
   }
 
-  /* مابيطلعش لوحده (كان بيغطّي المحادثة والطالب بيكتب). بيتفتح من القايمة ← «الجديد» */
+  /* بيظهر أول ما الرئيسية تترسم، وكمان لما ترجع للتطبيق بعد ما كان في الخلفية */
+  let shown = false;
+  const prev = App.afterRender;
+  App.afterRender = (view, r) => {
+    if (prev) prev(view, r);
+    void shown; /* «الجديد» مابيطلعش لوحده */
+  };
+  let hid = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hid = Date.now(); return; }
+    void hid;
+  });
   App.WhatsNew = { show, pending, ITEMS };
+  App.afterLaunch = () => {}; /* «الجديد» مابيطلعش لوحده */
+})();
+
+/* الكيبورد: أول ما تدوس على خانة كتابة بنخفي الشريط اللي تحت (html.kb) عشان الشاشة ماتتنططش، ونرجّعه لما تخلص */
+(function () {
+  'use strict';
+  const typing = el => el && (el.isContentEditable || (el.tagName === 'TEXTAREA') || (el.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|file|color)$/i.test(el.type)));
+  const root = document.documentElement;
+  document.addEventListener('focusin', e => { if (typing(e.target)) root.classList.add('kb'); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) root.classList.remove('kb'); }, 120));
+  /* أندرويد ساعات بيقفل الكيبورد بزرار الرجوع والخانة لسه عليها التركيز: نعرف من مقاس الشاشة */
+  const vv = window.visualViewport; let top = 0;
+  /* اتشال: كان بيقفل الكيبورد لوحده على بعض الموبايلات */ void vv; void top;
 })();

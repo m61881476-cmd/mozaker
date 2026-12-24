@@ -1,11 +1,11 @@
 /* مذاكِر — service worker: نسخة كاملة من البرنامج للشغل من غير نت + كاش للخطوط */
-const VERSION = 'mozaker-4.7.0';
+const VERSION = 'mozaker-4.8.0';
 /* رسالة «بعد الامتحان» وإشعارها (js/brief.js) */
 try { importScripts('./js/brief.js'); } catch (e) { /* */ }
 const SHELL = [
-  './', './index.html', './manifest.webmanifest', './favicon.ico', './css/app.css', './css/fonts.css', './css/vault.css', './js/boot.js', './js/pre.js', './js/shell.js', './css/f/plex-arabic-400.woff2', './css/f/plex-latin-400.woff2', './css/f/plex-arabic-600.woff2', './css/f/plex-latin-600.woff2', './css/f/plex-arabic-700.woff2', './css/f/plex-latin-700.woff2', './css/f/messiri-arabic-700.woff2', './css/f/messiri-latin-700.woff2',
-  './js/viewport.js', './js/engine.js', './js/ui.js', './js/figs.js', './js/license.js', './js/keys.js', './js/content/free.js', './js/content/trial.js', './js/sub.js', './js/extra.js', './js/sanad.js', './js/journey.js', './js/whatsnew.js', './js/thanks.js', './js/mizan.js', './js/season.js', './js/snowpull.js', './js/lawfinal.js', './js/usage.js', './js/tone.js', './js/marker.js', './js/ink.js', './js/family.js', './js/quizhub.js', './js/offer.js', './js/brief.js', './js/gate.js', './js/track.js', './data/news.json', './js/board.js', './js/app.js', './js/study.js', './js/models.js', './js/exam.js', './js/think.js', './js/voice.js', './js/examday.js', './js/launch.js', './js/recite.js', './js/share.js', './js/app2.js',
-  './icons/char.png', './icons/cat-laugh.jpg', './icons/sanad-lawyer.png', './icons/sanad-accountant.png', './icons/sanad-engineer.png', './icons/sanad-marketer.png', './icons/sanad-statistician.png', './icons/sanad-economist.png', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/badge-96.png'
+  './', './index.html', './manifest.webmanifest', './favicon.ico', './css/app.css', './css/fonts.css', './css/vault.css', './js/boot.js', './js/pre.js', './css/f/plex-arabic-400.woff2', './css/f/plex-latin-400.woff2', './css/f/plex-arabic-600.woff2', './css/f/plex-latin-600.woff2', './css/f/plex-arabic-700.woff2', './css/f/plex-latin-700.woff2', './css/f/messiri-arabic-700.woff2', './css/f/messiri-latin-700.woff2',
+  './js/engine.js', './js/ui.js', './js/figs.js', './js/license.js', './js/keys.js', './js/content/free.js', './js/content/trial.js', './js/sub.js', './js/extra.js', './js/sanad.js', './js/journey.js', './js/whatsnew.js', './js/thanks.js', './js/mizan.js', './js/season.js', './js/snowpull.js', './js/offer.js', './js/brief.js', './js/gate.js', './js/track.js', './data/news.json', './js/board.js', './js/app.js', './js/study.js', './js/models.js', './js/exam.js', './js/think.js', './js/voice.js', './js/examday.js', './js/launch.js', './js/recite.js', './js/share.js', './js/app2.js',
+  './icons/char.png', './icons/cat-laugh.jpg', './icons/sanad-lawyer.png', './icons/sanad-accountant.png', './icons/sanad-engineer.png', './icons/sanad-hero.png', './icons/sanad-marketer.png', './icons/sanad-statistician.png', './icons/sanad-economist.png', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/badge-96.png'
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('message', e => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });
@@ -46,7 +46,7 @@ self.addEventListener('periodicsync', e => {
     if (p.year && p.year !== '2') return;
     const c = B.card(p.name || ''); if (!c || await B.meta('notified-' + c.id)) return;
     const n = B.notice(c);
-    await self.registration.showNotification(n.title, { body: n.body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', lang: 'ar', dir: 'rtl', tag: 'mz-brief', data: { url: './#chat' } });
+    await self.registration.showNotification(n.title, { body: n.body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', lang: 'ar', dir: 'rtl', tag: 'mz-brief', data: { url: './#home' } });
     await B.meta('notified-' + c.id, 1);
   })());
 });

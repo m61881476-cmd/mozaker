@@ -150,14 +150,14 @@
   function place(view, r) {
     const c = current(); if (!c || !r || !view) return;
     /* شكل دُفعة: الجواب في المحادثة بس (المحادثة هي البداية)، مش متكرر في «المذاكرة» */
-    if (r.name === 'chat') put(view.querySelector('#chatBox'), c);
+    /* اتشال: المحادثة لسَنَد بس، من غير كروت أخبار فوقها */
   }
   const prev = App.afterRender;
   App.afterRender = (view, r) => { if (prev) prev(view, r); place(view, r); };
   /* الصفحة اللي اترسمت قبل ما الملف ده يتحمّل */
   setTimeout(() => { if (Router && Router.cur) place(document.getElementById('view'), Router.cur); }, 0);
   /* بعد «امسح المحادثة» الكارت بيرجع أول الشات لو لسه ماتقفلش */
-  new MutationObserver(() => { if (!Router || !Router.cur || Router.cur.name !== 'chat') return; const box = document.getElementById('chatBox'); if (box && box.children.length && !box.querySelector('[data-bc]')) { const c = current(); if (c) put(box, c); } }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
+  false && new MutationObserver(() => { if (!Router || !Router.cur || Router.cur.name !== 'chat') return; const box = document.getElementById('chatBox'); if (box && box.children.length && !box.querySelector('[data-bc]')) { const c = current(); if (c) put(box, c); } }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
 
   /* ---------- الإشعارات (للي مثبّت مذاكِر) ---------- */
   async function show(title, body) {

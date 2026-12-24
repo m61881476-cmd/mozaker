@@ -43,15 +43,12 @@
           + way('wrong', 'غلطاتي', wrong.length ? 'كل سؤال آخر مرة غلطت فيه' : 'السؤال اللي تغلط فيه هيتجمع هنا', wrong.length)
           + (star.length ? way('star', 'المتوقع', 'المتكرر وأمثلة الدكتور', star.length) : '')
           + (tf.length && tf.length < pool.length ? way('tf', 'صح وخطأ', 'سريعة، للمراجعة في السكة', tf.length) : '') + '</div>' : '')
-        + (L || !pool.length ? '' : '<div class="group-h">درس معيّن</div><div class="group">' + s.lessons.filter(l => l.id !== s.final).map(l => { const q = App.questionsOf(null, l.id), ok = q.filter(x => last[x.id]).length; return q.length ? '<a class="row tap" href="#exam/' + l.id + '"><span class="tx"><b>' + esc(l.title) + '</b><small>' + (ok ? ok + ' صح من ' + qw(q.length) : qw(q.length)) + '</small></span>' + icon('chev', 'chev') + '</a>' : ''; }).join('') + '</div>')
-        + '<div class="group-h">مادة تانية</div><div class="qh-m">' + App.SUBJ.filter(x => L || x.id !== sid).map(x => '<a href="#quiz' + (x.id === now() ? '' : '?s=' + x.id) + '">' + esc(x.short || x.name) + '</a>').join('') + '</div>'
-        + (pool.length ? '<button class="btn block tint mt" id="shareX">' + icon('share') + 'ابعت امتحان لصاحبك</button>' : '') + App.sentListHTML();
+        ;
       drawn = true;
       const g = $('#go', box); if (g) g.onclick = () => start(App.pickQuestions([sid], L ? L.id : null, n, false, 'all'));
       $$('[data-n]', box).forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
       const t = $('#qT', box); if (t) t.onclick = () => { timed = !timed; draw(); };
       $$('[data-w]', box).forEach(b => b.onclick = () => { const w = b.dataset.w; if (w === 'star') return start(App.pickQuestions([sid], L ? L.id : null, n, true, 'all'), { star: true }); start(mix(w === 'wrong' ? wrong : tf).slice(0, n)); });
-      const sh = $('#shareX', box); if (sh) sh.onclick = () => App.shareSheet({ sel: [sid], lid: L ? L.id : null, n, star: false, sc: 'all', mode: timed ? 'exam' : 'practice' });
     };
     draw();
   };

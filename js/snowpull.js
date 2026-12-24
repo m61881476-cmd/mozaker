@@ -135,7 +135,7 @@
   const prev = App.afterRender;
   App.afterRender = (view, r) => {
     if (prev) prev(view, r);
-    if (r && r.name === 'quiz' && !r.q.run && !r.q.result && !r.q.go && at() < END) mount(view);
+    /* اتشال: «امتحني» بقت بسيطة */
   };
   const play = () => { t0 = performance.now(); };
   self.MZSnow = { play };

@@ -2178,6 +2178,7 @@ body:has(.v-qz) .tabbar,body:has(.v-qz) .pal,body:has(.v-qz) .buddy,body:has(.v-
 .qr-w{padding:12px 14px;border-radius:16px;background:var(--bg2);box-shadow:0 0 0 .5px var(--sep);margin:0 0 8px;font-size:15px;line-height:1.7}.qr-w p{margin:0}
 .qr-q{font-weight:600;margin-bottom:6px!important}.qr-w .bad{color:#ff3b30}.qr-w .ok{color:#34c759}.qr-w .how{color:var(--fg2);margin-top:4px!important;font-size:14px}
 .qr-btns{display:grid;gap:8px;margin-top:16px}
+.hm-ls .row .tx b{font-weight:600}.hm-ls .row.locked{opacity:.6}
 /* المراجعة النهائية للقانون */
 .lf-tabs{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:14px;background:var(--fill2)}
 .lf-tabs a{flex:1;min-height:42px;display:grid;place-items:center;border-radius:11px;font-weight:600;font-size:15.5px;color:var(--fg2)}

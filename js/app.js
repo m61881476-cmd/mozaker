@@ -56,6 +56,21 @@
   const OUT = c => c && c.s === 'law' && /(اوراق تجاريه|عقود تجاريه|دفاتر تجاريه)/.test(E.bare(c.k)) ? { text: /دفاتر/.test(E.bare(c.k)) ? 'الدفاتر التجارية والسجل التجاري مش مقررين على الانتظام، ومقررين على الانتساب بس.' : /عقود/.test(E.bare(c.k)) ? 'العقود التجارية (كعقد البيع التجاري) ليست من مقرر القانون التجاري هذا الترم.' : 'الأوراق التجارية (الكمبيالة والسند لأمر والشيك) ليست من مقرر القانون التجاري هذا الترم.', mood: 'nod' } : null;
   /* مادة الامتحان الجاي (js/brief.js): سَنَد بيفضّلها لو السؤال ينفع لأكتر من مادة */
   const curExamId = () => { try { const c = self.MZBrief && MZBrief.current(); return c && S(c.id) ? c.id : null; } catch (e) { return null; } };
+  /* التخصيص: سَنَد متخصص في مادة الامتحان الجاي بس (القانون لحد السبت 26/12 الساعة 12، وبعدها التسويق لوحده، وهكذا).
+     المواد اللي امتحانها خلص بتستخبى من الشات، والمواد الجاية بترد «عليها الدور بعد …» بدل ما سَنَد يجاوب من مادة غلط. */
+  const focusId = () => curExamId();
+  const sOfC = c => c && (c.s || (LESSONS[c.l] || {}).s);
+  const inFocus = sid => { const f = focusId(); return !f || !sid || sid === f; };
+  const examOf = id => ((self.MZBrief && MZBrief.EXAMS) || []).find(x => x.id === id);
+  const examDone = id => { const x = examOf(id), c = self.MZBrief && MZBrief.current(); try { return !!x && (!c || MZBrief.endOf(x) < MZBrief.endOf(c)); } catch (e) { return false; } };
+  function offFocus(sid) {
+    const al = x => /^ال/.test(x) ? x : 'ال' + x, f0 = S(focusId()), o0 = S(sid), f = { id: f0.id, short: al(f0.short) }, o = { short: al(o0.short) }, fx = examOf(f.id), ox = examOf(sid), dd = x => { const t = new Date(x.d + 'T12:00:00+02:00'); return ['الأحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'][t.getUTCDay()] + ' ' + t.getUTCDate() + '/' + (t.getUTCMonth() + 1); };
+    const text = examDone(sid)
+      ? 'امتحان <b>' + esc(o.short) + '</b> خلص خلاص 👏 دلوقتي أنا متخصص في <b>' + esc(f.short) + '</b> بس' + (fx ? '، وامتحانه ' + dd(fx) : '') + '. اسألني فيه وأنا معاك.'
+      : '<b>' + esc(o.short) + '</b> عليها الدور بعد ' + esc(f.short) + (ox ? ' (امتحانها ' + dd(ox) + ')' : '') + ' 📌<br>دلوقتي أنا متخصص في <b>' + esc(f.short) + '</b> بس عشان أركز معاك فيه' + (fx ? ' لحد امتحانه ' + dd(fx) : '') + '، وأول ما يخلص هتحوّل لوحدي للمادة اللي بعده.';
+    return { text, acts: [{ say: 'امتحني في ' + f.short }, { say: 'أراجع إيه في ' + f.short + '؟' }], mood: 'nod', off: sid };
+  }
+  Object.assign(App, { focusId, inFocus });
   const SCN = { mid: 'ميدترم', final: 'فاينال', both: 'ميدترم وفاينال', all: 'كل المنهج' };
   const inSc = (lid, sc) => E.inScope(D().scope, lid, sc);
   const hasMid = sid => !!S(sid) && S(sid).lessons.some(l => inSc(l.id, 'mid'));
@@ -250,7 +265,7 @@
     const due = dueCards().length, st = streakNow(), mins = (d.days[today()] || {}).min || 0, goal = d.settings.goal || 30;
     const exs = upcomingExams();
     const p = plan(); const todayItems = p[today()] || [];
-    const weak = E.weakness(d.attempts.filter(a => LESSONS[a.l]).map(a => ({ subject: a.s, lesson: a.l, ok: a.ok, t: a.t })), { min: 3 }).filter(w => w.score < 0.7).slice(0, 3);
+    const weak = E.weakness(d.attempts.filter(a => LESSONS[a.l] && inFocus(a.s)).map(a => ({ subject: a.s, lesson: a.l, ok: a.ok, t: a.t })), { min: 3 }).filter(w => w.score < 0.7).slice(0, 3);
     let html = '<div class="hero">' + Char.html('', 86) + '<div class="bubble" id="homeBubble">' + (BUILT.length ? sanadNudge() : homeBubble()) + '</div></div>';
     if (today() < '2026-12-19') html += '<a class="card tap prio mb" href="try/acc-2027.html"><span class="prio-tag">🔥 أولوية · امتحان المحاسبة ' + (today() === '2026-12-19' ? 'النهارده' : 'بكرة') + '</span><b>محاكاة امتحان المحاسبة 2027</b><span class="note">40 سؤال بتصحيح فوري، ولو غلطت سَنَد يشرحلك ليه خطوة خطوة</span><span class="prio-go">ابدأ دلوقتي ←</span></a>';
     else if (App.hubCard) html += App.hubCard();
@@ -652,14 +667,14 @@
     if (QZ && QZ.finished && r.q.result) return quizResult(view);
     const pre = r.q;
     if (pre.go) {
-      const lid0 = pre.l && LESSONS[pre.l] ? pre.l : null, sel0 = lid0 ? [LESSONS[lid0].s] : pre.s ? pre.s.split(',').filter(S) : SUBJ.map(s => s.id);
+      const lid0 = pre.l && LESSONS[pre.l] ? pre.l : null, sel0 = lid0 ? [LESSONS[lid0].s] : pre.s ? pre.s.split(',').filter(S) : focusId() ? [focusId()] : SUBJ.map(s => s.id);
       const st0 = !!pre.star, sc0 = pre.sc || 'all';
       if (pre.tf || pre.mc) { const pool = pickQuestions(sel0, lid0, 99999, st0, sc0), tf = pool.filter(q => q.type === 'tf').slice(0, +pre.tf || 0), mc = pool.filter(q => q.type === 'mcq').slice(0, +pre.mc || 0); if (tf.length + mc.length) return startQuiz(tf.concat(mc), pre.mode === 'exam' ? 'exam' : 'practice', { lid: lid0, sel: sel0, star: st0, sc: sc0 }); }
       return startQuiz(pickQuestions(sel0, lid0, +pre.n || D().settings.quizCount || 10, st0, sc0), pre.mode === 'exam' ? 'exam' : 'practice', { lid: lid0, sel: sel0, star: st0, sc: sc0 });
     }
     header(view, 'امتحني', { sub: 'أسئلة اختيار وصح وغلط وأكمل ومسائل، وبتركز على الحاجات اللي بتغلط فيها' });
     const lid = pre.l && LESSONS[pre.l] ? pre.l : null;
-    let sel = lid ? [LESSONS[lid].s] : pre.s ? pre.s.split(',').filter(S) : SUBJ.map(s => s.id);
+    let sel = lid ? [LESSONS[lid].s] : pre.s ? pre.s.split(',').filter(S) : focusId() ? [focusId()] : SUBJ.map(s => s.id);
     let n = +pre.n || D().settings.quizCount || 10, mode = pre.mode || (D().settings.timer ? 'exam' : 'practice'), star = !!pre.star, sc = pre.sc || 'all';
     const box = document.createElement('div'); view.appendChild(box);
     const draw = () => {
@@ -1005,7 +1020,7 @@
   App.chatStatus = t => { const n = document.getElementById('tbName'); if (!n) return; n.classList.toggle('live', !!t); let st = document.getElementById('tbSt'); if (!t) { if (st) st.remove(); return; } if (!st) { st = document.createElement('span'); st.id = 'tbSt'; st.className = 'tb-st'; n.after(st); } st.innerHTML = '<i></i><em>' + esc(t) + '</em>'; };
   App.chatDown = (smooth = true) => { const b = $('#chatBox'); if (b) requestAnimationFrame(() => b.scrollTo({ top: b.scrollHeight, behavior: smooth && document.documentElement.dataset.motion !== 'reduce' ? 'smooth' : 'auto' })); };
   Router.on('chat', view => {
-    const d = D(); view.classList.add('v-chat');
+    const d = D(); if (!d) return; view.classList.add('v-chat');
     /* شريط فوق زي دُفعة: حرفك (الإعدادات) · سند في النص · القايمة */
     view.dataset.title = d.charName;
 const L1 = (String(d.name || '').trim()[0] || '؟');
@@ -1095,9 +1110,9 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       };
       /* الموديل الحالي (js/season.js): سَنَد المحامي في القانون، ولو سألت عن مادة تانية بيقولك هي عند مين */
       const fl = App.finalsLock && App.finalsLock(text); if (fl) return quick(fl);
-      const sn = App.Season && App.Season.handle(text); if (sn) return sn.think && !call ? thinkReply(sn) : quick(sn);
+      const sn = App.Season && inFocus('law') && App.Season.handle(text); if (sn) return sn.think && !call ? thinkReply(sn) : quick(sn);
       const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return ed.think && App.Thinking ? thinkReply(ed) : quick(ed);
-      const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);
+      const tu = App.Tutor && inFocus('acc') && App.Tutor.handle(text, call); if (tu) return quick(tu);
       const pv = App.Voice && App.Voice.privacy(text); if (pv) return quick(pv);
       const own = (mod, opts) => new Promise(done => {
         const tn = App.Tone && App.Tone.pre(); if (tn) addBot(tn);
@@ -1233,7 +1248,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
     ctx: null,
     /** أوامر المذاكرة: ارسملي / ذاكرلي / المراجعة النهائية / أهم الأسئلة */
     study(si, p, text) {
-      const T = E.norm(text), rich = SUBJ.filter(x => x.final);
+      const T = E.norm(text), rich = SUBJ.filter(x => x.final && inFocus(x.id));
       const titleHit = l => E.tokenize(l.title).filter(w => w.length >= 4 && !/^(ال)?(فصل|درس|محاضره|اول|تاني|ثاني|تالت|ثالث|رابع|خامس|مقدمه|نهاييه|مراجعه)$/.test(w) && T.includes(w)).length;
       const bestOf = ls => ls.map(l => [titleHit(l), l]).filter(x => x[0]).sort((x, y) => y[0] - x[0]).map(x => x[1])[0];
       const byLesson = !p.subject && si.kind === 'teach' ? (bl => bl && S(bl.s))(bestOf([].concat(...rich.map(x => x.lessons.filter(l => l.id !== x.final))))) : null;
@@ -1280,21 +1295,44 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       const me = Brain.who(nt); if (me) return me;
       if (/^(انت|إنت|هو انت) (بتعرف|تعرف|عارف) (كل|اي) حاجه/.test(nt)) return { text: 'لأ 🙂 أنا مش شات عام بيعرف كل حاجة. أنا متدرب على منهجك بس: الملخصات والأسئلة والامتحانات. ولو سألتني في حاجة مش متأكد منها، هقولك بصراحة إني مش متأكد بدل ما أقولك حاجة غلط.', mood: 'nod' };
       if (/^(تصبح|تصبحي|تصبحوا) (علي|على) خير|^(باي|بايباي|باي باي|مع السلامه|سلام|اشوفك بكره|نتكلم بكره)( يا سند)?$/.test(nt)) return { text: 'وإنت من أهله 🤍 نام كويس، والمخ بيثبّت اللي ذاكرته وإنت نايم. بكرة نكمّل.', mood: 'happy' };
+      /* التخصيص: سؤال محتوى في مادة غير مادة الامتحان الجاي ← رد أمين بالميعاد، ومفاهيم مادة الامتحان بس في البحث */
+      const F = focusId(), FC = F ? CONCEPTS.filter(c => sOfC(c) === F || !sOfC(c)) : CONCEPTS, FS = F ? SUBJ.filter(x => x.id === F || x.custom) : SUBJ;
+      if (F) {
+        const TOOL = ['add_exam', 'next_exam', 'progress', 'plan', 'pomodoro', 'break', 'note', 'add_card', 'greet', 'thanks', 'help', 'tired', 'calc', 'weak'];
+        let off = p.subject && p.subject !== F && S(p.subject) && !S(p.subject).custom && !TOOL.includes(p.intent) ? p.subject : null;
+        /* اسم مفهوم من مادة تانية مكتوب بالحرف وأطول بوضوح من أي حاجة من مادة الامتحان (زي «الشراء لأجل البيع» وقت التسويق) */
+        const tq0 = E.norm(text), mlen = c => Math.max(0, ...[c.k].concat(c.alt || []).map(a => E.norm(a)).filter(a => a && tq0.includes(a)).map(a => a.length));
+        /* السؤال بيذكر مادة الامتحان بالاسم، أو فيه مفهوم واضح منها (حتى لو نفس الموضوع موجود في مادة تانية زي «شركات الأشخاص») ← مادة الامتحان أولى */
+        const fm = Math.max(0, ...E.findConcepts(FC, text).map(mlen)), fName = S(F) && [S(F).short, S(F).name].some(x => x && tq0.includes(E.norm(x).replace(/^ال/, '')));
+        const mineFirst = p.subject === F || fName || fm >= 6;
+        if (mineFirst) off = null;
+        if (!off && !mineFirst && !TOOL.includes(p.intent)) {
+          const oc = E.findConcepts(CONCEPTS, text).filter(c => !c.auto && sOfC(c) && sOfC(c) !== F).map(c => [mlen(c), c]).sort((a, b) => b[0] - a[0])[0];
+          if (oc && oc[0] >= 8 && oc[0] >= fm + 4) off = sOfC(oc[1]);
+        }
+        /* مفيش ولا مفهوم من مادة الامتحان في الكلام، وفيه مفهوم واضح من مادة تانية ← ده سؤال في المادة التانية */
+        if (!off && !mineFirst && !TOOL.includes(p.intent) && !E.findConcepts(FC, text).some(c => E.bare(c.k).trim().length >= 4)) {
+          const tq = E.norm(text), any = !E.tutor(FC, tq, {}) && E.tutor(CONCEPTS, tq, {});
+          if (any && any.c && !any.c.auto && sOfC(any.c) && sOfC(any.c) !== F && E.bare(any.c.k).trim().length >= 5) off = sOfC(any.c);
+          if (!off) { const fa = E.findConcepts(CONCEPTS, text).map(c => [mlen(c), c]).filter(x => sOfC(x[1]) && sOfC(x[1]) !== F && x[0] >= 5).sort((a, b) => b[0] - a[0])[0]; if (fa) off = sOfC(fa[1]); }
+        }
+        if (off) return offFocus(off);
+      }
       const lastC = Brain.ctx.last && CONCEPTS.find(x => x.k === Brain.ctx.last);
       if (lastC && /(س[ؤو]ال (عليها|عليه|علي ده|علي دي|على ده|على دي|تاني|كمان)|امتحني (فيها|فيه)|اختبرني (فيها|فيه)|اديني س[ؤو]ال)/.test(nt) && !E.findConcepts(CONCEPTS, text).length) return Brain.askQ(lastC, Brain.ctx.pq);
       if (lastC && /^(تاني|كمان|زياده|كمل|وبعدين|طب وبعدين)$/.test(nt)) { const kinds = ['example', 'mistake', 'why', 'how'].filter(k => ({ example: lastC.ex, mistake: lastC.err, why: lastC.why, how: lastC.how })[k]); const k = kinds[(Brain.ctx.n = (Brain.ctx.n || 0) + 1) % Math.max(1, kinds.length)]; if (k) return Brain.teach({ kind: k, c: lastC, level: 0 }); return Brain.askQ(lastC); }
       const si = E.studyIntent(text);
       /* «اشرحلي فصل الشريك» سؤال عن مفهوم، مش «اشرحلي الفصل» */
-      if (si && !(si.kind === 'teach' && si.ord == null && E.findConcepts(CONCEPTS, text).some(c => E.bare(c.k).length > 5))) { const r0 = Brain.study(si, p, text); if (r0) return r0; }
+      if (si && !(si.kind === 'teach' && si.ord == null && E.findConcepts(FC, text).some(c => E.bare(c.k).length > 5))) { const r0 = Brain.study(si, p, text); if (r0) return r0; }
       let tt = E.norm(text); SUBJ.forEach(x => (x.rewrite || []).forEach(([from, to]) => from.forEach(ph => { tt = tt.split(E.norm(ph)).join(E.norm(to)); })));
       /* «صور الجزاء» / «اذكر خصائص…» / «خطوات…»: الرد بالقسم كله من الملخص مش بتعريف واحد */
       const lm = nt.match(/^(?:اذكر|عدد|عددلي|قولي|ايه|ما هي|اي|هي ايه)?\s*(?:هي\s+)?(انواع|صور|خصائص|خصايص|مراحل|عناصر|خطوات|وظائف|وظايف|اهداف|مكونات|شروط|مصادر|طرق|اشكال|مستويات|فروع|مميزات|عيوب|اسباب|الاسباب|اركان|الاركان|نتايج|نتائج|اثار|الاثار|حالات)\s+\S/);
       /* «أشكال الشركات التجارية» مكتوبة بالحرف كمفهوم: رد المفهوم، مش أقرب قسم في الملخص */
-      const qn = nt.replace(/[؟?!.]/g, '').trim(), exactC = lm && CONCEPTS.some(c => c.alt && !c.auto && [c.k].concat(c.alt).some(a => E.norm(a) === qn));
-      if (lm && !exactC) { const topic = nt.slice(nt.indexOf(lm[1]) + lm[1].length).split(' ').map(w => w.replace(/^(وال|بال|لل|ال)/, '').replace(/(ات|ه|ها)$/, '')).filter(w => w.length > 2); let best = null; SUBJ.forEach(x => x.lessons.forEach(l => { if (!l.summary) return; const r = E.bestSection(l.summary, text); if (!r) return; const h = E.norm(r.head); if (!topic.length || !topic.every(w => h.includes(w))) return; const sc = r.sc + (h.includes(lm[1]) ? 3 : 0); if (!best || sc > best.sc) best = { r, l, sc }; })); if (best) return { text: '<b>' + esc(best.r.head) + '</b> (من «' + esc(best.l.title) + '»):<br>' + esc(best.r.text).replace(/\n/g, '<br>') + (best.r.more ? '<br><small>…والباقي في الدرس 👇</small>' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + best.l.id + '?hl=' + encodeURIComponent(text) }, { label: 'امتحني فيه', href: '#quiz?l=' + best.l.id }], mood: 'happy' }; }
-      const tu = E.tutor(CONCEPTS, tt, Object.assign({}, Brain.ctx, { prefer: curExamId() }));
+      const qn = nt.replace(/[؟?!.]/g, '').trim(), exactC = lm && FC.some(c => c.alt && !c.auto && [c.k].concat(c.alt).some(a => E.norm(a) === qn));
+      if (lm && !exactC) { const topic = nt.slice(nt.indexOf(lm[1]) + lm[1].length).split(' ').map(w => w.replace(/^(وال|بال|لل|ال)/, '').replace(/(ات|ه|ها)$/, '')).filter(w => w.length > 2); let best = null; FS.forEach(x => x.lessons.forEach(l => { if (!l.summary) return; const r = E.bestSection(l.summary, text); if (!r) return; const h = E.norm(r.head); if (!topic.length || !topic.every(w => h.includes(w))) return; const sc = r.sc + (h.includes(lm[1]) ? 3 : 0); if (!best || sc > best.sc) best = { r, l, sc }; })); if (best) return { text: '<b>' + esc(best.r.head) + '</b> (من «' + esc(best.l.title) + '»):<br>' + esc(best.r.text).replace(/\n/g, '<br>') + (best.r.more ? '<br><small>…والباقي في الدرس 👇</small>' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + best.l.id + '?hl=' + encodeURIComponent(text) }, { label: 'امتحني فيه', href: '#quiz?l=' + best.l.id }], mood: 'happy' }; }
+      const tu = E.tutor(FC, tt, Object.assign({}, Brain.ctx, { prefer: curExamId() }));
       /* سؤال شرح عن حاجة في درس مقفول ← قوله فين ومتعملش «جدول مذاكرة» بالغلط */
-      if (!tu && /^(يعني|اشرح|اشرحلي|فهمني|ايه هو|ايه هي|ايه هوا|ما هو|ما هي|عرف|تعريف|الفرق|ايه الفرق|ايه معني|معني)/.test(nt)) { const LC = [].concat(...SUBJ.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc = E.fuzzyConcepts(LC, text)[0] || E.findConcepts(LC, text)[0]; if (lc && OUT(lc)) return OUT(lc); if (lc && LESSONS[lc.l] && !LESSONS[lc.l].summary) { const ll = LESSONS[lc.l]; return { text: '«<b>' + esc(lc.k) + '</b>» موجودة في درس «' + esc(ll.title) + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lc.l }], mood: 'think' }; } }
+      if (!tu && /^(يعني|اشرح|اشرحلي|فهمني|ايه هو|ايه هي|ايه هوا|ما هو|ما هي|عرف|تعريف|الفرق|ايه الفرق|ايه معني|معني)/.test(nt)) { const LC = [].concat(...FS.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc = E.fuzzyConcepts(LC, text)[0] || E.findConcepts(LC, text)[0]; if (lc && OUT(lc)) return OUT(lc); if (lc && LESSONS[lc.l] && !LESSONS[lc.l].summary) { const ll = LESSONS[lc.l]; return { text: '«<b>' + esc(lc.k) + '</b>» موجودة في درس «' + esc(ll.title) + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lc.l }], mood: 'think' }; } }
       const soft = ['summary', 'unknown', 'open_subject', 'open'], hard = soft.concat(['tired', 'practice', 'calc', 'help']);
       const askDef = /^(يعني|اشرح|اشرحلي|فهمني|ايه هو|ايه هي|ما هو|ما هي|عرف|تعريف|ايه الفرق|الفرق بين|ايه معني|معني)\s/.test(nt);
       /* سؤال فيه مفهوم واضح بالاسم (زي «لو الشريك مات الشركة بتعمل ايه»): الشرح أولى من «أقدر أعمل إيه» */
@@ -1341,7 +1379,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
         case 'pomodoro': return { text: 'يلا جلسة تركيز ' + (p.minutes || d.settings.pomo) + ' دقيقة' + (s ? ' في ' + esc(s.short) : '') + ' ⏱️ اقفل النوتيفيكيشنز وحط الموبايل بعيد.', acts: [{ label: 'ابدأ المؤقت', href: '#plan?tab=timer&min=' + (p.minutes || d.settings.pomo) + (s ? '&s=' + s.id : '') + '&auto=1' }], mood: 'nod' };
         case 'break': return { text: 'استاهل بريك ☕ ' + (p.minutes || 5) + ' دقايق وراجع.', acts: [{ label: 'مؤقت البريك', href: '#plan?tab=timer&brk=' + (p.minutes || 5) + '&auto=1' }] };
         case 'quiz': {
-          const n = Math.min(p.count || d.settings.quizCount || 10, 40);
+          const n = Math.min(p.count || d.settings.quizCount || 10, 40), s = (p.subject && S(p.subject)) || (F && S(F));
           return { text: 'جاهز؟ ' + n + ' سؤال' + (s ? ' في <b>' + esc(s.name) + '</b>' : ' من كل المواد') + '. هركز على الحاجات اللي بتغلط فيها 😉', acts: [{ label: 'ابدأ', href: '#quiz?n=' + n + (s ? '&s=' + s.id : '') + '&go=1' }, { label: 'امتحان بوقت', href: '#quiz?n=' + n + (s ? '&s=' + s.id : '') + '&mode=exam&go=1' }], mood: 'happy' };
         }
         case 'review': {
@@ -1370,13 +1408,16 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
         // fallthrough → بحث
         case 'summary': default: {
           const q = p.query || p.text;
-          const all = searchDocs().filter(x => x.kind !== 'note'), ce = curExamId(), sOf = x => x.l ? x.l.s : x.c ? (LESSONS[x.c.l] || {}).s : null;
+          const sOf = x => x.l ? x.l.s : x.c ? (LESSONS[x.c.l] || {}).s : null, all = searchDocs().filter(x => x.kind !== 'note' && (!F || !sOf(x) || sOf(x) === F)), ce = curExamId();
           let res = E.search(all, q, 3);
           /* مادة الامتحان الجاي الأول لو فيها حاجة قريبة */
           if (ce) { const mine = E.search(all.filter(x => sOf(x) === ce), q, 3); if (mine.length && (!res.length || mine[0].score >= res[0].score * 0.6)) res = mine; }
-          const LC = [].concat(...SUBJ.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc1 = E.findConcepts(LC, text)[0], lc2 = E.fuzzyConcepts(LC, text)[0], lockedC = lc2 && (!lc1 || E.norm(lc2.k).length > E.norm(lc1.k).length + 2) ? lc2 : lc1;
+          const LC = [].concat(...FS.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc1 = E.findConcepts(LC, text)[0], lc2 = E.fuzzyConcepts(LC, text)[0], lockedC = lc2 && (!lc1 || E.norm(lc2.k).length > E.norm(lc1.k).length + 2) ? lc2 : lc1;
           if (lockedC && OUT(lockedC)) return OUT(lockedC);
           if (lockedC) { const ll = LESSONS[lockedC.l]; return { text: '«<b>' + esc(lockedC.k) + '</b>» موجودة في درس «' + esc(ll ? ll.title : '') + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lockedC.l }], mood: 'think' }; }
+          /* التخصيص: لو مالقيناش حاجة مظبوطة في مادة الامتحان، بس السؤال واضح إنه في درس من مادة تانية ← قوله عليها الدور إمتى */
+          const elsewhere = () => { if (!F || p.subject === F || (S(F) && E.norm(q).includes(E.norm(S(F).short).replace(/^ال/, '')))) return null; const ao = searchDocs().filter(x => x.kind !== 'note' && sOf(x) && sOf(x) !== F && !S(sOf(x)).custom), r2 = E.search(ao, q, 1)[0]; if (!r2 || r2.doc.kind !== 'lesson') return null; const b2 = E.bestSection(r2.doc.l.summary, q); if (!b2) return null; const STOP = /^(يعني|ايه|اي|ما|هو|هي|في|من|علي|عن|ولا|لا|لو|ده|دي|اللي|انا|مش|هل|ممكن|عشان|كده|امتي|كام|ليه|ازاي|اشرح|اشرحلي|عرف|تعريف)$/; const w = E.norm(q).split(' ').map(x => x.replace(/^(وال|بال|لل|ال|و)(?=..)/, '')).filter(x => x.length >= 3 && !STOP.test(x)); if (!w.length) return null; const T2 = E.norm((b2.head || '') + ' ' + b2.text + ' ' + r2.doc.l.title); return w.every(x => T2.includes(x)) ? offFocus(sOf(r2.doc)) : null; };
+          if (!res.length) { const ef = elsewhere(); if (ef) return ef; }
           if (!res.length) return { text: pick(['دي مش عارفها لسه 😅', 'مش متأكد منها، ومش عايز أقولك حاجة غلط 🙏', 'السؤال ده لسه ماتدربتش عليه 😅']) + '<br>لو سؤال في المادة ابعتهولنا على واتساب وهيرد عليك. ولو عايز حاجة من المنهج جرّب: «يعني إيه المضاعف؟»، «ذاكرلي الفصل الأول»، «امتحني 10 أسئلة».', acts: [{ label: 'ابعت السؤال', href: self.Sub ? Sub.wa('السلام عليكم، سَنَد ماعرفش يرد على السؤال ده:\n' + text) : '#', wa: 1 }, { say: 'مساعدة' }], mood: 'think' };
           const top = res[0].doc;
           if (top.kind === 'card') return { text: '<b>' + esc(top.c.front) + '</b><br>' + esc(top.c.back) + (res[1] && res[1].doc.kind === 'lesson' ? '' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.c.l + '?hl=' + encodeURIComponent(q) }] };
@@ -1386,6 +1427,7 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
             const w = E.norm(q).split(' ').map(x => x.replace(/^(وال|بال|لل|ال|و)(?=..)/, '')).filter(x => x.length >= 3 && !STOP.test(x));
             if (!w.length || !bs) return 1; const T = E.norm((bs.head || '') + ' ' + bs.text + ' ' + top.l.title);
             return w.filter(x => T.includes(x) || T.includes(x.slice(0, -1))).length / w.length; })();
+          if (bs && cover < 0.6) { const ef = elsewhere(); if (ef) return ef; }
           if (bs && cover < 0.6) return { text: 'مش متأكد إني فاهم سؤالك صح 🤔 ومش عايز أقولك حاجة غلط.<br>الأقرب له في درس «<b>' + esc(top.l.title) + '</b>». ممكن تكتبه بكلمات تانية، أو تفتح الدرس.', acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.l.id + '?hl=' + encodeURIComponent(q) }], mood: 'think' };
           if (bs) return { text: 'ده اللي في <b>' + esc(top.l.title) + '</b>' + (bs.head ? ' — «' + esc(bs.head) + '»' : '') + ':<br>' + esc(bs.text).replace(/\n/g, '<br>') + (bs.more ? '<br><small>…والباقي في الدرس 👇</small>' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.l.id + '?hl=' + encodeURIComponent(q) }, { label: 'اشرحهولي على البورد', href: '#board/' + top.l.id }] };
           return { text: 'لقيت ده في <b>' + esc(top.l.title) + '</b>:<br>' + esc(E.snippet(top.text.replace(/[#*|>`]/g, ''), q, 220)), acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.l.id + '?hl=' + encodeURIComponent(q) }].concat(res[1] ? [{ label: res[1].doc.kind === 'lesson' ? res[1].doc.title : 'نتائج أكتر', href: '#search?q=' + encodeURIComponent(q) }] : []) };

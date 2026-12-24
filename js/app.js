@@ -1304,12 +1304,11 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
         const tq0 = E.norm(text), mlen = c => Math.max(0, ...[c.k].concat(c.alt || []).map(a => E.norm(a)).filter(a => a && tq0.includes(a)).map(a => a.length));
         /* السؤال بيذكر مادة الامتحان بالاسم، أو فيه مفهوم واضح منها (حتى لو نفس الموضوع موجود في مادة تانية زي «شركات الأشخاص») ← مادة الامتحان أولى */
         const fm = Math.max(0, ...E.findConcepts(FC, text).map(mlen)), fName = S(F) && [S(F).short, S(F).name].some(x => x && tq0.includes(E.norm(x).replace(/^ال/, '')));
-        const mineFirst = p.subject === F || fName || fm >= 6;
+        const oc = E.findConcepts(CONCEPTS, text).filter(c => !c.auto && sOfC(c) && sOfC(c) !== F).map(c => [mlen(c), c]).sort((a, b) => b[0] - a[0])[0], ocStrong = !!oc && oc[0] >= 8 && oc[0] >= fm + 4;
+        /* «البيع» لوحدها بتخلي المادة «تسويق»، بس «الشراء لأجل البيع» مفهوم قانون مكتوب بالحرف ← القانون */
+        const mineFirst = fName || (fm >= 6 && !ocStrong) || (p.subject === F && !ocStrong);
         if (mineFirst) off = null;
-        if (!off && !mineFirst && !TOOL.includes(p.intent)) {
-          const oc = E.findConcepts(CONCEPTS, text).filter(c => !c.auto && sOfC(c) && sOfC(c) !== F).map(c => [mlen(c), c]).sort((a, b) => b[0] - a[0])[0];
-          if (oc && oc[0] >= 8 && oc[0] >= fm + 4) off = sOfC(oc[1]);
-        }
+        if (!off && !mineFirst && !TOOL.includes(p.intent) && ocStrong) off = sOfC(oc[1]);
         /* مفيش ولا مفهوم من مادة الامتحان في الكلام، وفيه مفهوم واضح من مادة تانية ← ده سؤال في المادة التانية */
         if (!off && !mineFirst && !TOOL.includes(p.intent) && !E.findConcepts(FC, text).some(c => E.bare(c.k).trim().length >= 4)) {
           const tq = E.norm(text), any = !E.tutor(FC, tq, {}) && E.tutor(CONCEPTS, tq, {});

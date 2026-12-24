@@ -146,14 +146,14 @@
   function place(view, r) {
     const c = current(); if (!c || !r || !view) return;
     if (r.name === 'home') { const h = view.querySelector('.hero'); if (h) { const box = document.createElement('div'); box.className = 'bc-home'; h.before(box); put(box, c); } }
-    if (r.name === 'chat') put(view.querySelector('#chatBox'), c);
+    /* المحادثة من غير كروت (شكل 4.7.0) */
   }
   const prev = App.afterRender;
   App.afterRender = (view, r) => { if (prev) prev(view, r); place(view, r); };
   /* الصفحة اللي اترسمت قبل ما الملف ده يتحمّل */
   setTimeout(() => { if (Router && Router.cur) place(document.getElementById('view'), Router.cur); }, 0);
   /* بعد «امسح المحادثة» الكارت بيرجع أول الشات لو لسه ماتقفلش */
-  new MutationObserver(() => { if (!Router || !Router.cur || Router.cur.name !== 'chat') return; const box = document.getElementById('chatBox'); if (box && box.children.length && !box.querySelector('[data-bc]')) { const c = current(); if (c) put(box, c); } }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
+  new MutationObserver(() => { if (true || !Router || !Router.cur || Router.cur.name !== 'chat') return; const box = document.getElementById('chatBox'); if (box && box.children.length && !box.querySelector('[data-bc]')) { const c = current(); if (c) put(box, c); } }).observe(document.getElementById('view') || document.body, { childList: true, subtree: true });
 
   /* ---------- الإشعارات (للي مثبّت مذاكِر) ---------- */
   async function show(title, body) {

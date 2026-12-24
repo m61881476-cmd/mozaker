@@ -362,8 +362,10 @@
   App.Lock = Lock;
 
   /* ---------- التشغيل ---------- */
-  App.VERSION = '4.5.1';
+  App.VERSION = '4.5.2';
   App.after = (fresh) => {
+    /* المحادثة زي دُفعة: بتفضل طول ما البرنامج مفتوح (حتى لو عمل تحديث)، ولما تقفله وتفتحه تاني بتبدأ من الأول */
+    try { if (!sessionStorage.getItem('mz:chatOn') && Store.data) { sessionStorage.setItem('mz:chatOn', '1'); if (Store.data.chat.length) { Store.data.chat = []; Store.data.chatCtx = null; Store.save(true); } } } catch (e) { /* */ }
     App.refreshSubjects(); App.migrate();
     document.removeEventListener('keydown', Lock.keyH);
     if (!location.hash || (fresh && !/^#(take|res)\b/.test(location.hash))) history.replaceState(null, '', '#chat');

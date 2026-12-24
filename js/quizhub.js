@@ -6,7 +6,6 @@
   const App = self.App, U = self.UI; if (!App || !U) return;
   const { $$, $, esc, icon, header, Router, Store, toast, haptic } = U;
   const at = () => { try { const m = /[?&]at=([^&#]+)/.exec(location.search); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
-  const ART = { acc: 'eco1', prod: 'stat2', law: 'law1', mkt: 'mkt1', stat: 'stat1', eco: 'eco1' };
   const exams = () => (self.MZBrief && MZBrief.EXAMS) || [];
   /** مادة الامتحان الجاي اللي عندنا أسئلتها. لو الترم خلص: أول مادة */
   const now = () => { const t = at(), x = exams().filter(e => MZBrief.endOf(e) > t).find(e => App.S(e.id)); return x ? x.id : (App.SUBJ[0] || {}).id; };
@@ -28,11 +27,12 @@
     const start = (qs, meta) => { if (!qs.length) return toast('مفيش أسئلة'); haptic && haptic(); App.startQuiz(qs, timed ? 'exam' : 'practice', Object.assign({ lid: L ? L.id : null, sel: [sid] }, meta)); };
     const mix = a => a.slice().sort(() => Math.random() - .5);
     const box = document.createElement('div'); box.className = 'qh'; view.appendChild(box);
+    let drawn = false;
     const draw = () => {
       const N = [10, 20, 50].filter((k, i) => !i || k < pool.length); if (!N.includes(n)) n = 10;
       const k = Math.min(n, pool.length);
       const way = (id, t, d, c) => '<button class="row tap" data-w="' + id + '"' + (c ? '' : ' disabled') + '><span class="tx"><b>' + t + '</b><small>' + d + '</small></span><span class="qh-n">' + c + '</span></button>';
-      box.innerHTML = '<section class="qh-top" style="background-image:url(icons/f/' + (ART[sid] || 'sanad') + '.webp)"><p>' + esc(L ? s.name : when(sid)) + '</p><h2>' + esc(L ? L.title : s.name) + '</h2></section>'
+      box.innerHTML = '<section class="qh-top"><div><p>' + esc(L ? s.name : when(sid)) + '</p><h2>' + esc(L ? L.title : s.name) + '</h2></div>' + (App.Ink ? App.Ink.svg(App.Ink.has(sid) ? sid : 'list', drawn ? '' : 'draw') : '') + '</section>'
         + '<section class="qh-go">' + (pool.length ? '<p class="qh-st">' + (done.length ? 'حلّيت <b>' + done.length + '</b> من ' + qw(pool.length) + '، والصح منهم <b>' + Math.round((done.length - wrong.length) / done.length * 100) + '%</b>' : 'عندك <b>' + qw(pool.length) + '</b> لسه ماحلّتش منهم حاجة') + '</p>'
           + '<div class="qh-bar"><i style="width:' + (done.length / pool.length * 100) + '%"></i></div>'
           + '<button class="btn block" id="go">ابدأ ' + qw(k) + '</button>'
@@ -46,6 +46,7 @@
         + (L || !pool.length ? '' : '<div class="group-h">درس معيّن</div><div class="group">' + s.lessons.filter(l => l.id !== s.final).map(l => { const q = App.questionsOf(null, l.id), ok = q.filter(x => last[x.id]).length; return q.length ? '<a class="row tap" href="#exam/' + l.id + '"><span class="tx"><b>' + esc(l.title) + '</b><small>' + (ok ? ok + ' صح من ' + qw(q.length) : qw(q.length)) + '</small></span>' + icon('chev', 'chev') + '</a>' : ''; }).join('') + '</div>')
         + '<div class="group-h">مادة تانية</div><div class="qh-m">' + App.SUBJ.filter(x => L || x.id !== sid).map(x => '<a href="#quiz' + (x.id === now() ? '' : '?s=' + x.id) + '">' + esc(x.short || x.name) + '</a>').join('') + '</div>'
         + (pool.length ? '<button class="btn block tint mt" id="shareX">' + icon('share') + 'ابعت امتحان لصاحبك</button>' : '') + App.sentListHTML();
+      drawn = true;
       const g = $('#go', box); if (g) g.onclick = () => start(App.pickQuestions([sid], L ? L.id : null, n, false, 'all'));
       $$('[data-n]', box).forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
       const t = $('#qT', box); if (t) t.onclick = () => { timed = !timed; draw(); };

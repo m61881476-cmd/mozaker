@@ -1271,6 +1271,8 @@ const L1 = (String(d.name || '').trim()[0] || '؟');
       return null;
     },
     reply(text) {
+      /* «اديني سؤال في القانون» = امتحني */
+      text = String(text).replace(/^\s*(اديني|إديني|هات|هاتلي|عايز|عاوز|ابعتلي)\s+(سؤال|اسئله|أسئلة|اسئلة|كام سؤال)(\s+(في|ف))?\s*/, 'امتحني في ');
       const p = E.parseIntent(text), d = D(), s = p.subject ? S(p.subject) : null;
       if (!Brain.ctx || Brain.ctxP !== Store.current) { Brain.ctx = Object.assign({}, d.chatCtx || {}); Brain.ctxP = Store.current; }
       const nt = E.norm(text);

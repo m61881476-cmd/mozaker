@@ -381,6 +381,8 @@
   function askKind(text) { const t = norm(text); for (const [k, re] of ASK) if (re.test(t)) return k; return null; }
   /** المعلّم: يفهم السؤال على أنهي مفهوم وبأنهي زاوية (تعريف/ليه/إزاي/مثال/فرق/مش فاهم)، ويفتكر آخر موضوع */
   const STOPW = new Set(['يعني', 'ايه', 'اي', 'ما', 'هو', 'هي', 'هوه', 'اشرح', 'اشرحلي', 'اشرحلى', 'فهمني', 'عرف', 'تعريف', 'في', 'فى', 'من', 'علي', 'عن', 'ولا', 'لا', 'يبقي', 'بيبقي', 'فرق', 'بين', 'امتي', 'كام', 'ليه', 'ازاي', 'هل', 'ده', 'دي', 'لو', 'عشان', 'انا', 'مش', 'بالظبط', 'خالص', 'طيب', 'بقي', 'قولي', 'عايز', 'اعرف', 'ممكن', 'لي', 'معني', 'مفهوم', 'يا', 'سند', 'تبقي', 'كده', 'اوي', 'حاجه'].map(w => bare(w).trim()));
+  /* مفاهيم اسمها كلمة عامة جدًا: ماتردش لوحدها على سؤال طويل عن حاجة تانية */
+  const GENERIC = new Set(['الشركة', 'التاجر', 'العقد', 'الربح', 'العمل', 'القانون', 'الشريك', 'المستقلة'].map(w => bare(w).trim()));
   const JUNK = new Set(['الفرق', 'الحديث', 'مثال', 'تعريف', 'ملاحظه', 'الاجابه', 'الحل'].map(w => bare(w).trim()));
   function tutor(concepts, text, ctx) {
     ctx = ctx || {};
@@ -406,6 +408,8 @@
       const cw = bare(text).trim().split(/\s+/).filter(w => w && !STOPW.has(w)), cl = cw.join(' ').length;
       const ok = c => !(c.auto || (ctx.prefer && c.s && c.s !== ctx.prefer)) || (hit(c) || bare(c.k).trim().length) / cl >= 0.6; /* بيتطبق على المفاهيم الأوتوماتيك ومفاهيم المواد التانية بس */
       if (cl >= 8) found = found.filter(ok);
+      /* مفهوم عام بكلمة واحدة قصيرة (زي «الشركة») في سؤال طويل عن حاجة تانية: مش هو المقصود */
+      if (cl >= 10) found = found.filter(c => !(GENERIC.has(bare(c.k).trim()) && hit(c) / cl < 0.4));
     }
     const byKey = k => (concepts || []).find(c => c.k === k);
     if (kind === 'diff' && found.length >= 2) return { kind: 'diff', c: found[0], c2: found[1], strong: true };

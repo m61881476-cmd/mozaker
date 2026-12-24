@@ -78,7 +78,7 @@
 
   function show() {
     /* إعلان «عائلة سَنَد» أهم: مانفتحش أخبار قديمة قبله أو وراه في نفس الزيارة */
-    try { if (document.querySelector('.fm-root') || (App.Family && App.Family.pending()) || sessionStorage.getItem('mz:introNow')) return; } catch (e) { /* */ }
+    try { if (document.querySelector('.fm-root') || (App.Family && App.Family.pending()) || (App.Season && App.Season.due && App.Season.due()) || sessionStorage.getItem('mz:introNow')) return; } catch (e) { /* */ }
     if (el || document.hidden || document.querySelector('.ln-root')) return; /* شيت الإطلاق الكبير الأول */
     list = pending(); if (!list.length) return; k = 0;
     el = document.createElement('div'); el.className = 'wn';

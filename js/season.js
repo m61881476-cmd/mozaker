@@ -113,7 +113,7 @@
   function open(id, opt) {
     opt = opt || {};
     /* كل موديل بينزل بكارت «عائلة سَنَد» (js/family.js). الكارت القديم فاضل لاحتفال آخر الترم بس */
-    if (MODELS[id] && App.Family) { if (App.Family.open(id) && !opt.replay) markSeen(id); return; }
+    if (MODELS[id] && App.Family) { App.Family.open(id, opt.replay ? null : () => markSeen(id)); return; }
     if (!id || document.querySelector('.sn-root')) return;
     const el = document.createElement('div'); el.className = 'sn-root sn-' + id;
     el.innerHTML = '<div class="sn-scrim"></div><div class="sn-sheet" role="dialog" aria-modal="true" aria-labelledby="sn-t"><button class="sn-x" aria-label="اقفل"><svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 5l10 10M15 5 5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' + sheetHTML(id) + '</div>';
@@ -196,7 +196,7 @@
   }
 
   const safe = f => function () { try { return f.apply(null, arguments); } catch (e) { return null; } };
-  App.Season = { MODELS, markSeen, cur: safe(cur), handle: safe(handle), hello: safe(hello), chips: safe(chips), nudge: safe(nudge), open, full };
+  App.Season = { MODELS, markSeen, due: safe(() => { const id = cur(); return !!MODELS[id] && !seenList().includes(id); }), cur: safe(cur), handle: safe(handle), hello: safe(hello), chips: safe(chips), nudge: safe(nudge), open, full };
 
   /* شارة الموديل في الرئيسية والمحادثة، ولبس المادة على سَنَد */
   const prevAfter = App.afterRender;

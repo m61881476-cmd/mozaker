@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /* أداة المحتوى والاشتراك:
-   node tools/mz.cjs init      ← (مرة واحدة) يطلّع المفاتيح وكلمة سر الأدمن ويكتب js/keys.js و .mz-secret
    node tools/mz.cjs build     ← يقرا content-src/ ويطلّع js/content/free.js (المجاني) و content/paid.mz (المتشفّر) و content/src.mz (المصادر متشفّرة)
    node tools/mz.cjs unpack    ← يفك content/src.mz لـ content-src/ (محتاج كلمة سر الأدمن)
    node tools/mz.cjs issue "الاسم" ABCD-EFGH [term|vip] [YYYY-MM-DD]  ← يطلّع كود
    node tools/mz.cjs student "اسم الطالب الثلاثي" [term|vip] [YYYY-MM-DD]  ← كود شخصي SN-XXXX-XXXX بيفتح باسمه هو بس
    node tools/mz.cjs students  ← قايمة الأكواد الشخصية (محفوظة في content-src/students.json، مش بتترفع)
-   كلمة السر من MZ_PASS أو من ملف .mz-secret (مش بيترفع على GitHub) */
+   المفاتيح (3): الدروس (باقة 99) · المراجعات النهائية (باقة 200) · المصادر. التلاتة جوه tools/keys.mz متشفّرين بالمفتاح الرئيسي.
+   المفتاح الرئيسي من MZ_M أو من ملف .mz-master (مش بيترفع على GitHub أبدًا). من غيره مفيش بناء ولا فك.
+   كلمة السر (MZ_PASS أو .mz-secret) لإصدار الأكواد الموقّعة بس */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const L = require('../js/license.js');
 const ENG = require('../js/engine.js');
@@ -26,92 +27,33 @@ function writeKeysJs(k) {
   const pub = { pub: k.pub, vsalt: k.vsalt, vanity: k.vanity }; // العام بس: مفيش أي حاجة سرية بتنزل على الموبايل
   fs.writeFileSync(path.join(ROOT, 'js/keys.js'), '/* مفاتيح الاشتراك العامة — اتولّدت بـ tools/mz.cjs. مفيهاش أي مفتاح سري. */\nself.MZ_KEYS = ' + JSON.stringify(pub, null, 1) + ';\n');
 }
+const TIERS = path.join(ROOT, 'tools/keys.mz'), MASTER = path.join(ROOT, '.mz-master');
+const master = () => (process.env.MZ_M || (fs.existsSync(MASTER) ? fs.readFileSync(MASTER, 'utf8') : '')).trim();
+/** K: مفتاح الدروس · V: مفتاح المراجعات النهائية (VIP) · M: الرئيسي (المصادر) */
 async function secrets() {
-  /* بديل لكلمة السر في البناء والفك بس: مفتاح المحتوى نفسه (MZ_K)، وإصدار الأكواد لسه محتاج كلمة السر */
-  if (process.env.MZ_K && !pass()) { const keys = readKeysJs(); return { K: L.b64u.dec(process.env.MZ_K), pubJwk: keys.pub, keys }; }
-  const p = pass(); if (!p) throw new Error('محتاج كلمة سر الأدمن: MZ_PASS أو .mz-secret');
-  const keys = readKeysJs(); const a = await L.openAdminBundle(p, readAdmin());
-  return { privJwk: a.privJwk, K: L.b64u.dec(a.K), pubJwk: keys.pub, keys };
+  if (!master()) throw new Error('محتاج المفتاح الرئيسي: MZ_M أو ملف .mz-master (مفتاح MZ_K القديم مبقاش بيبني)');
+  const M = L.b64u.dec(master()), t = await L.decryptJSON(M, new Uint8Array(fs.readFileSync(TIERS)));
+  const keys = readKeysJs(), out = { K: L.b64u.dec(t.K), V: L.b64u.dec(t.V), M, pubJwk: keys.pub, keys };
+  if (pass()) out.privJwk = (await L.openAdminBundle(pass(), readAdmin())).privJwk;
+  return out;
+}
+/** مرة واحدة: يعمل مفتاح VIP والمفتاح الرئيسي، ويسيب مفتاح الدروس زي ما هو (MZ_K) */
+async function tiersCmd() {
+  if (fs.existsSync(TIERS)) throw new Error('tools/keys.mz موجود');
+  const M = L.rand(32), V = L.rand(32); if (!process.env.MZ_K) throw new Error('محتاج MZ_K');
+  fs.writeFileSync(TIERS, Buffer.from(await L.encryptJSON(M, { K: process.env.MZ_K.trim(), V: L.b64u.enc(V) })));
+  fs.writeFileSync(MASTER, L.b64u.enc(M) + '\n', { mode: 0o600 }); console.log('اتعمل tools/keys.mz و .mz-master');
 }
 
-async function init() {
-  if (fs.existsSync(ADMIN_FILE) && !process.argv.includes('--force')) throw new Error('js/keys.js موجود. استخدم --force لو متأكد (هيلغي كل الأكواد القديمة)');
-  const { privJwk, pubJwk, K } = await L.genKeys();
-  const word = () => L.b32enc(L.rand(3)).slice(0, 4);
-  const password = 'MZK-' + [word(), word(), word(), word()].join('-');
-  const admin = await L.makeAdminBundle(password, { privJwk, K: L.b64u.enc(K) });
-  const vsalt = L.b64u.enc(L.rand(16));
-  const Kb = L.b64u.enc(K);
-  const vanity = await makeVanities(Kb, vsalt);
-  fs.writeFileSync(ADMIN_FILE, JSON.stringify(admin) + '\n');
-  writeKeysJs({ pub: { kty: pubJwk.kty, crv: pubJwk.crv, x: pubJwk.x, y: pubJwk.y }, vsalt, vanity });
-  fs.writeFileSync(path.join(ROOT, '.mz-secret'), 'ADMIN_PASSWORD=' + password + '\n');
-  console.log('اتعمل. كلمة سر الأدمن في .mz-secret');
-}
-
-/** الأكواد الخاصة: «Muhammad 2007» لمحمد الشيخ بس، و«I love you» لفاطمة، و«Karim 5343» لكريم (من غير أي صلاحية أدمن) */
-async function makeVanities(Kb, vsalt) {
-  const vanity = [];
-  const owner = [];
-  for (const f of ['محمد', 'muhammad', 'mohamed', 'mohammed', 'mohammad', 'mohamad']) for (const l of ['الشيخ', 'elsheikh', 'alsheikh', 'elshaikh', 'alshaikh', 'sheikh', 'elshiekh']) owner.push(f + l);
-  for (const n of owner) vanity.push(await L.makeVanity('Muhammad 2007', n, { K: Kb, plan: 'vip', who: 'owner', label: 'المخترع' }, vsalt));
-  /* رسالة خاصة لفاطمة: متشفّرة جوه كودها هي بس (النص في content-src/private.json، ومابيترفعش مكشوف) */
-  const PRIV = fs.existsSync(path.join(SRC, 'private.json')) ? JSON.parse(fs.readFileSync(path.join(SRC, 'private.json'), 'utf8')) : {}, FM = PRIV.fatmaMsg ? { msg: PRIV.fatmaMsg } : {};
-  for (const n of ['فاطمة', 'fatma', 'fatima', 'fatema', 'fatmah']) vanity.push(await L.makeVanity('I love you', n, Object.assign({ K: Kb, plan: 'vip', who: 'fatma', label: 'فاطمة 🤍' }, FM), vsalt));
-  for (const n of ['كريم', 'karim', 'kareem', 'karem']) vanity.push(await L.makeVanity('Karim 5343', n, { K: Kb, plan: 'vip', who: 'karim', label: 'كريم ⭐' }, vsalt));
-  /* البوابة: الاسم لوحده بيفتح الموقع VIP للتلاتة دول بس (العبارة عامة في js/gate.js) */
-  const G = 'mz-gate', GATE = [[owner, { who: 'owner', label: 'المخترع' }], /* فاطمة: بالكود «I love you» بس، مش بالاسم */
-    [['كريم', 'karim', 'kareem', 'karem'], { who: 'karim', label: 'كريم ⭐' }], [['جني', 'jana', 'janna', 'jannah', 'jenny', 'gana', 'genny'], { who: 'bff', label: 'بيستو فريندو 💜' }]];
-  for (const [names, p] of GATE) for (const n of names) vanity.push(await L.makeVanity(G, n, Object.assign({ K: Kb, plan: 'vip' }, p), vsalt));
-  /* هاجر عادل (عربي أو إنجليزي): باقة VIP (200) لحد آخر الترم */
-  const HA = ['هاجرعادل']; for (const f of ['hagar', 'hajar', 'hager', 'hagger', 'haggar']) for (const l of ['adel', 'adl', 'adil', 'aadel', 'adeel']) HA.push(f + l);
-  for (const n of HA) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'hagar', label: 'هاجر ⭐', exp: '2027-02-28' }, vsalt));
-  /* كود هاجر الخاص «Hagar 7319»: بيفتح VIP (200) لحد آخر الترم، بالاسم «هاجر» أو «هاجر عادل» (عربي أو إنجليزي) */
-  for (const n of HA.concat(['هاجر', 'hagar', 'hajar', 'hager'])) vanity.push(await L.makeVanity('Hagar 7319', n, { K: Kb, plan: 'vip', who: 'hagar', label: 'هاجر ⭐', exp: '2027-02-28' }, vsalt));
-  /* آيه مسعد ومنه توفيق (عربي أو إنجليزي): VIP لحد آخر الترم، بالاسم بس من البوابة */
-  const combos = (a, b) => { const o = []; for (const x of a) for (const y of b) o.push(x + y); return o; };
-  const AYA = ['ايهمسعد', 'ايامسعد'].concat(combos(['aya', 'aia', 'ayah', 'aiah', 'ayaa', 'aaya', 'aya2'], ['mosaad', 'mossad', 'mosad', 'mesaad', 'masaad', 'mosaed', 'mossaad', 'mosaaad', 'mos3ad', 'mosa3d']));
-  for (const n of AYA) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'aya', label: 'آيه ⭐', exp: '2027-02-28' }, vsalt));
-  const MENNA = ['منهتوفيق', 'منةتوفيق', 'مناتوفيق'].concat(combos(['menna', 'mena', 'mennah', 'menah', 'minna', 'menaa', 'mennaa'], ['tawfik', 'tawfeek', 'tawfiq', 'taufik', 'tofik', 'twfik', 'tawfek', 'tawfique', 'tawfeeq']));
-  for (const n of MENNA) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'menna', label: 'منه ⭐', exp: '2027-02-28' }, vsalt));
-  /* منه محمد (عربي أو إنجليزي): الاشتراك العادي (99) لحد آخر الترم */
-  const MM = ['منهمحمد', 'مناmحمد'.replace('m', 'م')].concat(combos(['menna', 'mena', 'mennah', 'menah', 'minna', 'menaa', 'mennaa'], ['mohamed', 'mohammed', 'muhammad', 'mohamad', 'mohammad', 'muhamed', 'mohmed', 'mo7amed', 'mhmd', 'muhammed']));
-  for (const n of MM) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'term', who: 'mennam', label: 'منه', exp: '2027-02-28' }, vsalt));
-  /* بسملة نصر (عربي أو إنجليزي): الاشتراك العادي (99) لحد آخر الترم */
-  const BN = ['بسملهنصر'].concat(combos(['basmala', 'basmalah', 'basmla', 'basmlah', 'besmala', 'basmallah', 'bassmala', 'basmalla', 'bsmala'], ['nasr', 'nassr', 'nasrr', 'nsr', 'naser']));
-  /* حبيبه سيد (عربي أو إنجليزي): اترقّت لـ VIP (200) لحد آخر الترم · طلب RYVYD2 */
-  const HBS = ['حبيبهسيد', 'حبيبهالسيد'].concat(combos(['habiba', 'habibah', 'habeba', 'habeeba', 'habibaa', '7abiba', 'habba', 'hbiba', 'habieba'], ['sayed', 'sayyed', 'sayid', 'sayied', 'sayd', 'saied', 'saeed', 'said', 'elsayed', 'el sayed'.replace(' ', '')]));
-  for (const n of HBS) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'habiba', label: 'حبيبة ⭐', exp: '2027-02-28' }, vsalt));
-  for (const n of BN) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'term', who: 'basmala', label: 'بسملة', exp: '2027-02-28' }, vsalt));
-  /* آيه باشا (عربي أو إنجليزي): الاشتراك العادي (99) لحد آخر الترم */
-  const AB = ['ايهباشا', 'ايا باشا'.replace(' ', '')].concat(combos(['aya', 'aia', 'ayah', 'aiah', 'ayaa', 'aaya'], ['basha', 'pasha', 'bacha', 'bashaa', 'pacha', 'basa']));
-  for (const n of AB) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'ayab', label: 'آيه ⭐', exp: '2027-02-28' }, vsalt)); // اترقّت VIP (أدمن مع محمد)
-  /* هبه محمود (عربي أو إنجليزي): باقة 200 VIP لحد آخر الترم + فرقعة وجولة خاصة («وقعتي على كنز») */
-  const HB = ['هبهمحمود'].concat(combos(['heba', 'hiba', 'hebaa', 'hebba', 'heeba', 'hebah', 'hibah', 'hba'], ['mahmoud', 'mahmood', 'mahmud', 'ma7moud', 'mahmod', 'mahmoued', 'mahmoud2', 'mhmoud']));
-  for (const n of HB) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'heba', label: 'هبه ⭐', exp: '2027-02-28' }, vsalt));
-  /* منه هاني (عربي أو إنجليزي): VIP لحد آخر الترم */
-  const MH = ['منههاني', 'مناهاني', 'منههانى'].concat(combos(['menna', 'mena', 'mennah', 'menah', 'minna', 'menaa', 'mennaa'], ['hany', 'hani', 'hanny', 'hanie', 'haney', 'hanee', 'hanni', 'hanyy']));
-  /* يوأنا ممدوح (عربي أو إنجليزي): VIP (200) لحد آخر الترم */
-  const YO = ['يوانا', 'يواننا', 'يونا', 'يوحنا'.replace('حن', 'ان')].flatMap(a => ['ممدوح', 'ممدوع'].map(b => a + b)).concat(combos(['yoanna', 'yoana', 'youanna', 'youana', 'yuanna', 'yuana', 'yoannah', 'yoanah', 'joanna', 'joana', 'iouanna', 'yowanna', 'yowana', 'youanaa', 'yoannaa'], ['mamdouh', 'mamdoh', 'mamdooh', 'mamdouhh', 'mamdoouh', 'mamdoh', 'mamduh', 'mamdou7', 'mamdo7', 'mamdouuh', 'mamdoooh']));
-  for (const n of [...new Set(YO)]) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'yoanna', label: 'يوأنا ⭐', exp: '2027-02-28' }, vsalt));
-  /* سالي أحمد محمد (عربي أو إنجليزي، باسمين أو تلاتة): VIP (200) لحد آخر الترم */
-  const SA_F = ['سالي', 'ساللي', 'صالي'], SA_A = ['احمد', 'أحمد'], SA_M = ['', 'محمد', 'محمّد'];
-  const SAe_F = ['sally', 'sali', 'salli', 'saly', 'sallie', 'sallyy', 'salie', 'sallii'], SAe_A = ['ahmed', 'ahmad', 'ahmd', 'a7med', 'ahmeed', 'ahamed'], SAe_M = ['', 'mohamed', 'mohammed', 'muhammad', 'mohamad', 'mohammad', 'muhamed', 'mohmed', 'mo7amed', 'mhmd', 'muhammed'];
-  const SA = [...new Set(combos(combos(SA_F, SA_A), SA_M).concat(combos(combos(SAe_F, SAe_A), SAe_M)).concat(['sally', 'سالي']))]; /* مسجّلة نفسها في البرنامج «Sally» بس */
-  for (const n of SA) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'sally', label: 'سالي ⭐', exp: '2027-02-28' }, vsalt));
-  /* أمينة محمد «Amina Mohamed» (عربي أو إنجليزي): VIP (200) لحد آخر الترم */
-  const AM_M = ['محمد', 'محمّد'], AMe_M = ['mohamed', 'mohammed', 'muhammad', 'mohamad', 'mohammad', 'muhamed', 'mohmed', 'mo7amed', 'mhmd', 'muhammed', 'mohamd'];
-  const AM = [...new Set(combos(['امينه', 'امينة', 'امنه', 'امنة', 'آمنة', 'أمينة'], AM_M).concat(combos(['amina', 'ameena', 'aminah', 'amena', 'aminaa', 'ameenah', 'amna', 'amenah'], AMe_M)))];
-  for (const n of AM) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'amina', label: 'أمينة ⭐', exp: '2027-02-28' }, vsalt));
-  for (const n of MH) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'mennah', label: 'منه ⭐', exp: '2027-02-28' }, vsalt));
-  /* نادية جمال (عربي أو إنجليزي): VIP لحد آخر الترم + مادة العلوم السياسية (زي هاجر) */
-  const ND = ['ناديهجمال', 'ناديةجمال', 'نادياجمال'].concat(combos(['nadia', 'nadya', 'nadiaa', 'nadeia', 'nadiya', 'nadiah', 'nadyah', 'nadea'], ['gamal', 'jamal', 'gamall', 'gammal', 'gmal', 'gamel', 'jamall']));
-  for (const n of ND) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: 'vip', who: 'nadiag', label: 'نادية ⭐', exp: '2027-02-28' }, vsalt));
-  /* مشتركين بالاسم من البوابة (الأسماء متشفّرة في content-src/private.json مش مكشوفة في الكود) */
-  for (const g of PRIV.gate || []) for (const n of combos(g.first, g.last)) vanity.push(await L.makeVanity(G, n, { K: Kb, plan: g.plan, who: g.who, label: g.label, exp: g.exp }, vsalt));
-  /* الأكواد الشخصية: الكود + الاسم الأول والأخير بتوع الطالب، غير كده مابيفتحش */
-  for (const st of readStudents()) vanity.push(await L.makeVanity(st.code, studentKey(st.name), { K: Kb, plan: st.plan, who: 'st', label: L.firstName(st.name) + (st.plan === 'vip' ? ' ⭐' : ''), exp: st.exp || null }, vsalt));
-  return vanity.sort(() => Math.random() - 0.5); // ترتيب عشوائي
+/** الأكواد الخاصة: الأسامي والعبارات في content-src/private.json (مش هنا، ومابتترفعش مكشوفة).
+    باقة 99 بتشيل مفتاح الدروس، وباقة 200 بتشيل مفتاح VIP (ومفتاح الدروس جوه ملف VIP نفسه) */
+async function makeVanities(kt, kv, vsalt) {
+  const PRIV = JSON.parse(fs.readFileSync(path.join(SRC, 'private.json'), 'utf8')), jobs = [], seen = new Set();
+  const add = (phrase, name, d) => { const id = L.normPhrase(phrase) + '|' + L.normPhrase(name); if (seen.has(id)) return; seen.add(id); jobs.push([phrase, name, Object.assign({ K: d.plan === 'vip' ? kv : kt }, d)]); };
+  for (const g of PRIV.members || []) for (const n of g.names) add(g.phrase, n, g.data);
+  for (const st of readStudents()) for (const n of [studentKey(st.name)].concat(st.alt || [])) add(st.code, n, { plan: st.plan, who: 'st', label: L.firstName(st.name) + (st.plan === 'vip' ? ' ⭐' : ''), exp: st.exp || null });
+  const out = []; for (let i = 0; i < jobs.length; i += 8) out.push(...await Promise.all(jobs.slice(i, i + 8).map(j => L.makeVanity(j[0], j[1], j[2], vsalt))));
+  return out.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 }
 const STUDENTS = path.join(SRC, 'students.json');
 const readStudents = () => fs.existsSync(STUDENTS) ? JSON.parse(fs.readFileSync(STUDENTS, 'utf8')) : [];
@@ -133,7 +75,7 @@ async function studentCmd() {
 async function studentsCmd() { const l = readStudents(); if (!l.length) return console.log('لسه مفيش أكواد شخصية.'); l.forEach((x, i) => console.log((i + 1) + '. ' + x.name + ' · ' + x.code + ' · ' + (x.plan === 'vip' ? 'VIP' : 'ترم') + ' · لحد ' + x.exp + ' · ' + x.at)); }
 async function vanityCmd() {
   const s = await secrets(), k = s.keys;
-  k.vanity = await makeVanities(L.b64u.enc(s.K), k.vsalt);
+  k.vanity = await makeVanities(L.b64u.enc(s.K), L.b64u.enc(s.V), k.vsalt);
   writeKeysJs(k);
   console.log('اتعمل ' + k.vanity.length + ' كود خاص');
 }
@@ -148,56 +90,83 @@ const EXAM_FREE = false; /* أجزاء التجربة في الامتحان ال
 const figRefs = txt => (String(txt).match(/\[\[fig:([\w-]+)\]\]/g) || []).map(m => m.slice(6, -2));
 
 async function build() {
-  const { K } = await secrets();
-  const subjects = loadSources(), free = [], paid = {};
+  const sec = await secrets(), { K, V, M } = sec;
+  const subjects = loadSources(), free = [], paid = {}, vip = {};
   for (const S of subjects) {
     const fr = new Set(FREE[S.id] || []), isFree = l => fr.has(l);
+    /* المراجعات النهائية (باقة 200 بس): دروس المراجعة وأسئلتها وبطاقاتها، والنماذج، والامتحان المتوقع، و«حتمًا هتيجي» */
+    const fin = new Set([S.final, S.finalExt].filter(Boolean)), isVip = l => fin.has(l);
     S.questions = S.questions.map((q, i) => Object.assign({}, q, { k: typeof q.k === 'string' ? q.k : 'q' + i, kw: Array.isArray(q.k) ? q.k : q.kw }));
     S.cards = S.cards.map((c, i) => [c[0], c[1], c[2], 'c' + i]);
     const freeFigs = new Set(); S.lessons.filter(l => isFree(l.id)).forEach(l => figRefs(l.summary).forEach(f => freeFigs.add(f)));
     const pick = (o, keep) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => keep(k)));
     const F = {
-      id: S.id, year: S.year, name: S.name, short: S.short, icon: S.icon, color: S.color, kind: S.kind, tools: S.tools || [], keys: S.keys, final: S.final, finalExt: S.finalExt, partial: S.partial, rewrite: S.rewrite, only: S.only,
-      /* النماذج النهائية: كلها للمشتركين بس (مفيش ولا سؤال في المجاني) */
-      models: (S.models || []).map(m => ({ id: m.id, title: m.title, intro: m.intro, n: m.qs.length, open: m.open, tr: m.tr, ex: m.ex, qs: m.qs.slice(0, MODEL_FREE) })),
-      /* الامتحان المتوقع: المجاني بياخد أجزاء التجربة بس، والباقي عناوين من غير أسئلة */
-      exam: S.exam ? { id: S.exam.id, tr: S.exam.tr, title: S.exam.title, trial: EXAM_FREE ? S.exam.trial : [], n: S.exam.cases.reduce((a, c) => a + c.qs.length, 0),
-        cases: S.exam.cases.map(c => EXAM_FREE && S.exam.trial.includes(c.id) ? c : { id: c.id, ch: c.ch, color: c.color, title: c.title, tag: c.tag, lesson: c.lesson, n: c.qs.length, locked: true }),
-        essays: S.exam.essays.map(e => ({ id: e.id, ch: e.ch, color: e.color, title: e.title, src: e.src, locked: true })) } : undefined,
-      lessons: S.lessons.map(l => isFree(l.id) ? Object.assign({}, l) : { id: l.id, title: l.title, source: l.source, exam: l.exam, track: l.track, summary: '', locked: true }),
+      id: S.id, year: S.year, name: S.name, short: S.short, icon: S.icon, color: S.color, kind: S.kind, tools: S.tools || [], keys: S.keys, partial: S.partial, rewrite: S.rewrite, only: S.only,
+      lessons: S.lessons.filter(l => !isVip(l.id)).map(l => isFree(l.id) ? Object.assign({}, l) : { id: l.id, title: l.title, source: l.source, exam: l.exam, track: l.track, summary: '', locked: true }),
       questions: S.questions.filter(q => isFree(q.l)), cards: S.cards.filter(c => isFree(c[2])), concepts: (S.concepts || []).filter(c => isFree(c.l)),
       essays: (S.essays || []).filter(e => isFree(e.l) || (EXAM_FREE && e.free)),
-      essaysLocked: (S.essays || []).filter(e => !(isFree(e.l) || (EXAM_FREE && e.free))).length,
+      essaysLocked: (S.essays || []).filter(e => !isFree(e.l) && !isVip(e.l)).length,
       figs: pick(S.figs, k => freeFigs.has(k)), boards: pick(S.boards, k => isFree(k)),
-      lockedConcepts: (S.concepts || []).filter(c => !isFree(c.l)).concat(ENG.autoConcepts({ id: S.id, lessons: S.lessons.filter(l => !isFree(l.id)) })).map(c => ({ k: c.k, alt: c.alt, l: c.l })),
+      lockedConcepts: (S.concepts || []).filter(c => !isFree(c.l) && !isVip(c.l)).concat(ENG.autoConcepts({ id: S.id, lessons: S.lessons.filter(l => !isFree(l.id) && !isVip(l.id)) })).map(c => ({ k: c.k, alt: c.alt, l: c.l })),
       paid: true
     };
     free.push(F);
+    /* رسمة أو بورد مستخدمين في المراجعة النهائية بس: يروحوا مع الـVIP */
+    const used = new Set(); S.lessons.filter(l => !isVip(l.id)).forEach(l => figRefs(l.summary).forEach(f => used.add(f)));
+    const vf = new Set(); S.lessons.filter(l => isVip(l.id)).forEach(l => figRefs(l.summary).forEach(f => { if (!used.has(f)) vf.add(f); }));
+    const T = l => !isFree(l) && !isVip(l);
     paid[S.id] = {
-      lessons: Object.fromEntries(S.lessons.filter(l => !isFree(l.id)).map(l => [l.id, l.summary])),
-      questions: S.questions.filter(q => !isFree(q.l)), cards: S.cards.filter(c => !isFree(c[2])), concepts: (S.concepts || []).filter(c => !isFree(c.l)),
-      figs: pick(S.figs, k => !freeFigs.has(k)), boards: pick(S.boards, k => !isFree(k)), must: S.must, howto: S.howto,
-      essays: (S.essays || []).filter(e => !(isFree(e.l) || (EXAM_FREE && e.free))),
-      models: Object.fromEntries((S.models || []).map(m => [m.id, m.qs])),
-      exam: S.exam
+      lessons: Object.fromEntries(S.lessons.filter(l => T(l.id)).map(l => [l.id, l.summary])),
+      questions: S.questions.filter(q => T(q.l)), cards: S.cards.filter(c => T(c[2])), concepts: (S.concepts || []).filter(c => T(c.l)),
+      figs: pick(S.figs, k => !freeFigs.has(k) && !vf.has(k)), boards: pick(S.boards, k => T(k)),
+      essays: (S.essays || []).filter(e => T(e.l))
+    };
+    vip[S.id] = {
+      final: S.final, finalExt: S.finalExt, must: S.must, howto: S.howto, models: S.models || [], exam: S.exam,
+      lessons: S.lessons.map((l, i) => isVip(l.id) ? Object.assign({ at: i }, l) : null).filter(Boolean),
+      questions: S.questions.filter(q => isVip(q.l)), cards: S.cards.filter(c => isVip(c[2])), concepts: (S.concepts || []).filter(c => isVip(c.l)),
+      figs: pick(S.figs, k => vf.has(k)), boards: pick(S.boards, k => isVip(k)), essays: (S.essays || []).filter(e => isVip(e.l))
     };
   }
-  /* 🎁 التجربة المجانية: مادة الامتحان الحالية بس، مفتوحة للكل لحد ما امتحانها يخلص (الباقي متشفّر زي ما هو) */
-  const TRIAL = { prod: '2026-12-22T12:00:00+02:00' };
-  fs.writeFileSync(path.join(ROOT, 'js/content/trial.js'), '/* التجربة المجانية (اتولّدت بـ tools/mz.cjs build): مادة الامتحان الحالية بس، ولحد ما امتحانها يخلص */\nself.MZ_TRIAL = ' + JSON.stringify({ until: TRIAL, subjects: Object.fromEntries(Object.keys(TRIAL).filter(k => paid[k]).map(k => [k, paid[k]])) }) + ';\n');
-  const plain = JSON.stringify(paid), ver = L.b64u.enc((await L.sha256(new TextEncoder().encode(plain))).slice(0, 6));
+  fs.writeFileSync(path.join(ROOT, 'js/content/trial.js'), '/* مفيش محتوى مجاني مفتوح دلوقتي */\nself.MZ_TRIAL = null;\n');
+  /* بيانات محكمة القانون (سَنَد المحامي): مراجعة نهائية، فبتروح مع الـVIP */
+  const court = JSON.parse(fs.readFileSync(path.join(SRC, 'court.json'), 'utf8'));
+  const plain = JSON.stringify([paid, vip, court]), ver = L.b64u.enc((await L.sha256(new TextEncoder().encode(plain))).slice(0, 6));
   fs.mkdirSync(path.join(ROOT, 'content'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'content/paid.mz'), Buffer.from(await L.encryptJSON(K, { ver, subjects: paid })));
+  fs.writeFileSync(path.join(ROOT, 'content/vip.mz'), Buffer.from(await L.encryptJSON(V, { ver, K: L.b64u.enc(K), subjects: vip, court })));
   const files = Object.fromEntries(SRC_ORDER.map(f => [f, fs.readFileSync(path.join(SRC, f), 'utf8')]));
   // مولّدات حلول الأسايمنت (content-src/sol) بتتحفظ متشفّرة برضه
   if (fs.existsSync(path.join(SRC, 'private.json'))) files['private.json'] = fs.readFileSync(path.join(SRC, 'private.json'), 'utf8');
   const solDir = path.join(SRC, 'sol'); if (fs.existsSync(solDir)) for (const f of fs.readdirSync(solDir).filter(x => /\.(py|js|cjs)$/.test(x))) files['sol/' + f] = fs.readFileSync(path.join(solDir, f), 'utf8');
-  fs.writeFileSync(path.join(ROOT, 'content/src.mz'), Buffer.from(await L.encryptJSON(K, { files })));
-  fs.writeFileSync(path.join(ROOT, 'js/content/free.js'), '/* المحتوى المجاني (اتولّد بـ tools/mz.cjs build — ماتعدّلش هنا، عدّل في content-src) */\nself.MZ_PAID_VER = ' + JSON.stringify(ver) + ';\n(self.MZ_CONTENT = self.MZ_CONTENT || []).push(...' + JSON.stringify(free) + ');\n');
+  for (const f of ['court.json', 'students.json']) if (fs.existsSync(path.join(SRC, f))) files[f] = fs.readFileSync(path.join(SRC, f), 'utf8');
+  for (const f of fs.readdirSync(PAGES)) files['pages/' + f] = fs.readFileSync(path.join(PAGES, f), 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'content/src.mz'), Buffer.from(await L.encryptJSON(M, { files })));
+  fs.writeFileSync(path.join(ROOT, 'js/content/free.js'), '/* المحتوى المجاني (اتولّد بـ tools/mz.cjs build — ماتعدّلش هنا، عدّل في content-src) */\nself.MZ_PAID_VER = ' + JSON.stringify(ver) + ';\nself.MZ_COUNTS = ' + JSON.stringify({ lessons: Object.values(paid).reduce((a, s) => a + Object.keys(s.lessons).length, 0), questions: Object.values(paid).reduce((a, s) => a + s.questions.length, 0), modelQ: Object.values(vip).reduce((a, s) => a + s.models.reduce((x, m) => x + m.qs.length, 0), 0) }) + ';\n(self.MZ_CONTENT = self.MZ_CONTENT || []).push(...' + JSON.stringify(free) + ');\n');
   const kb = n => (fs.statSync(path.join(ROOT, n)).size / 1024).toFixed(0) + 'KB';
   await assets(K);
-  console.log('free.js ' + kb('js/content/free.js') + ' · paid.mz ' + kb('content/paid.mz') + ' · src.mz ' + kb('content/src.mz') + ' · ver ' + ver);
+  await pages(sec);
+  console.log('free.js ' + kb('js/content/free.js') + ' · paid.mz ' + kb('content/paid.mz') + ' · vip.mz ' + kb('content/vip.mz') + ' · src.mz ' + kb('content/src.mz') + ' · ver ' + ver);
 }
+
+/** صفحات الامتحانات والمحكمة: المصدر في content-src/pages، وبتترفع متشفّرة في content/p. وفي try/ صفحة صغيرة بتفكها للمشترك بس */
+const PAGES = path.join(SRC, 'pages'), TERM_PAGES = new Set(['income-y']);
+async function pages({ K, V }) {
+  const out = path.join(ROOT, 'content/p'); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+  const list = fs.readdirSync(PAGES).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5));
+  for (const n of list) {
+    const term = TERM_PAGES.has(n), te = new TextEncoder();
+    fs.writeFileSync(path.join(out, n + '.mz'), Buffer.from(await L.seal(await L.aesKey(term ? K : V), te.encode(fs.readFileSync(path.join(PAGES, n + '.html'), 'utf8')))));
+    if (!term) fs.writeFileSync(path.join(ROOT, 'try', n + '.html'), stub(n));
+  }
+  console.log('صفحات متشفّرة: ' + list.length);
+}
+const stub = n => `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>مذاكِر</title>
+<link rel="icon" href="../icons/favicon-32.png"><link rel="stylesheet" href="../css/vault.css"></head>
+<body data-page="${n}"><main id="vault"><p>ثانية واحدة…</p></main><script src="../js/license.js"></script><script src="../js/vault.js"></script></body></html>
+`;
 
 /** ملفات مدفوعة كبيرة (زي صفحات حل الأسايمنت): content-src/assets/<اسم>/*.jpg ← content/<اسم>.mz متشفّر بمفتاح المحتوى.
    الشكل: [4 بايت طول الهيدر][هيدر JSON][الصور ورا بعض] */
@@ -217,8 +186,8 @@ async function assets(Kin) {
 }
 
 async function unpack() {
-  const { K } = await secrets();
-  const { files } = await L.decryptJSON(K, new Uint8Array(fs.readFileSync(path.join(ROOT, 'content/src.mz'))));
+  const { M } = await secrets();
+  const { files } = await L.decryptJSON(M, new Uint8Array(fs.readFileSync(path.join(ROOT, 'content/src.mz'))));
   fs.mkdirSync(SRC, { recursive: true });
   for (const [f, t] of Object.entries(files)) { fs.mkdirSync(path.dirname(path.join(SRC, f)), { recursive: true }); fs.writeFileSync(path.join(SRC, f), t); }
   console.log('اتفك ' + Object.keys(files).length + ' ملف في content-src/');
@@ -226,30 +195,22 @@ async function unpack() {
 
 async function issue() {
   const [, , , name, device, plan = 'term', exp] = process.argv;
-  const s = await secrets();
-  const code = await L.issue({ privJwk: s.privJwk, K: s.K, name, device, plan, exp: exp ? new Date(exp + 'T00:00:00Z') : (process.env.MZ_FOREVER ? null : new Date('2027-02-28T00:00:00Z')), serial: process.env.MZ_SERIAL ? +process.env.MZ_SERIAL : Math.floor(Math.random() * 60000) });
+  const s = await secrets(); if (!s.privJwk) throw new Error('إصدار الأكواد محتاج كلمة سر الأدمن');
+  const code = await L.issue({ privJwk: s.privJwk, K: plan === 'vip' ? s.V : s.K, name, device, plan, exp: exp ? new Date(exp + 'T00:00:00Z') : (process.env.MZ_FOREVER ? null : new Date('2027-02-28T00:00:00Z')), serial: process.env.MZ_SERIAL ? +process.env.MZ_SERIAL : Math.floor(Math.random() * 60000) });
   console.log(code);
 }
 
-/** يضيف مشتركين البوابة الجداد بس على keys.js من غير ما يعيد توليد الباقي (أكواد الطلاب القديمة تفضل شغالة) */
-async function gateAddCmd() {
-  const s = await secrets(), k = s.keys, Kb = L.b64u.enc(s.K), who = process.argv[3];
-  const PRIV = JSON.parse(fs.readFileSync(path.join(SRC, 'private.json'), 'utf8'));
-  const g = (PRIV.gate || []).find(x => x.who === who); if (!g) throw new Error('مفيش ' + who + ' في private.json');
-  let n = 0; for (const a of g.first) for (const b of g.last) { k.vanity.push(await L.makeVanity('mz-gate', a + b, { K: Kb, plan: g.plan, who: g.who, label: g.label, exp: g.exp }, k.vsalt)); n++; }
-  writeKeysJs(k); console.log('اتضاف ' + n + ' لـ ' + g.label);
-}
 const cmd = process.argv[2];
 /** سوبابيز: بيطلّع ملف SQL (الجداول + دالة التفعيل + الأكواد) وقايمة الأكواد — في content-src/supabase (مش بيترفع على جيت هب) */
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode() { const b = require('crypto').randomBytes(12); let s = ''; for (const x of b) s += CODE_ABC[x & 31]; return 'MZ-' + s.slice(0, 4) + '-' + s.slice(4, 8) + '-' + s.slice(8, 12); }
 async function supaCmd() {
-  const { K } = await secrets();
+  const { K, V } = await secrets();
   const dir = path.join(SRC, 'supabase'); fs.mkdirSync(dir, { recursive: true });
   const rows = [];
   for (let i = 1; i <= 90; i++) rows.push({ serial: i, plan: 'term', exp: '2027-02-28', note: '' });
   for (let i = 91; i <= 100; i++) rows.push({ serial: i, plan: 'vip', exp: '2027-02-28', note: 'VIP مدفوع (200 ج) لحد آخر الترم' });
-  rows.push({ serial: 65001, plan: 'vip', exp: null, note: 'چني علي أنور (بيستو فريندو)' });
+  rows.push({ serial: 65001, plan: 'vip', exp: null, note: 'حساب خاص' });
   rows.forEach(r => r.code = newCode());
   const q = s => s == null ? 'null' : "'" + String(s).replace(/'/g, "''") + "'";
   const sql = `-- مذاكِر: أكواد بتشتغل مرة واحدة بس. الصق الملف ده كله في Supabase ← SQL Editor ← Run
@@ -283,7 +244,7 @@ begin
   if r.used_at is null then
     update public.mz_codes set used_at = now(), device = p_device, name = left(p_name, 80) where code = r.code;
   end if;
-  select s.k into k from public.mz_secret s where id = 1;
+  select s.k into k from public.mz_secret s where id = case when r.plan = 'vip' then 2 else 1 end;
   return json_build_object('ok', true, 'plan', r.plan, 'exp', r.exp, 'serial', r.serial, 'k', k);
 end $$;
 
@@ -295,7 +256,7 @@ $$;
 revoke all on function public.mz_redeem(text, text, text), public.mz_status(text, text) from public;
 grant execute on function public.mz_redeem(text, text, text), public.mz_status(text, text) to anon, authenticated;
 
-insert into public.mz_secret (id, k) values (1, ${q(L.b64u.enc(K))}) on conflict (id) do update set k = excluded.k;
+insert into public.mz_secret (id, k) values (1, ${q(L.b64u.enc(K))}), (2, ${q(L.b64u.enc(V))}) on conflict (id) do update set k = excluded.k;
 insert into public.mz_codes (code, serial, plan, exp, note) values
 ${rows.map(r => '  (' + [q(r.code), r.serial, q(r.plan), q(r.exp), q(r.note || null)].join(', ') + ')').join(',\n')}
 on conflict (serial) do nothing;
@@ -306,4 +267,4 @@ on conflict (serial) do nothing;
   console.log('اتعمل: content-src/supabase/setup.sql و codes.csv (' + rows.length + ' كود)');
 }
 
-({ init, build, unpack, issue, assets: () => assets(), vanity: vanityCmd, supa: supaCmd, student: studentCmd, students: studentsCmd, 'gate-add': gateAddCmd }[cmd] || (async () => console.log('الأوامر: init | build | unpack | issue')))().catch(e => { console.error('✗ ' + e.message); process.exit(1); });
+({ tiers: tiersCmd, pages: async () => pages(await secrets()), build, unpack, issue, assets: () => assets(), vanity: vanityCmd, supa: supaCmd, student: studentCmd, students: studentsCmd }[cmd] || (async () => console.log('الأوامر: build | unpack | vanity | student | issue')))().catch(e => { console.error('✗ ' + e.message); process.exit(1); });

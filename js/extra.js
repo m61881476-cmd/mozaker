@@ -202,7 +202,6 @@
     let h = '<div class="newshead">' + Char.html('', 70) + '<div class="bubble">' + esc(n.say || n.short) + '</div></div>';
     h += '<div class="card mb newsbody"><ul class="pts">' + n.points.map(p => '<li><span>' + p[0] + '</span><div>' + p[1] + '</div></li>').join('') + '</ul></div>';
     if (n.go) h += '<a class="btn block mb green" href="' + esc(n.go) + '">' + esc(n.goT || 'افتح') + '</a>';
-    if (n.kind === 'asg') h += '<a class="card tap solcard mb" href="#asgup/' + esc(n.id) + '">' + Char.html('', 46) + '<span style="flex:1"><b>📎 ضيف ملف حلّكم + الغلاف <span class="pill">مجاني</span></b><span class="note" style="display:block">إنتو بتحلّوا، وأنا بحط الغلاف بأسامي التيم أول صفحة في ملفكم (PDF أو Word) وأجهّزه للرفع.</span></span><span class="chev">‹</span></a>';
     if (n.kind === 'asg') {
       const A = asg(n.id), done = n.checks.filter((_, i) => A.chk[i]).length;
       h += '<div class="btns mb">' + (n.link ? '<a class="btn green" href="' + esc(n.link) + '" target="_blank" rel="noopener">📤 لينك التسليم</a>' : '') + '<a class="btn tint" href="#cover/' + esc(n.id) + '">🪪 اعمل صفحة الغلاف</a></div>';
@@ -223,7 +222,6 @@
       let h = N.solo ? '<div class="card mb note">👤 الأسايمنت ده <b>لكل طالب لوحده</b>: اكتب اسمك وكودك، وعلّم على «محوّل» لو إنت محوّل.</div>' : '<div class="card mb note">اكتب أسامي التيم وأكوادهم، وعلّم على «محوّل» للي محوّل. بعدها دوس «اطبع / احفظ PDF» وهتطلع صفحة أولى جاهزة.</div>';
       h += '<div class="group cover-in">' + A.team.map((m, i) => '<div class="row noicon cm"><span class="cm-n">' + (i + 1) + '</span><input class="input" data-f="n" data-i="' + i + '" placeholder="الاسم بالكامل" value="' + esc(m.n) + '"><input class="input" data-f="c" data-i="' + i + '" placeholder="الكود" inputmode="numeric" dir="ltr" value="' + esc(m.c) + '"><label class="cm-t"><input type="checkbox" data-f="t" data-i="' + i + '"' + (m.t ? ' checked' : '') + '> محوّل</label>' + (A.team.length > 1 ? '<button class="btn-x" data-del="' + i + '" aria-label="شيل">✕</button>' : '') + '</div>').join('') + '</div>';
       h += '<div class="btns mb">' + (A.team.length < (N.solo ? 1 : 6) ? '<button class="btn tint" id="cvAdd">' + icon('plus') + 'ضيف طالب</button>' : '') + '<button class="btn" id="cvPrint">🖨️ اطبع / احفظ PDF</button></div>';
-      h += '<a class="btn block green mb" href="#asgup/' + esc(nid) + '">📎 ضيف ملف حلّكم والغلاف يتحط أول صفحة ←</a>';
       h += '<div class="cover-sheet" id="cvSheet"><div class="cv-t">Assignment</div><div class="cv-s">' + esc(subj) + '</div><table><thead><tr><th>#</th><th>الاسم</th><th>الكود</th><th></th></tr></thead><tbody>' + A.team.filter(m => m.n.trim()).map((m, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(m.n) + '</td><td dir="ltr">' + esc(m.c) + '</td><td>' + (m.t ? 'محوّل' : '') + '</td></tr>').join('') + '</tbody></table></div>';
       view.querySelectorAll('.cvx').forEach(x => x.remove());
       const w = document.createElement('div'); w.className = 'cvx'; w.innerHTML = h; view.appendChild(w);

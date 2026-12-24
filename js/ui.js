@@ -118,7 +118,7 @@
       if (v.motion === 'reduce') r.dataset.motion = 'reduce'; else delete r.dataset.motion;
       r.style.setProperty('--fs', (v.fs || 16) + 'px');
       const dark = r.dataset.theme === 'dark' || (!r.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
-      const m = document.querySelector('meta[name="theme-color"]:not([media])'); if (m) m.content = dark ? '#000000' : '#f2f2f7';
+      const m = document.querySelector('meta[name="theme-color"]:not([media])'); if (m) m.content = dark ? '#0a1511' : '#eef3ec';
     }
   };
 
@@ -304,7 +304,7 @@
       if (self.App && App.beforeLeave) App.beforeLeave(prev, r);
       view.className = 'view ' + (prev ? (depth >= pdepth ? 'enter' : 'back') : '');
       view.innerHTML = '';
-      fn(view, r);
+      if (!(self.App && App.guard && App.guard(view, r))) fn(view, r); /* المراجعات النهائية: js/offer.js */
       if (self.App && App.afterRender) App.afterRender(view, r);
       if (self.Pal) Pal.route(r, prev);
       if (!prev || prev.raw !== r.raw) window.scrollTo(0, 0);

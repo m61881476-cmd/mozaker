@@ -214,7 +214,7 @@
       const s = S(ex.subject);
       if (left === 0) return 'امتحان <b>' + esc(s ? s.short : '') + '</b> النهارده! بالتوفيق يا ' + n + '. خد مراجعة خفيفة وماتجهدش نفسك 💪';
       if (left === 1) return 'بكرة امتحان <b>' + esc(s ? s.short : '') + '</b>. يلا نعمل مراجعة شاملة ونحل امتحان تجريبي.';
-      if (left <= 7) return 'فاضل <b>' + left + ' أيام</b> على امتحان ' + esc(s ? s.short : '') + '. ' + (due ? 'عندك ' + due + ' بطاقة مستنياك نراجعها الأول.' : 'خلينا نمشي على الخطة.');
+      if (left <= 7) return 'فاضل <b>' + (left === 2 ? 'يومين' : left + ' أيام') + '</b> على امتحان ' + esc(s ? s.short : '') + '. ' + (due ? 'عندك ' + due + ' بطاقة مستنياك نراجعها الأول.' : 'خلينا نمشي على الخطة.');
     }
     if (due) return greeting() + ' يا ' + n + '! عندك <b>' + due + ' بطاقة</b> وقت مراجعتها جه. ' + (due > 20 ? 'نبدأ بـ 20 بس؟' : 'دول مش هياخدوا 5 دقايق.');
     if (st >= 3) return 'سلسلة <b>' + st + ' أيام</b> ورا بعض 🔥 ماتقطعهاش النهارده!';
@@ -228,7 +228,7 @@
   App.lawCard = () => {
     if (today() > '2026-12-26') return '';
     const ext = D() && D().track === 'ext', when = today() === '2026-12-26' ? 'النهارده' : today() === '2026-12-25' ? 'بكرة' : 'السبت';
-    if (!(self.Sub && Sub.on && Sub.on())) return '<a class="card tap prio mb" href="#subscribe"><span class="prio-tag">🔒 للمشتركين · امتحان القانون ' + when + '</span><b>محكمة القانون ⚖️</b><span class="note">المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها، والمحاكاة بنسختين. كلها جوه الاشتراك.</span><span class="prio-go">اشترك وافتحها ←</span></a>';
+    if (!(self.Sub && Sub.vip && Sub.vip())) return !Sub.on() ? '' : '<a class="card tap prio mb" href="#finals"><span class="prio-tag">🔒 الباقة الكاملة · امتحان القانون ' + when + '</span><b>محكمة القانون ⚖️</b><span class="note">المراجعة النهائية الكاملة، والخطة لحد السبت، والمقالي العشرة بإجاباتها، والمحاكاة بنسختين. كلها جوه الاشتراك.</span><span class="prio-go">اشترك وافتحها ←</span></a>';
     return '<a class="card tap prio mb courtcard" href="try/law-court.html?t=' + (ext ? 'ext' : 'reg') + '"><span class="prio-tag">⚖️ سَنَد المحامي في انتظارك · امتحان القانون ' + when + '</span><b>محكمة القانون</b><span class="note">المراجعة النهائية الكاملة، والخطة كاملة لحد السبت' + (ext ? '، والأرقام والفخاخ، ومحاكاة الانتساب (50 صح وغلط + 50 اختيار)' : '، والمقالي العشرة بإجاباتها النموذجية، ومحاكاة الانتظام') + '</span><span class="prio-go">ادخل المحكمة ←</span></a>';
   };
   /* أرقام اللي متاح على الجهاز ده، لشاشة الشكر (js/thanks.js) */
@@ -310,7 +310,7 @@
     header(view, 'المواد', { sub: SUBJ.length ? SUBJ.length + (SUBJ.length > 2 && SUBJ.length < 11 ? ' مواد' : ' مادة') : 'ضيف موادك ومحاضراتها بنفسك', right: '<button class="btn-nav" data-addsubj aria-label="مادة جديدة">' + icon('plus') + '</button>' });
     if (!SUBJ.length) { view.insertAdjacentHTML('beforeend', '<div class="empty">' + Char.html('', 90) + '<p><b>لسه مفيش مواد</b><br>ضيف أول مادة، وبعدين ضيف محاضراتها.</p><button class="btn" data-addsubj>' + icon('plus') + 'ضيف مادة</button></div>'); $$('[data-addsubj]', view).forEach(b => b.onclick = () => App.subjectSheet()); return; }
     view.insertAdjacentHTML('beforeend', '<form class="ask" id="sForm"><input id="sIn" placeholder="دوّر في كل الملخصات والبطاقات…" type="search" enterkeyhint="search" aria-label="بحث"><button class="send" aria-label="بحث">' + icon('search') + '</button></form><div class="subjects">' + SUBJ.map(subjCard).join('') + '</div>');
-    view.insertAdjacentHTML('beforeend', '<button class="btn block tint mt" data-addsubj>' + icon('plus') + 'ضيف مادة</button>' + askBar());
+    view.insertAdjacentHTML('beforeend', '<button class="btn block tint mt" data-addsubj>' + icon('plus') + 'ضيف مادة</button>');
     $$('[data-addsubj]', view).forEach(b => b.onclick = () => App.subjectSheet());
     bindAskBar(view);
     $('#sForm').onsubmit = e => { e.preventDefault(); const v = $('#sIn').value.trim(); if (v) Router.go('search?q=' + encodeURIComponent(v)); };
@@ -981,8 +981,8 @@
   App.openMenu = ({ chat } = {}) => {
     haptic && haptic();
     const it = (href, ic, t, sub) => '<a class="row tap" href="' + href + '" data-mn><span class="mn-i">' + ic + '</span><span class="tx"><b>' + t + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + icon('chev', 'chev') + '</a>';
-    const body = '<div class="group">' + it('#review', '🗂️', 'المراجعة', 'البطاقات المستحقة') + it('#finals', '🏁', 'المراجعات النهائية', 'ملخص المراجعة وأسئلتها لكل مادة') + it('#plan', '📅', 'الجدول', 'الامتحانات والخطة والمؤقت') + it('#stats', '📈', 'تقدمي') + it('#search', '🔍', 'دوّر في الملخصات') + '</div>'
-      + '<div class="group">' + it('#settings', '⚙️', 'الإعدادات') + (chat ? '<button class="row tap" data-mnclr><span class="mn-i">🗑️</span><span class="tx"><b style="color:var(--red)">امسح المحادثة</b></span></button>' : '') + '</div>';
+    const body = '<div class="group">' + it('#review', '🗂️', 'المراجعة', 'البطاقات المستحقة') + it('#plan', '📅', 'الجدول', 'الامتحانات والخطة والمؤقت') + it('#stats', '📈', 'تقدمي') + it('#search', '🔍', 'دوّر في الملخصات') + '</div>'
+      + '<div class="group">' + it('#subscribe', '🎟️', 'الاشتراك') + it('#settings', '⚙️', 'الإعدادات') + (chat ? '<button class="row tap" data-mnclr><span class="mn-i">🗑️</span><span class="tx"><b style="color:var(--red)">امسح المحادثة</b></span></button>' : '') + '</div>';
     const sh = U.sheet({ title: 'القايمة', body });
     const root = sh && (sh.el || sh.root || document.querySelector('.sheet.on'));
     const close = () => { try { sh.close ? sh.close(false) : null; } catch (e) {} };
@@ -993,8 +993,7 @@
     const d = D();
     /* شريط فوق زي دُفعة: حرفك (الإعدادات) · سند في النص · القايمة */
     view.dataset.title = d.charName;
-    const ini = String(nick(d) || d.name || 'م').trim().charAt(0) || 'م';
-    view.insertAdjacentHTML('beforeend', '<div class="nav topbar"><a class="tb-me" href="#settings" aria-label="الإعدادات">' + esc(ini) + '</a><span class="tb-c" aria-hidden="true">' + Char.html('', 40) + '</span><button class="tb-b" id="tbMenu" aria-label="القايمة">' + MENU_SVG + '</button><button id="clr" hidden aria-label="مسح المحادثة"></button></div>');
+    view.insertAdjacentHTML('beforeend', '<div class="nav topbar"><button class="tb-b" id="tbMenu" aria-label="القايمة">' + MENU_SVG + '</button><button class="tb-n" id="tbName" type="button"><b>' + esc(d.charName) + '</b><small>بيجاوب من منهجك</small></button><a class="tb-d" id="tbDay" href="#plan" hidden></a><button id="clr" hidden aria-label="مسح المحادثة"></button></div>');
     $('#tbMenu').onclick = () => App.openMenu({ chat: true });
     view.insertAdjacentHTML('beforeend', '<div class="chat" id="chatBox" aria-live="polite"></div><div class="cmp"><div class="qrow" id="sugg"></div><form class="ask" id="chatF">' + (App.think && App.think.quickSheet ? '<button type="button" class="qk-btn" id="qkBtn" aria-label="اختصارات سريعة">⚡</button>' : '') + '<input id="chatIn" placeholder="اسأل سند أي حاجة…" autocomplete="off" enterkeyhint="send" aria-label="رسالتك">' + (App.Voice && App.Voice.can ? '<button type="button" class="mic-btn" id="micBtn" aria-label="كلّم سند بصوتك"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>' : '') + '<button class="send" aria-label="إرسال" disabled>' + icon('send') + '</button></form></div>');
     const box = $('#chatBox');
@@ -1067,6 +1066,7 @@
         return { html: r.speak || r.text, el: ans };
       };
       /* الموديل الحالي (js/season.js): سَنَد المحامي في القانون، ولو سألت عن مادة تانية بيقولك هي عند مين */
+      const fl = App.finalsLock && App.finalsLock(text); if (fl) return quick(fl);
       const sn = App.Season && App.Season.handle(text); if (sn) return quick(sn);
       const ed = App.ExamDay && App.ExamDay.handle(text); if (ed) return ed.think && App.Thinking ? thinkReply(ed) : quick(ed);
       const tu = App.Tutor && App.Tutor.handle(text, call); if (tu) return quick(tu);
@@ -1186,11 +1186,11 @@
       if (F && /(مين (عملك|عمل البرنامج|اخترعك)|انت مين|مين انت)/.test(t)) return { text: 'أنا <b>محمد</b> يا فطومة 🤍 بس النسخة الكرتون 😄 عملت البرنامج ده عشان أذاكر معاكي كل يوم حتى لو مش جنبك.', acts: [{ say: 'ذاكرلي' }, { say: 'امتحني 5 أسئلة' }], mood: 'happy' };
       if (F && /(تعبت|زهقت|مخنوقه|مش قادره|خايفه|قلقانه|مش هعرف)/.test(t)) return { text: pick(['ولا يهمك يا قمر 🤍 خدي 5 دقايق راحة واشربي حاجة سخنة، وبعدين نعمل حتة صغيرة خالص سوا. إنتي أقوى من كده بكتير.', 'أنا جنبك 🤍 مفيش حاجة صعبة عليكي. نبدأ بسؤال واحد بس؟', 'إنتي مذاكرة كويس والله، الخوف ده طبيعي قبل أي امتحان. يلا نراجع حاجة سهلة نفرح بيها 😌']), acts: [{ say: 'امتحني 5 أسئلة' }, { label: '⏱️ استراحة 5 دقايق', href: '#plan?tab=timer' }], mood: 'nod' };
       if (/(مين (عملك|صنعك|اخترعك|برمجك|طورك|عمل البرنامج|عامل البرنامج|صاحب البرنامج|ورا البرنامج)|انت مين|مين انت|اسمك ايه|انت ايه|عرفني بنفسك|انت (ai|ذكاء|شات|بوت|روبوت|انسان|حقيقي)|شات ?جي ?بي ?تي|chatgpt|كلود|claude|جيميناي|gemini|اتعملت ازاي|عملوك ازاي|بتشتغل ازاي)/.test(t))
-        return { text: 'أنا <b>سَنَد</b> 🤖💙 مساعد المذاكرة بتاع مذاكِر.<br>عملني <b>محمد هاني</b> مخصوص عشان أذاكر معاك المنهج خطوة خطوة. أنا مش شات عام بيرد على أي حاجة، أنا متدرب على منهجك إنت بالذات: الملخصات والأسئلة المتوقعة وشرح الدكاترة.<br>اسألني في أي حاجة في المادة وأنا أفهمهالك 😉', acts: [{ say: 'ذاكرلي' }, { say: 'إيه أهم الأسئلة المتوقعة؟' }], mood: 'happy' };
+        return { text: 'أنا <b>سَنَد</b> 🤖💙 مساعد المذاكرة بتاع مذاكِر.<br>اتعملت مخصوص عشان أذاكر معاك المنهج خطوة خطوة. أنا مش شات عام بيرد على أي حاجة، أنا متدرب على منهجك إنت بالذات: الملخصات والأسئلة المتوقعة وشرح الدكاترة.<br>اسألني في أي حاجة في المادة وأنا أفهمهالك 😉', acts: [{ say: 'ذاكرلي' }, { say: 'إيه أهم الأسئلة المتوقعة؟' }], mood: 'happy' };
       if (/(رقم محمد|اكلم محمد|اكلم مين|عايز اكلم|الدعم|مشكله في البرنامج|البرنامج فيه مشكله|اشتكي|واتس محمد)/.test(t))
-        return { text: 'تقدر تكلّم محمد على واتساب على طول 👇 بيرد على أي سؤال أو مشكلة.', acts: [{ label: 'كلّم محمد على واتساب', href: self.Sub ? Sub.wa('أهلًا يا محمد، عندي سؤال في مذاكِر:') : '#', wa: 1 }], mood: 'happy' };
+        return { text: 'تقدر تكلّمنا على واتساب على طول، وبنرد على أي سؤال أو مشكلة.', acts: [{ label: 'كلّمنا على واتساب', href: self.Sub ? Sub.wa('السلام عليكم، عندي سؤال في مذاكِر:') : '#', wa: 1 }], mood: 'happy' };
       if (/(اشتراك|اشترك|كود التفعيل|كود تفعيل|انستا ?باي|البرنامج بكام|التطبيق بكام|ادفع ازاي|افتح الفصول|الفصول المقفوله)/.test(t) && self.Sub)
-        return { text: Sub.on() ? 'إنت مشترك فعلًا ✓ كل حاجة مفتوحة.' : 'الاشتراك <b>' + Sub.PRICE + ' ج للترم كامل</b>، وبيفتح كل المواد والفصول ومعاها المواد الجاية. التحويل إنستا باي وبعدها يوصلك كود التفعيل على واتساب.', acts: [{ label: Sub.on() ? 'تفاصيل اشتراكي' : 'اشترك', href: '#subscribe' }], mood: 'happy' };
+        return Sub.on() ? { text: Sub.vip() ? 'إنت على <b>الباقة الكاملة</b>، كل حاجة مفتوحة ليك.' : 'إنت على <b>باقة الدروس</b>. لو عايز المراجعات النهائية، تقدر ترقّي للباقة الكاملة.', acts: [{ label: 'اشتراكي', href: '#subscribe' }], mood: 'happy' } : { text: 'عندنا باقتين، بتدفع مرة واحدة للترم:<br><b>باقة الدروس ' + Sub.PRICE + ' جنيه:</b> كل دروس المواد بأسئلتها.<br><b>الباقة الكاملة ' + Sub.PRICE_VIP + ' جنيه:</b> الدروس والمراجعات النهائية.<br><br>حوّل فودافون كاش أو إنستا باي على <b dir="ltr">' + Sub.INSTAPAY + '</b>، وابعت السكرين واتساب على <b dir="ltr">' + Sub.WHATSAPP + '</b>، وهيوصلك كود التفعيل.', acts: [{ label: 'اشترك', href: '#subscribe' }], mood: 'happy' };
       if (/^(عامل ايه|ازيك|اخبارك|عامل اي|ازيك يا سند|انت كويس)/.test(t)) return { text: pick(['الحمد لله تمام 😄 وإنت عامل إيه؟ جاهز نذاكر حاجة؟', 'زي الفل طول ما إنت بتذاكر 😎 نبدأ بإيه؟', 'أنا كويس جدًا، وهبقى أحسن لو حلّينا 10 أسئلة سوا 😁']), acts: [{ say: 'ذاكرلي' }, { say: 'امتحني 5 أسئلة' }], mood: 'happy' };
       if (/(بحبك|حبيبي يا سند|انت جامد|انت حلو|انت عسل|شكرا يا سند)/.test(t)) return { text: pick(['وأنا كمان بحب أذاكر معاك 🥹💙', 'يا عم إنت اللي جامد، أنا بس بشاور 😄', 'تسلم 💙 يلا نكمّل عشان أفتخر بيك أكتر']), mood: 'happy' };
       if (/(نكته|نكتة|ضحكني|هزر)/.test(t)) return { text: pick(['مرة طالب ذاكر ليلة الامتحان بس… فالامتحان ذاكره هو 😂 يلا نذاكر بدري.', 'المضاعف قال للتسرب: من غيرك كنت هبقى لا نهائي 😅 (افهمها بعد الفصل التالت)', 'سألوا هرم ماسلو: مالك متوتر؟ قال: لسه ماحققتش ذاتي 😂']), acts: [{ say: 'ذاكرلي' }], mood: 'happy' };
@@ -1329,7 +1329,7 @@
           const res = E.search(searchDocs().filter(x => x.kind !== 'note'), q, 3);
           const LC = [].concat(...SUBJ.map(x => (x.lockedConcepts || []).map(c => Object.assign({ s: x.id }, c)))), lc1 = E.findConcepts(LC, text)[0], lc2 = E.fuzzyConcepts(LC, text)[0], lockedC = lc2 && (!lc1 || E.norm(lc2.k).length > E.norm(lc1.k).length + 2) ? lc2 : lc1;
           if (lockedC) { const ll = LESSONS[lockedC.l]; return { text: '«<b>' + esc(lockedC.k) + '</b>» موجودة في درس «' + esc(ll ? ll.title : '') + '»، والدرس ده للمشتركين 🔒<br>اشترك مرة واحدة للترم كله وأنا أشرحهالك بالتفصيل، وعلى البورد كمان.', acts: [{ label: '⭐ اشترك', href: '#subscribe' }, { label: 'شوف الدرس', href: '#lesson/' + lockedC.l }], mood: 'think' }; }
-          if (!res.length) return { text: pick(['دي مش عارفها لسه 😅', 'مش متأكد منها، ومش عايز أقولك حاجة غلط 🙏', 'السؤال ده لسه ماتدربتش عليه 😅']) + '<br>لو سؤال في المادة ابعته لـ <b>محمد</b> على واتساب وهيرد عليك. ولو عايز حاجة من المنهج جرّب: «يعني إيه المضاعف؟»، «ذاكرلي الفصل الأول»، «امتحني 10 أسئلة».', acts: [{ label: 'ابعت السؤال لمحمد', href: self.Sub ? Sub.wa('أهلًا يا محمد، سَنَد ماعرفش يرد على السؤال ده:\n' + text) : '#', wa: 1 }, { say: 'مساعدة' }], mood: 'think' };
+          if (!res.length) return { text: pick(['دي مش عارفها لسه 😅', 'مش متأكد منها، ومش عايز أقولك حاجة غلط 🙏', 'السؤال ده لسه ماتدربتش عليه 😅']) + '<br>لو سؤال في المادة ابعتهولنا على واتساب وهيرد عليك. ولو عايز حاجة من المنهج جرّب: «يعني إيه المضاعف؟»، «ذاكرلي الفصل الأول»، «امتحني 10 أسئلة».', acts: [{ label: 'ابعت السؤال', href: self.Sub ? Sub.wa('السلام عليكم، سَنَد ماعرفش يرد على السؤال ده:\n' + text) : '#', wa: 1 }, { say: 'مساعدة' }], mood: 'think' };
           const top = res[0].doc;
           if (top.kind === 'card') return { text: '<b>' + esc(top.c.front) + '</b><br>' + esc(top.c.back) + (res[1] && res[1].doc.kind === 'lesson' ? '' : ''), acts: [{ label: 'افتح الدرس', href: '#lesson/' + top.c.l + '?hl=' + encodeURIComponent(q) }] };
           const bs = E.bestSection(top.l.summary, q);

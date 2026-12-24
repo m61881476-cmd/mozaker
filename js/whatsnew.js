@@ -20,7 +20,8 @@
   const day = d => d.toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
   function pending(now = new Date()) {
     const a = acked(), t = day(now);
-    return ITEMS.filter(u => !a.includes(u.id) && (!u.until || t <= u.until) && now - new Date(u.date + 'T00:00:00+02:00') < 14 * 864e5).slice(0, 5);
+    const vip = !!(self.Sub && Sub.vip());
+    return ITEMS.filter(u => (vip || !/^try\//.test(u.href || '')) && !a.includes(u.id) && (!u.until || t <= u.until) && now - new Date(u.date + 'T00:00:00+02:00') < 14 * 864e5).slice(0, 5);
   }
 
   const P = (c, d) => '<path class="wn-d ' + c + '" pathLength="1" d="' + d + '"/>';

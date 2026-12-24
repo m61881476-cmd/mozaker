@@ -22,7 +22,19 @@
   const UPG = { ayab: 'vip' };
   if (lic && lic.kind === 'vanity' && UPG[lic.who] && lic.plan !== UPG[lic.who]) { lic.plan = UPG[lic.who]; lic.label = 'آيه ⭐'; LS.set('mz:lic', lic); }
   const expired = l => !!(l && l.exp && Date.now() > l.exp + 864e5);
-  let paidOn = false;
+  let paidOn = false, vipOn = false, court = null;
+  /** ملف الـVIP: دروس المراجعة النهائية والنماذج والامتحان المتوقع (بيترجّع كل درس في مكانه الأصلي) */
+  function mergeVip(v) {
+    for (const S of self.MZ_CONTENT || []) {
+      const P = v && v.subjects && v.subjects[S.id]; if (!P) continue;
+      S.final = P.final; S.finalExt = P.finalExt; S.must = P.must; S.howto = P.howto; if (P.exam) S.exam = Object.assign({}, P.exam, { full: true });
+      S.models = (P.models || []).map(m => Object.assign({}, m, { n: m.qs.length, full: true }));
+      (P.lessons || []).slice().sort((a, b) => a.at - b.at).forEach(l => { if (!S.lessons.some(x => x.id === l.id)) S.lessons.splice(Math.min(l.at, S.lessons.length), 0, l); });
+      S.questions.push(...(P.questions || [])); S.cards.push(...(P.cards || [])); S.concepts.push(...(P.concepts || []));
+      S.essays = (S.essays || []).concat(P.essays || []); S.figs = Object.assign(S.figs || {}, P.figs); S.boards = Object.assign(S.boards || {}, P.boards);
+    }
+    court = v.court || null;
+  }
   function merge(paid) {
     for (const S of self.MZ_CONTENT || []) {
       const P = paid && paid.subjects && paid.subjects[S.id]; if (!P) continue;
@@ -30,13 +42,12 @@
       S.questions.push(...(P.questions || [])); S.cards.push(...(P.cards || [])); S.concepts.push(...(P.concepts || []));
       if (P.essays) S.essays = (S.essays || []).concat(P.essays);
       S.figs = Object.assign(S.figs || {}, P.figs); S.boards = Object.assign(S.boards || {}, P.boards);
-      S.must = P.must; S.howto = P.howto; S.lockedConcepts = []; S.unlocked = true;
-      if (P.models) (S.models || []).forEach(m => { if (P.models[m.id]) { m.qs = P.models[m.id]; m.full = true; } });
-      if (P.exam) S.exam = Object.assign({}, P.exam, { full: true });
+      S.lockedConcepts = []; S.unlocked = true;
     }
   }
   if (lic && !expired(lic)) {
-    try { const raw = localStorage.getItem('mz:paid'); if (raw) { merge(JSON.parse(raw)); paidOn = true; } } catch (e) { paidOn = false; }
+    try { const raw = localStorage.getItem('mz:paid'); if (raw) { merge(JSON.parse(raw)); paidOn = true; }
+      const rv = lic.plan === 'vip' && localStorage.getItem('mz:vipc'); if (paidOn && rv) { mergeVip(JSON.parse(rv)); vipOn = true; } } catch (e) { paidOn = false; }
   }
   /* 🎁 التجربة المجانية: مادة الامتحان الحالية مفتوحة لغير المشتركين لحد ما امتحانها يخلص */
   const nowT = () => { try { const m = /[?&]at=([^&#]+)/.exec(location.search || ''); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
@@ -50,28 +61,40 @@
   /* ---------- (2) أدوات ---------- */
   function device() { let d = LS.get('mz:dev', null); if (!d) { d = License.newDevice(); LS.set('mz:dev', d); } return d; }
   const fmtDate = d => { try { return new Date(d).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return String(d).slice(0, 10); } };
-  async function fetchPaid() { const r = await fetch('content/paid.mz', { cache: 'no-cache' }); if (!r.ok) throw new Error('net'); return new Uint8Array(await r.arrayBuffer()); }
+  async function fetchMz(n) { const r = await fetch('content/' + n + '.mz', { cache: 'no-cache' }); if (!r.ok) throw new Error('net'); return new Uint8Array(await r.arrayBuffer()); }
   /** مفتاح سري للجهاز (مش بيظهر لحد، ومختلف عن رقم الجهاز): الكود بيتربط بيه على السيرفر */
   function dtok() { let t = LS.get('mz:dtok', null); if (!t) { t = License.b64u.enc(License.rand(18)); LS.set('mz:dtok', t); } return t; }
-  function wipe() { ['mz:lic', 'mz:paid', 'mz:k'].forEach(LS.del); }
+  function wipe() { ['mz:lic', 'mz:paid', 'mz:k', 'mz:kt', 'mz:vipc'].forEach(LS.del); }
+  /** بيفك الباقة ويحفظها. مفتاح 200 بيفتح ملف الـVIP، وجواه مفتاح الدروس. مفتاح 99 بيفتح الدروس بس */
   async function store(K, licObj) {
-    const paid = await License.decryptJSON(K, await fetchPaid());
-    try { localStorage.setItem('mz:paid', JSON.stringify(paid)); } catch (e) { throw new Error('space'); }
-    LS.set('mz:k', License.b64u.enc(K)); LS.set('mz:lic', licObj);
+    let vip = null, kt = K;
+    if (licObj.plan === 'vip') {
+      try { vip = await License.decryptJSON(K, await fetchMz('vip')); } catch (e) { throw new Error(e.message === 'net' ? 'net' : 'tier'); }
+      kt = License.b64u.dec(vip.K); delete vip.K;
+    }
+    const paid = await License.decryptJSON(kt, await fetchMz('paid'));
+    try { LS.del('mz:vipc'); localStorage.setItem('mz:paid', JSON.stringify(paid)); if (vip) localStorage.setItem('mz:vipc', JSON.stringify(vip)); } catch (e) { throw new Error('space'); }
+    LS.set('mz:kt', License.b64u.enc(kt)); LS.set('mz:k', License.b64u.enc(K)); LS.set('mz:lic', licObj);
+  }
+  /** مشتركين 200 من قبل فصل المفاتيح: مفتاحهم القديم بيفتح الدروس بس. بنجيب مفتاحهم الجديد من نفس اسمهم من غير ما يعملوا حاجة */
+  async function upgradeKey(L0) {
+    for (const ph of ['mz-gate', 'I love you']) { const v = await License.tryVanity(ph, L0.name, KEYS.vanity, KEYS.vsalt); if (v && v.plan === 'vip') return License.b64u.dec(v.K); }
+    return null;
   }
   const MSG = {
     format: 'ده مش كود تفعيل. انسخ الكود كله زي ما وصلك (بيبدأ بـ MZ1.) أو اكتب الكود الخاص بتاعك.',
     sig: 'الكود ده مش سليم. اتأكد إنك نسخته كله من غير ما يتقطع.',
-    device: 'الكود ده متطلّع لجهاز تاني. كل كود بيشتغل على جهاز واحد بس. لو ده جهازك الجديد ابعت لمحمد رقم جهازك اللي تحت وهيبعتلك كود جديد.',
+    device: 'الكود ده متطلّع لجهاز تاني. كل كود بيشتغل على جهاز واحد بس. لو ده جهازك الجديد ابعتلنا رقم جهازك اللي تحت وهنبعتلك كود جديد.',
     name: 'الكود ده متطلّع باسم تاني. اكتب اسمك بالظبط زي ما بعته في رسالة الاشتراك.',
     expired: 'الكود ده مدته خلصت. جدّد الاشتراك من نفس الصفحة.',
     vanity: 'الكود ده مش صحيح، أو الاسم مش مطابق ليه.',
     net: 'محتاج نت مرة واحدة بس عشان المحتوى ينزل. اتصل بالنت وجرّب تاني.',
     space: 'مساحة المتصفح مليانة. امسح شوية بيانات من المتصفح وجرّب تاني.',
-    used: 'الكود ده اتفعّل قبل كده على جهاز تاني. كل كود بيشتغل مرة واحدة بس. لو ده جهازك الجديد كلّم محمد.',
+    used: 'الكود ده اتفعّل قبل كده على جهاز تاني. كل كود بيشتغل مرة واحدة بس. لو ده جهازك الجديد كلّمنا.',
     bad: 'الكود ده مش صحيح. اتأكد إنك كاتبه زي ما وصلك بالظبط (بيبدأ بـ MZ-).',
-    revoked: 'الكود ده اتلغى. كلّم محمد على واتساب.',
-    old: 'ده كود من النظام القديم وبطّل يشتغل. كلّم محمد على واتساب وهيبعتلك كود جديد.',
+    revoked: 'الكود ده اتلغى. كلّمنا على واتساب.',
+    old: 'ده كود من النظام القديم وبطّل يشتغل. كلّمنا على واتساب وهنبعتلك كود جديد.',
+    tier: 'الكود ده من النظام القديم ومحتاج يتجدد. كلّمنا على واتساب وهنبعتلك الجديد.',
     soon: 'التفعيل بالأكواد الجديدة لسه بيتجهز. جرّب كمان شوية.'
   };
   /** أكواد أشخاص مميزين (بالرقم المسلسل، والرقم متوقّع جوه الكود فمحدش يقدر يزوّره) */
@@ -95,7 +118,7 @@
         if (ONLINE) return { ok: false, msg: MSG.old };
         const r = await License.verify(text, { pubJwk: KEYS.pub, device: device(), name });
         if (!r.ok) return { ok: false, msg: MSG[r.reason] || MSG.format, reason: r.reason };
-        if ((LS.get('mz:revoked', []) || []).includes(r.serial)) return { ok: false, msg: 'الكود ده اتلغى. كلّم محمد على واتساب.' };
+        if ((LS.get('mz:revoked', []) || []).includes(r.serial)) return { ok: false, msg: 'الكود ده اتلغى. كلّمنا على واتساب.' };
         const sp = SPECIAL[r.serial] || {};
         await store(r.K, { kind: 'code', code: License.extract(text), name, plan: r.plan, exp: r.exp ? r.exp.getTime() : null, serial: r.serial, who: sp.who, label: sp.label, at: Date.now() });
         return { ok: true, plan: r.plan, who: sp.who };
@@ -128,9 +151,15 @@
     } catch (e) { /* من غير نت: نكمّل */ }
     if (expired(L0)) return;
     let cur = null; try { cur = JSON.parse(localStorage.getItem('mz:paid') || 'null'); } catch (e) {}
-    if (self.MZ_PAID_VER && (!cur || cur.ver !== self.MZ_PAID_VER) && !sessionStorage.getItem('mz:upd')) {
+    if (self.MZ_PAID_VER && (!cur || cur.ver !== self.MZ_PAID_VER || (L0.plan === 'vip' && !vipOn)) && !sessionStorage.getItem('mz:upd')) {
       try {
-        const K = License.b64u.dec(LS.get('mz:k', '')); await store(K, L0);
+        let K = License.b64u.dec(LS.get('mz:k', ''));
+        try { await store(K, L0); } catch (e) {
+          if (e.message !== 'tier') throw e;
+          K = await upgradeKey(L0);
+          if (K) await store(K, L0); else { LS.set('mz:retier', 1); sessionStorage.setItem('mz:upd', '1'); return; }
+        }
+        LS.del('mz:retier');
         sessionStorage.setItem('mz:upd', '1');
         if (self.UI) UI.toast('نزل محتوى جديد 🎉', 'spark');
         setTimeout(() => location.reload(), 900);
@@ -144,7 +173,7 @@
     if (ASSETS[name]) return ASSETS[name];
     if (!paidOn) throw new Error('locked');
     const res = await fetch('content/' + name + '.mz'); if (!res.ok) throw new Error('net');
-    const key = await License.aesKey(License.b64u.dec(LS.get('mz:k', '')));
+    const key = await License.aesKey(License.b64u.dec(LS.get('mz:kt', '') || LS.get('mz:k', '')));
     const u8 = await License.open(key, new Uint8Array(await res.arrayBuffer()));
     const hl = new DataView(u8.buffer, u8.byteOffset).getUint32(0), head = JSON.parse(new TextDecoder().decode(u8.slice(4, 4 + hl)));
     let at = 4 + hl; const pages = head.pages.map(n => { const b = u8.slice(at, at + n); at += n; return b; });
@@ -152,13 +181,16 @@
   }
   const Sub = {
     asset,
-    PRICE, INSTAPAY, WHATSAPP, WA_INTL,
+    PRICE, PRICE_VIP, INSTAPAY, WHATSAPP, WA_INTL,
     on: () => paidOn,
     info: () => LS.get('mz:lic', null),
     expired: () => expired(LS.get('mz:lic', null)),
     device, activate, check, merge,
     /** VIP؟ (المراجعات النهائية للـ VIP بس) */
-    vip: () => { const l = LS.get('mz:lic', null); return !!(l && paidOn && l.plan === 'vip'); },
+    vip: () => vipOn,
+    /** باقته 200 بس المفتاح الجديد لسه ماوصلش (محتاج نت، أو يكتب كوده تاني) */
+    vipPending: () => { const l = LS.get('mz:lic', null); return !!(l && paidOn && l.plan === 'vip' && !vipOn); },
+    court: () => court,
     who: () => { const l = LS.get('mz:lic', null); return l && paidOn ? l.who || (SPECIAL[l.serial] || {}).who || null : null; },
     wa: text => 'https://wa.me/' + WA_INTL + '?text=' + encodeURIComponent(text),
     /** المادة دي فيها جزء مقفول؟ */
@@ -205,7 +237,7 @@
     } catch (e) { /* مفيش */ }
   })();
 
-  /* سجل الدخول: اللي كان داخل قبل كده يتسجل مرة واحدة في شيت محمد */
+  /* سجل الدخول: اللي كان داخل قبل كده يتسجل مرة واحدة في سجل الدخول */
   setTimeout(() => {
     try {
       if (!self.MZTrack || !self.MZTrack.on()) return;
@@ -233,12 +265,6 @@
   ];
   const featHTML = () => '<div class="group feat">' + FEATURES.filter(f => !/المراجعة النهائية/.test(f[1]) || Sub.vip()).map(f => '<div class="row noicon"><span class="fe">' + f[0] + '</span><span class="tx"><b>' + esc(f[1]) + '</b><small>' + esc(f[2]) + '</small></span></div>').join('') + '</div>';
 
-  /** صفحة «للـ VIP بس» (المراجعات النهائية) */
-  Sub.vipWallHTML = (title, sub) => '<div class="card paywall vipwall">' + Char.html('', 64) + '<div class="pw-t"><b>⭐ ' + esc(title || 'المراجعات النهائية للـ VIP بس') + '</b><span>' + esc(sub || 'المراجعات النهائية والنماذج والماراثون جزء من باقة VIP.') + '</span></div>'
-    + (paidOn ? '<a class="btn block" href="' + Sub.wa('عايز أرقّي اشتراكي في مذاكِر لـ VIP ⭐') + '" target="_blank" rel="noopener">⭐ رقّي اشتراكك لـ VIP</a>' : '<a class="btn block" href="#subscribe">⭐ اشترك VIP</a><a class="btn block tint mt" href="#subscribe?have=1">معايا كود</a>') + '</div>';
-  /** صفحة «الدرس ده للمشتركين» */
-  Sub.wallHTML = (title, sub) => '<div class="card paywall">' + Char.html('', 64) + '<div class="pw-t"><b>🔒 ' + esc(title || 'الجزء ده للمشتركين') + '</b><span>' + esc(sub || 'اشترك مرة واحدة للترم كله وكل حاجة تتفتح، ومعاها المواد الجاية.') + '</span></div><a class="btn block" href="#subscribe">⭐ اشترك الترم كامل · ' + PRICE + ' ج</a><a class="btn block tint mt" href="#subscribe?have=1">معايا كود</a></div>';
-
   Router.on('subscribe', (view, r) => {
     const L0 = LS.get('mz:lic', null), on = paidOn, d = device();
     header(view, 'الاشتراك', { back: { to: 'home', label: 'الرئيسية' } });
@@ -255,48 +281,32 @@
     if (L0 && expired(L0)) h += '<div class="warn">' + icon('info') + ' اشتراكك خلص في ' + esc(fmtDate(L0.exp)) + '. جدّده من هنا.</div>';
     const pend = LS.get('mz:subreq', {});
     const rq = pend.req || ('R' + License.b32enc(License.rand(3)).slice(0, 5));
-    const PLUS = [['كل فصول المواد', 'التسويق والاقتصاد كاملين، وأي فصل جديد أول ما ينزل'], ['المواد الجاية من غير فلوس زيادة', 'الإنتاج والقانون والمحاسبة والإحصاء'], ['شرح البورد بالصوت و«ذاكر معايا»', ''], ['الأسئلة المتوقعة والامتحانات بالشرح', ''], ['شغال من غير نت', 'بعد التفعيل كل حاجة على موبايلك']];
-    const FREEL = [['🎁 هدية الامتحان', 'لما يبقى فيه هدية، مراجعة مادة الامتحان بتتفتح ببلاش لحد ما امتحانها يخلص'], ['رفع الأسايمنت والغلاف', 'صوّر صفحاتك وهو يعملها PDF واحد'], ['الجدول وتنظيم المذاكرة', '']];
-    const li = a => '<ul class="plan-l">' + a.map(x => '<li><span class="plan-ck" aria-hidden="true">✓</span><span><b>' + esc(x[0]) + '</b>' + (x[1] ? '<small>' + esc(x[1]) + '</small>' : '') + '</span></li>').join('') + '</ul>';
-    const openSteps = !!(pend.name || r.args[0] || r.q.have);
-    h += '<div class="plan-h"><h2>ذاكر أكتر مع مذاكِر</h2><p>اختار اللي يناسبك</p></div>';
-    const VIPL = [['🏁 المراجعات النهائية', 'المراجعة الشاملة لكل مادة، والماراثون، والنماذج النهائية لما تنزل'], ['ميزة أو إضافة على مقاسك', 'قولّنا عايز إيه يتضاف في البرنامج: لو مفيدة فعلًا وفي حدود قدراتنا، بنضيفها'], ['أولوية في الرد على واتساب', 'أي سؤال أو مشكلة ليك الأول'], ['شارة ⭐ VIP', 'جوه البرنامج']];
-    h += '<div class="plan vip"><div class="plan-glow" aria-hidden="true"></div><div class="plan-top"><span class="plan-tag">✨ الأقوى</span><b class="plan-n">VIP</b><span class="plan-s">كل حاجة، وميزة على مقاسك</span><div class="plan-p"><b>' + PRICE_VIP + '</b> ج.م</div><span class="plan-b">مرة واحدة · لحد آخر الترم</span>'
-      + '<button class="plan-go vipbtn" id="planVip">اشترك VIP ✨</button></div>'
-      + '<div class="plan-f"><div class="plan-fh">كل اللي في الترم كامل، وكمان:</div>' + li(VIPL) + '</div></div>';
-    h += '<div class="plan"><div class="plan-top"><b class="plan-n">الترم كامل</b><span class="plan-s">لكل المواد طول الترم</span><div class="plan-p"><b>' + PRICE + '</b> ج.م</div><span class="plan-b">مرة واحدة للترم · من غير اشتراك شهري</span>'
-      + '<button class="plan-go" id="planGo">اشترك في الترم كامل</button><button class="plan-have" id="haveGo">معايا كود</button></div>'
-      + '<div class="plan-f"><div class="plan-fh">كل اللي في المجاني، وكمان:</div>' + li(PLUS) + '<p class="plan-note">بتدفع مرة واحدة بإنستا باي، والكود بيتفعّل على جهازك إنت بس.</p></div></div>';
-    h += '<div class="plan free"><div class="plan-top"><b class="plan-n">مجاني</b><span class="plan-s">عشان تجرّب</span><div class="plan-p"><b>0</b> ج.م</div><span class="plan-b">على طول</span><div class="plan-cur">باقتك دلوقتي</div></div><div class="plan-f">' + li(FREEL) + '</div></div>';
-    h += '<div id="subSteps"' + (openSteps ? '' : ' hidden') + '>';
-    h += '<div class="group-h" id="steps">خطوات الاشتراك · <span id="stPlan"></span></div><div class="card steps">'
-      + '<div class="st"><span class="stepn">1</span><div><b>اكتب اسمك الثلاثي</b><span class="note">الكود بيتفعّل مرة واحدة بس على جهازك، فمحدش غيرك يقدر يستخدمه.</span><input class="input mt" id="sbName" placeholder="مثال: أحمد محمد علي" value="' + esc(pend.name || '') + '" autocomplete="name"></div></div>'
-      + '<div class="st"><span class="stepn">2</span><div><b>حوّل <span id="stAmt">' + PRICE + '</span> جنيه إنستا باي</b><span class="note">على الرقم ده، واكتب اسمك في ملاحظة التحويل.</span><div class="paynum"><b dir="ltr">' + INSTAPAY + '</b><button class="btn sm tint" id="cpPay">' + icon('note') + 'انسخ</button></div></div></div>'
-      + '<div class="st"><span class="stepn">3</span><div><b>ابعت سكرين التحويل على واتساب</b><span class="note">لمحمد على <b dir="ltr">' + WHATSAPP + '</b>. الرسالة جاهزة فيها اسمك ورقم جهازك.</span><button class="btn block green mt" id="waGo">' + icon('chat') + 'افتح واتساب وابعت</button></div></div>'
-      + '<div class="st"><span class="stepn">4</span><div><b>هيوصلك كود التفعيل</b><span class="note">الصقه هنا ودوس فعّل. أو دوس على اللينك اللي هيوصلك.</span></div></div>'
-      + '</div>';
-    h += '<div class="group-h" id="have">معاك كود؟</div><div class="card"><textarea class="input" id="sbCode" rows="3" dir="ltr" placeholder="الصق كود التفعيل هنا (أو الكود الخاص)"></textarea><button class="btn block mt" id="sbGo">' + icon('check') + 'فعّل</button><div id="sbMsg"></div></div>';
-    h += '</div>';
-    h += '<p class="note center mt">رقم جهازك: <b dir="ltr">' + esc(License.prettyDevice(d)) + '</b> · أي مشكلة كلّم محمد على <a href="' + Sub.wa('محتاج مساعدة في مذاكِر. رقم جهازي: ' + License.prettyDevice(d)) + '" target="_blank" rel="noopener" dir="ltr">' + WHATSAPP + '</a></p>';
+    const openSteps = !!(r.args[0] || r.q.have), P = Sub.PLANS;
+    h += '<p class="sub of-in">بتدفع مرة واحدة، والاشتراك شغال لحد آخر الترم.</p><div class="plns" role="radiogroup" aria-label="اختار الباقة">' + Sub.ticket('vip', 'pick') + Sub.ticket('term', 'pick') + '</div>';
+    h += '<section class="payc"><h2>ادفع <span id="stAmt">' + P.vip.p + '</span> جنيه وابعت السكرين</h2>'
+      + '<label for="sbName">اسمك الثلاثي</label><input class="input" id="sbName" autocomplete="name" placeholder="زي ما هتكتبه في التفعيل" value="' + esc(pend.name || '') + '">'
+      + '<div class="of-num"><span>حوّل على</span><button type="button" data-cp="' + INSTAPAY + '" aria-label="انسخ رقم التحويل"><b dir="ltr">' + INSTAPAY + '</b><i>انسخ</i></button><span class="of-m"><em>فودافون كاش</em><em>إنستا باي</em></span></div>'
+      + '<button class="of-wa" id="waGo"><b>ابعت السكرين واتساب</b><span dir="ltr">' + WHATSAPP + '</span></button><p class="note">الرسالة بتتكتب لوحدها، إنت بس ضيف صورة التحويل. وبعدها بيوصلك كود التفعيل.</p></section>';
+    h += '<button class="btn block tint" id="haveGo">معايا كود تفعيل</button><div id="subSteps"' + (openSteps ? '' : ' hidden') + '><section class="payc" id="have"><h2>فعّل اشتراكك</h2><label for="sbCode">الكود</label><textarea class="input" id="sbCode" rows="2" dir="ltr" placeholder="الصق الكود هنا"></textarea><button class="btn block mt" id="sbGo">' + icon('check') + 'فعّل</button><div id="sbMsg" aria-live="polite"></div></section></div>';
+    h += '<p class="note center mt">رقم جهازك <b dir="ltr">' + esc(License.prettyDevice(d)) + '</b>. محتاج مساعدة؟ <a href="' + Sub.wa('محتاج مساعدة في مذاكِر. رقم جهازي: ' + License.prettyDevice(d)) + '" target="_blank" rel="noopener noreferrer">كلّمنا واتساب</a></p>';
     view.insertAdjacentHTML('beforeend', h);
-    let sel = pend.plan === 'vip' ? 'vip' : 'term';
-    const PL = { term: ['الترم كامل', PRICE], vip: ['VIP ✨', PRICE_VIP] };
-    const setPlan = p => { sel = p; $('#stPlan').textContent = 'باقة ' + PL[p][0] + ' (' + PL[p][1] + ' ج)'; $('#stAmt').textContent = PL[p][1]; };
+    let sel = r.q.plan === 'vip' || pend.plan !== 'term' ? 'vip' : 'term';
+    const setPlan = p => { sel = p; $('#stAmt').textContent = P[p].p; $$('.pln.pick', view).forEach(x => { const on = x.classList.contains(p); x.classList.toggle('sel', on); x.setAttribute('role', 'radio'); x.setAttribute('aria-checked', on); x.tabIndex = 0; }); };
+    $$('.pln.pick', view).forEach(x => { const go = () => { haptic(); setPlan(x.classList.contains('vip') ? 'vip' : 'term'); save(); }; x.onclick = go; x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
     setPlan(sel);
     const nameIn = $('#sbName'), save = () => LS.set('mz:subreq', { name: nameIn.value.trim(), req: rq, plan: sel, at: Date.now() });
     nameIn.oninput = save;
-    $('#cpPay').onclick = () => { copy(INSTAPAY); toast('اتنسخ الرقم', 'check'); };
     $('#waGo').onclick = () => {
       const nm = nameIn.value.trim(); if (nm.split(/\s+/).length < 2) { toast('اكتب اسمك الثلاثي الأول'); nameIn.focus(); return; }
       save();
-      const msg = 'السلام عليكم 👋\nحوّلت ' + PL[sel][1] + ' جنيه إنستا باي لاشتراك مذاكِر (باقة ' + PL[sel][0] + ').\nالاسم: ' + nm + '\nرقم الجهاز: ' + License.prettyDevice(d) + '\nرقم الطلب: ' + rq + '\n(السكرين مرفق)';
+      const msg = 'السلام عليكم 👋\nحوّلت ' + P[sel].p + ' جنيه لاشتراك مذاكِر (' + P[sel].n + ').\nالاسم: ' + nm + '\nرقم الجهاز: ' + License.prettyDevice(d) + '\nرقم الطلب: ' + rq + '\n(السكرين مرفق)';
       open(Sub.wa(msg));
     };
     const codeIn = $('#sbCode'), msgEl = $('#sbMsg');
     if (r.args[0]) codeIn.value = decodeURIComponent(r.args.join('/'));
     const go = async () => {
       const nm = nameIn.value.trim() || pend.name || '';
-      if (!nm) { msgEl.innerHTML = '<p class="warn-t mt">اكتب اسمك فوق في خطوة 1 (نفس الاسم اللي بعته) وبعدين دوس فعّل.</p>'; nameIn.focus(); return; }
+      if (!nm) { msgEl.innerHTML = '<p class="warn-t mt">اكتب اسمك فوق (نفس الاسم اللي بعته) وبعدين دوس فعّل.</p>'; nameIn.focus(); return; }
       save(); const b = $('#sbGo'); b.disabled = true; b.textContent = 'ثانية واحدة…';
       const res = await activate(codeIn.value, nm);
       b.disabled = false; b.innerHTML = icon('check') + 'فعّل';
@@ -308,14 +318,12 @@
     $('#sbGo').onclick = go;
     if (r.args[0] && (pend.name || nameIn.value)) setTimeout(go, 300);
     const showSteps = to => { const st = $('#subSteps'); st.hidden = false; setTimeout(() => $(to).scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
-    $('#planGo').onclick = () => { setPlan('term'); save(); showSteps('#steps'); setTimeout(() => nameIn.focus({ preventScroll: true }), 500); };
-    $('#planVip').onclick = () => { setPlan('vip'); save(); showSteps('#steps'); setTimeout(() => nameIn.focus({ preventScroll: true }), 500); };
     $('#haveGo').onclick = () => showSteps('#have');
     if (r.q.have) setTimeout(() => showSteps('#have'), 300);
   });
   Router.on('activate', (view, r) => Router.go('subscribe/' + r.args.join('/'), { replace: true }));
   function copy(t) { try { navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } }
-  function open(url) { const w = window.open(url, '_blank'); if (!w) location.href = url; }
+  function open(url) { const w = window.open(url, '_blank', 'noopener'); void w; }
   Sub.copy = copy;
 
 })();

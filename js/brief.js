@@ -93,6 +93,8 @@
   function current() {
     if (App.YEAR !== '2' || !D()) return null;
     const c = B.focus(name(), READY, at());
+    /* من غير الباقة الكاملة: مفيش لينك لمراجعة نهائية ولا كلام إنها مستنياه */
+    if (c && !(self.Sub && Sub.vip()) && c.status) { delete c.status; if (/^now-/.test(c.id)) c.title = 'الجاي: ' + (c.tag || '').replace(/^\S+\s/, '').split(' · ')[0]; const paid = self.Sub && Sub.on(); if (/^(now|after|eve)-/.test(c.id)) c.text = paid ? 'راجع ملخصات الدروس وحل أسئلة كل درس، وركّز على اللي غلطت فيه.' : 'ملخصات المنهج وأسئلته بشرحها جاهزة في الاشتراك.'; c.b = paid ? { t: 'ذاكر الدروس', d: 'ملخص وأسئلة وشرح على السبورة لكل درس.', href: '#subject/' + c.next } : { t: 'شوف الباقات', d: 'مرة واحدة لحد آخر الترم.', href: '#subscribe' }; }
     if (!c || get(ACK).includes(c.id)) return null;
     /* مرة واحدة بس: لو اتشافت قبل كده في فتحة تانية للبرنامج، خلاص مابترجعش */
     if (get(SEEN).includes(c.id) && !nowSeen().includes(c.id)) return null;

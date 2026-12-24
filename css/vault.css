@@ -1,0 +1,7 @@
+:root{color-scheme:light dark}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#eef3ec;color:#12241c;font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;text-align:center}
+main{padding:28px 22px;max-width:400px}img{width:104px;height:auto;image-rendering:pixelated}
+h1{font-size:26px;margin:16px 0 8px}p{line-height:1.8;margin:0 0 20px;opacity:.8}
+.go,.wa{display:block;border-radius:14px;padding:14px;font:inherit;font-weight:700;text-decoration:none;border:0;width:100%;box-sizing:border-box;cursor:pointer}
+.go{background:#0b6b4f;color:#fff}.wa{color:inherit;margin-top:6px}
+@media (prefers-color-scheme:dark){body{background:#0a1511;color:#e9f3ec}.go{background:#3ed6a0;color:#04150e}}

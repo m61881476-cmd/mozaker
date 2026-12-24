@@ -28,20 +28,30 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('✗ ' + m); } 
   const enc = await L.encryptJSON(K, { a: 1 }); ok((await L.decryptJSON(K, enc)).a === 1, 'فك المحتوى');
   // الأكواد الخاصة في المفاتيح الحقيقية
   const ctx = { self: {} }; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/keys.js'), 'utf8'), ctx); const KEYS = ctx.self.MZ_KEYS;
-  const v1 = await L.tryVanity('Muhammad 2007', 'محمد الشيخ', KEYS.vanity, KEYS.vsalt); ok(v1 && v1.who === 'owner' && !v1.admin && !v1.ap, 'كود محمد الشيخ (من غير أي سر أدمن جوّاه)');
   ok(!KEYS.admin && !/privJwk|"d"\s*:/.test(fs.readFileSync(path.join(__dirname, '../js/keys.js'), 'utf8')), 'js/keys.js مفيهوش حزمة الأدمن ولا مفتاح خاص');
-  const v1b = await L.tryVanity('muhammad2007', 'Mohamed Elsheikh', KEYS.vanity, KEYS.vsalt); ok(v1b && v1b.who === 'owner', 'كود محمد الشيخ بالإنجليزي');
-  const v1c = await L.tryVanity('Muhammad 2007', 'محمد هاني الشيخ', KEYS.vanity, KEYS.vsalt); ok(v1c && v1c.who === 'owner', 'محمد هاني الشيخ (اسم ثلاثي) شغال');
-  ok(!(await L.tryVanity('Muhammad 2007', 'محمد هاني', KEYS.vanity, KEYS.vsalt)), 'محمد هاني من غير الشيخ مرفوض');
-  ok(!(await L.tryVanity('Muhammad 2007', 'محمد', KEYS.vanity, KEYS.vsalt)), 'محمد لوحده مرفوض');
-  ok(!(await L.tryVanity('Muhammad 2007', 'محمد احمد', KEYS.vanity, KEYS.vsalt)), 'محمد تاني مرفوض');
-  const v2 = await L.tryVanity('I love you', 'فاطمة', KEYS.vanity, KEYS.vsalt); ok(v2 && v2.who === 'fatma' && !v2.admin, 'كود فاطمة');
-  const v2b = await L.tryVanity('i love you', 'Fatma Ali', KEYS.vanity, KEYS.vsalt); ok(v2b && v2b.who === 'fatma', 'كود فاطمة بالإنجليزي');
-  ok(!(await L.tryVanity('I love you', 'أحمد', KEYS.vanity, KEYS.vsalt)), 'كود فاطمة باسم تاني مرفوض');
-  ok(!(await L.tryVanity('Muhammad 2008', 'محمد', KEYS.vanity, KEYS.vsalt)), 'عبارة غلط مرفوضة');
-  // المحتوى المدفوع يتفك بمفتاح كود فاطمة
-  const paid = await L.decryptJSON(L.b64u.dec(v2.K), new Uint8Array(fs.readFileSync(path.join(__dirname, '../content/paid.mz'))));
-  ok(paid.subjects && paid.subjects.mkt && paid.subjects.eco && paid.subjects.mkt.questions.length > 100, 'المحتوى المدفوع يتفك');
+  ok(!(await L.tryVanity('I love you', 'اسم مش مشترك', KEYS.vanity, KEYS.vsalt)), 'اسم مش مشترك مرفوض');
+  /* الباقتين بمفتاحين (الأسامي من الملف الخاص، ولو مش موجود الجزء ده بيتخطى) */
+  const R = f => path.join(__dirname, '..', f), mz = f => new Uint8Array(fs.readFileSync(R(f))), no = async f => { try { await f(); return false; } catch (e) { return true; } };
+  let paid = null;
+  if (fs.existsSync(R('content-src/private.json'))) {
+    const G = JSON.parse(fs.readFileSync(R('content-src/private.json'), 'utf8')).members;
+    const pick = p => G.find(g => g.data.plan === p && g.phrase === 'mz-gate'), T = pick('term'), V = pick('vip');
+    const t = await L.tryVanity(T.phrase, T.names[0], KEYS.vanity, KEYS.vsalt), v = await L.tryVanity(V.phrase, V.names[0], KEYS.vanity, KEYS.vsalt);
+    ok(t && t.plan === 'term' && v && v.plan === 'vip' && t.K !== v.K, 'مفتاح 99 غير مفتاح 200');
+    const kt = L.b64u.dec(t.K), kv = L.b64u.dec(v.K);
+    paid = await L.decryptJSON(kt, mz('content/paid.mz')); ok(paid.subjects.mkt.questions.length > 100, 'باقة 99 بتفتح الدروس');
+    ok(await no(() => L.decryptJSON(kt, mz('content/vip.mz'))), 'باقة 99 ماتفتحش المراجعات النهائية');
+    for (const [n, k] of [['99', kt], ['200', kv]]) ok(await no(() => L.decryptJSON(k, mz('content/src.mz'))), 'باقة ' + n + ' ماتفتحش المصادر');
+    const vip = await L.decryptJSON(kv, mz('content/vip.mz')); ok(vip.K === t.K && vip.ver === paid.ver && vip.court, 'ملف 200 جواه مفتاح الدروس والمحكمة');
+    const fin = new Set([].concat(...Object.values(vip.subjects).map(s => s.lessons.map(l => l.id)))); ok(fin.size >= 6, 'المراجعات النهائية في ملف 200');
+    ok(Object.values(paid.subjects).every(s => !Object.keys(s.lessons).some(l => fin.has(l)) && !s.models && !s.exam && !s.must), 'ملف 99 مفيهوش أي مراجعة نهائية');
+    for (const f of fs.readdirSync(R('content/p'))) { const own = f === 'income-y.mz' ? kt : kv, other = f === 'income-y.mz' ? null : kt; const key = await L.aesKey(own); ok(/<html/i.test(new TextDecoder().decode(await L.open(key, mz('content/p/' + f)))), f + ' بتتفتح بمفتاحها'); if (other) ok(await no(async () => L.open(await L.aesKey(other), mz('content/p/' + f))), f + ' مقفولة على 99'); }
+  }
+  /* مفيش حاجة مكشوفة على الموقع */
+  const { execSync } = require('child_process'), files = execSync('git ls-files -co --exclude-standard', { cwd: R('.') }).toString().trim().split('\n').filter(f => fs.existsSync(R(f)));
+  ok(!files.some(f => /\.pdf$/i.test(f)), 'مفيش PDF'); ok(!files.some(f => /content-src|\.mz-(master|secret)/.test(f)), 'المصادر والمفاتيح مش في الريبو');
+  ok(files.filter(f => /^try\/.*\.html$/.test(f) && !/law-mini/.test(f)).every(f => fs.statSync(R(f)).size < 1500), 'صفحات الامتحانات في try باب بس، من غير محتوى');
+  const html = fs.readFileSync(R('index.html'), 'utf8'); ok(/Content-Security-Policy/.test(html) && !/<script>/.test(html) && !/\son\w+=/.test(html) && !/https?:\/\//.test(html.replace(/<svg[^>]*>/g, '')), 'سياسة الأمان شغالة ومفيش كود جوه الصفحة ولا روابط لمواقع تانية');
   // المجاني مافيهوش ملخصات الدروس المقفولة
   const fc = { self: {} }; fc.self.self = fc.self; vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../js/content/free.js'), 'utf8'), fc.self);
   const free = fc.self.MZ_CONTENT; ok(free.every(s => s.lessons.filter(l => l.locked).every(l => !l.summary)), 'الدروس المقفولة فاضية في المجاني');
@@ -49,6 +59,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('✗ ' + m); } 
   ok(free.find(s => s.id === 'mkt').lessons.every(l => l.locked), 'التسويق: كله مقفول');
   ok(free.filter(s => !s.year).reduce((n, s) => n + s.lessons.filter(l => !l.locked).length + (s.essays || []).length, 0) === 0, 'سنة تانية: مفيش دروس ولا مقالي مجاني');
   ok(free.filter(s => s.year === 1).every(s => s.lessons.every(l => l.locked) && !(s.essays || []).length), 'سنة أولى: كله مقفول');
-  ok(fc.self.MZ_PAID_VER === paid.ver, 'رقم نسخة المحتوى متطابق');
+  if (paid) ok(fc.self.MZ_PAID_VER === paid.ver, 'رقم نسخة المحتوى متطابق');
+  ok(free.every(s => !s.models && !s.exam && !s.must && !s.final), 'المجاني مفيهوش ذكر للمراجعات النهائية');
   console.log('license: ' + pass + ' ✓  ' + fail + ' ✗'); process.exit(fail ? 1 : 0);
 })();

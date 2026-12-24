@@ -12,18 +12,18 @@
   const at = () => { try { const m = /[?&]at=([^&#]+)/.exec(location.search); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
 
   const C = {
-    H: '#22201e', S: '#c9784d', E: '#111', J: '#393928', L: '#5d5f43', B: '#e9e6dc', P: '#1c1c1c',
+    G: '#ffcf3f', H: '#1d1a22', S: '#c9784d', E: '#111', J: '#0f8a63', L: '#f3efe0', B: '#ffcf3f', P: '#23303a',
     W: '#f4f8ff', w: '#c4d8f6', o: '#7d9fd3', K: '#2b2b2b', k: '#4a4a4a', O: '#e8792f', D: '#111'
   };
   /* سند: 12×16. فريم 0 عادي، فريم 1 إيده اليمين فوق (بيرمي/بيحط) */
   const SANAD = [[
-    '...HHHHHH...',
-    '..HHHHHHHH..',
+    '..HHH.HHHH..',
+    '.HHHHHHHHHH.',
     '.HHHHHHHHHH.',
     '.HHSSSSSSHH.',
-    '.HSSSSSSSSH.',
-    '.SSESSSSESS.',
-    '.SSESSSSESS.',
+    '.HGGGSSGGGH.',
+    '.SGEGGGGEGS.',
+    '.SGGGSSGGGS.',
     '.SSSSSSSSSS.',
     '..SSSSSSSS..',
     '.JJJJLLJJJJ.',
@@ -34,13 +34,13 @@
     '..PPP..PPP..',
     '..PPP..PPP..'
   ], [
-    '...HHHHHH..S',
-    '..HHHHHHHH.J',
+    '..HHH.HHHH.S',
+    '.HHHHHHHHHHJ',
     '.HHHHHHHHHHJ',
     '.HHSSSSSSHHJ',
-    '.HSSSSSSSSHJ',
-    '.SSESSSSESSJ',
-    '.SSESSSSESSJ',
+    '.HGGGSSGGGHJ',
+    '.SGEGGGGEGSJ',
+    '.SGGGSSGGGSJ',
     '.SSSSSSSSSSJ',
     '..SSSSSSSS..',
     '.JJJJLLJJJJ.',

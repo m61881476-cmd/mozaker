@@ -2,3 +2,4 @@
 node_modules/
 .mz-secret
 content-src/
+.mz-master

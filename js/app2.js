@@ -214,7 +214,7 @@
       + '</div><p class="group-f">كلامك في المكالمة بيتحوّل لكتابة بخدمة الكلام اللي في موبايلك (جوجل أو أبل). مذاكِر مش بتسجّل صوتك ولا بتحفظه.</p>';
     if (App.connect) html += '<div class="group-h">الربط</div><div class="group"><label class="row"><span class="ic bg-green">🔌</span><span class="tx"><b>أخبار جروبات المذاكرة</b><small>سند يتابعلك أي جديد عن الامتحانات والمقرر</small></span>' + sw('sConn', App.connect.on()) + '</label></div>';
     html += '<div class="group-h">الشكل</div><div class="group"><div class="row noicon" style="display:block"><div class="seg" style="margin:4px 0">' + [['system', 'تلقائي'], ['light', 'فاتح'], ['dark', 'غامق']].map(([k, t]) => '<button data-th="' + k + '" class="' + ((pre.theme || 'system') === k ? 'on' : '') + '">' + t + '</button>').join('') + '</div></div>'
-      + '<div class="row noicon"><span class="tx"><b>اللون</b></span><span style="display:flex;gap:10px">' + [['', '#0a84ff'], ['purple', '#8e44ec'], ['green', '#30a14e'], ['orange', '#f97316'], ['pink', '#e11d64'], ['teal', '#0e9aa7']].map(([k, c]) => '<button data-ac="' + k + '" aria-label="لون" style="width:28px;height:28px;border-radius:50%;background:' + c + ';box-shadow:' + ((pre.accent || '') === k ? '0 0 0 2px var(--bg2),0 0 0 4px ' + c : 'none') + '"></button>').join('') + '</span></div>'
+      + '<div class="row noicon"><span class="tx"><b>اللون</b></span><span style="display:flex;gap:10px">' + [['', '#0b6b4f'], ['purple', '#8e44ec'], ['blue', '#0a84ff'], ['orange', '#f97316'], ['pink', '#e11d64'], ['teal', '#0e9aa7']].map(([k, c]) => '<button data-ac="' + k + '" aria-label="لون" style="width:28px;height:28px;border-radius:50%;background:' + c + ';box-shadow:' + ((pre.accent || '') === k ? '0 0 0 2px var(--bg2),0 0 0 4px ' + c : 'none') + '"></button>').join('') + '</span></div>'
       + '<label class="row noicon"><span class="tx"><b>حجم الخط</b></span><select id="sFs">' + [[14, 'صغير'], [16, 'عادي'], [17, 'كبير'], [19, 'أكبر']].map(([v, t]) => '<option value="' + v + '"' + (v === (pre.fs || 16) ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>'
       + '<label class="row noicon"><span class="tx"><b>تقليل الحركة</b></span>' + sw('sMotion', pre.motion === 'reduce') + '</label>'
       + '<label class="row noicon"><span class="tx"><b>الأصوات</b></span>' + sw('sSound', d.settings.sound) + '</label>'
@@ -362,7 +362,7 @@
   App.Lock = Lock;
 
   /* ---------- التشغيل ---------- */
-  App.VERSION = '3.74.1';
+  App.VERSION = '4.0.0';
   App.after = (fresh) => {
     App.refreshSubjects(); App.migrate();
     document.removeEventListener('keydown', Lock.keyH);

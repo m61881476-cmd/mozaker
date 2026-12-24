@@ -47,7 +47,9 @@
   const at = () => { try { const m = /[?&]at=([^&#]+)/.exec(location.search); const t = m ? Date.parse(decodeURIComponent(m[1])) : NaN; return isNaN(t) ? Date.now() : t; } catch (e) { return Date.now(); } };
   const force = () => { const m = /[?&]season=(\w+)/.exec(location.search); return m ? m[1] : ''; };
   /** المادة الحالية: law | mkt | stat | eco | end | '' (قبل القانون) */
-  function cur(now) {
+  /* سَنَد المحامي مع الباقة الكاملة بس: من غيرها سَنَد العادي، فمايوعدش بحاجة مقفولة */
+  function cur(now) { const id = curId(now); return id === 'law' && self.Mizan && !self.Mizan.ready() ? null : id; }
+  function curId(now) {
     if (!B() || App.YEAR !== '2') return '';
     now = now || at();
     const c = B().current(now);
@@ -163,12 +165,13 @@
     return { text: '📌 المادة دي عند <b>' + (nm ? esc(full(nm)) : 'الموديل بتاعها') + '</b>، وهينزل ' + esc(startTxt(sid)) + ' بعد امتحان ' + (B().EXAMS[B().EXAMS.findIndex(x => x.id === sid) - 1] ? SUBN[B().EXAMS[B().EXAMS.findIndex(x => x.id === sid) - 1].id] : '') + '. ' + who + '، فخلّينا فيها دلوقتي.', acts: (m ? m.chips.slice(0, 2) : []).map(s => ({ say: s })), mood: 'nod' };
   }
   const mstate = () => { const d = D(); return d.mizan || (d.mizan = {}); };
+  if (self.Mizan && self.Sub && Sub.court) self.Mizan.setData(Sub.court()); /* محكمة القانون: لباقة 200 بس */
   const paid = () => !!(self.Sub && Sub.on && Sub.on());
   /** رد الموديل الحالي قبل «المخ» العادي، أو null */
   function handle(text) {
     const id = cur(); if (!MODELS[id]) return null;
     let r = null;
-    if (id === 'law' && self.Mizan) {
+    if (id === 'law' && self.Mizan && self.Mizan.ready()) {
       r = self.Mizan.reply(text, mstate(), { paid: paid(), track: D() && D().track });
       try { Store.save(); } catch (e) { /* */ }
       if (r && r.kind !== 'none') return { text: r.html, acts: (r.follow || []).map(s => ({ say: s })), mood: r.mood || 'nod' };
@@ -189,7 +192,7 @@
     const k = daysTo(id), nm = name() ? ' يا ' + esc(name()) : '';
     if (k <= 0) return 'امتحان <b>' + SUBN[id] + '</b> النهارده الساعة 10! مراجعة خفيفة وبس' + nm + '، وإنت قدها 💪';
     if (k === 1) return 'بكرة امتحان <b>' + SUBN[id] + '</b>. راجع غلطاتك والمقالي، ونام بدري 🌙';
-    return '<b>' + m.ic + ' ' + esc(full(m)) + '</b> معاك' + nm + '. امتحان ' + SUBN[id] + ' بعد <b>' + k + ' أيام</b>. ' + (id === 'law' ? 'قولّي «قضية من المحكمة» ونبدأ.' : 'يلا خطوة النهارده.');
+    return '<b>' + m.ic + ' ' + esc(full(m)) + '</b> معاك' + nm + '. امتحان ' + SUBN[id] + ' بعد <b>' + (k === 2 ? 'يومين' : k + ' أيام') + '</b>. ' + (id === 'law' ? 'قولّي «قضية من المحكمة» ونبدأ.' : 'يلا خطوة النهارده.');
   }
 
   const safe = f => function () { try { return f.apply(null, arguments); } catch (e) { return null; } };

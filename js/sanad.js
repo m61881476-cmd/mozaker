@@ -277,7 +277,7 @@
     };
     el.querySelector('.nag-yes').onclick = () => {
       el.classList.add('yes'); c.classList.remove('angry'); App.Props && App.Props.put(c, 'trophy');
-      Char.act(c, 'cheer'); b.textContent = g('يااااس 🥳 يلا على الواتس، محمد مستنيك!', 'يااااس 🥳 يلا على الواتس، محمد مستنيكي!');
+      Char.act(c, 'cheer'); b.textContent = g('يااااس 🥳 يلا على الواتس، مستنيينك!', 'يااااس 🥳 يلا على الواتس، مستنيينك!');
       for (let i = 0; i < 14; i++) { const s = document.createElement('span'); s.className = 'nag-conf'; s.textContent = pick(['🎉', '✨', '💚', '⭐', '🎊']); s.style.setProperty('--x', (Math.random() * 260 - 130) + 'px'); s.style.animationDelay = (i * 0.05) + 's'; el.querySelector('.nag-c').appendChild(s); }
       beep && beep('done'); haptic('success'); close(1800);
     };

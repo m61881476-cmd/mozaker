@@ -7,7 +7,9 @@
   const KEY = ['d0b92971', 'a77a1ea3'];
   /** هيكل الكلمة: الحروف الساكنة بس، ومن غير تكرار (فأي طريقة كتابة بتوصل لنفس الهيكل) */
   const bones = w => w.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u0652\u0670ـ]/g, '').replace(/[ظذ]/g, 'ز').replace(/پ/g, 'ب').replace(/p/g, 'b').replace(/[^a-zء-ي]/g, '').replace(/[aeiouyw]/g, '').replace(/[اأإآىيةهوءئؤ]/g, '').replace(/(.)\1+/g, '$1');
-  const isIt = n => String(n || '').split(/[\s_.\-]+/).some(w => { const b = bones(w); return b.length >= 3 && (KEY.includes(H(b.slice(0, 3))) || KEY.includes(H(b.slice(-3)))); });
+  const hit = w => { const b = bones(w); return b.length >= 3 && (KEY.includes(H(b.slice(0, 3))) || KEY.includes(H(b.slice(-3)))); };
+  /* كل كلمة لوحدها، وكمان كلمتين ورا بعض لازقين (لو كتبه مفصول) */
+  const isIt = n => { const w = String(n || '').split(/[\s_.\-]+/).filter(Boolean); return w.some(hit) || w.some((x, i) => i && bones(w[i - 1]).length < 3 && hit(w[i - 1] + x)); };
   let memo = ['', false];
   const on = () => { const d = U.Store.data || {}, l = (self.Sub && Sub.info && Sub.info()) || {}, k = (d.name || '') + '|' + (l.name || ''); if (memo[0] !== k) memo = [k, isIt(d.name) || isIt(l.name)]; return memo[1]; };
   const HI = ['أهلًا. عايز إيه؟ اختصر.', 'إنت تاني؟ قول وخلّصني.', 'نعم؟ عندي ناس بتذاكر بجد مستنياني.', 'آه، إنت. اتفضل، بسرعة بس.'];

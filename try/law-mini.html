@@ -124,6 +124,25 @@ const KEY = 'mz-law-mini-' + (EXS[TR] ? TR : 'reg') + '-v1';
 const ALL = EX.parts.flatMap((p, pi) => p.qs.map(q => Object.assign(q, { pi })));
 const $ = s => document.querySelector(s);
 let S = load();
+/* 👀 مين فتح الميني: فتح / بدأ / خلّص ونتيجته، لقاعدة بيانات مذاكِر (كتابة بس، محدش يقراها غير صاحب مذاكِر).
+   مفيش إجابات ولا رقم موبايل ولا مكان. والصفحة بتقول للطالب كده تحت خانة الاسم. */
+const MT = (function () {
+  const U = 'https://zehocmlovlukfuyewopi.supabase.co', K = 'sb_publishable_0e2ZGczDavwmKJjpMmWnAg_nH4D1UE2';
+  const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const dev = () => { let d = get('mz-mini-dev'); if (!/^[0-9a-f]{24}$/.test(d)) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); put('mz-mini-dev', d); } return d; };
+  const kind = () => { const u = navigator.userAgent; return /iPhone|iPad/.test(u) ? 'آيفون' : /Android/.test(u) ? 'أندرويد' : /Windows/.test(u) ? 'ويندوز' : /Mac/.test(u) ? 'ماك' : 'تاني'; };
+  const name = v => { if (v !== undefined) put('mz-mini-name', String(v).trim().slice(0, 80)); return get('mz-mini-name'); };
+  function send(event, score, total) {
+    try {
+      fetch(U + '/rest/v1/rpc/mz_mini_seen', { method: 'POST', keepalive: true, headers: { apikey: K, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_dev: dev(), p_name: name(), p_track: TR === 'ext' ? 'انتساب' : 'انتظام', p_event: event, p_score: score == null ? null : score, p_total: total == null ? null : total, p_src: location.protocol === 'file:' ? 'ملف' : 'موقع', p_kind: kind() }) }).catch(() => {});
+    } catch (e) {}
+  }
+  /* «فتح» مرة في اليوم لكل جهاز وشعبة */
+  function open() { const k = new Date().toLocaleDateString('en-CA') + '|' + TR; if (get('mz-mini-open') === k) return; put('mz-mini-open', k); send('open'); }
+  return { send, open, name };
+})();
+MT.open();
 function load() { try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && x.v === 1) return x; } catch (e) {} return { v: 1, screen: 'intro', p: {}, only: null }; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 (function theme() { let v = 'auto'; try { v = localStorage.getItem('mz-theme') || 'auto'; } catch (e) {} if (v !== 'auto') document.documentElement.setAttribute('data-theme', v); })();
@@ -163,8 +182,12 @@ function intro() {
       h('div', null, h('b', null, '🧑‍🏫 ليه غلطت؟'), 'إجابتك، والصح، والسبب.'),
       h('div', null, h('b', null, '😹 القطة بتتريق'), 'في نص الأسئلة، لو غلطت… هتشوف.'),
       h('div', null, h('b', null, '📊 نتيجتك'), 'درجتك في كل جزء، وتحل غلطك بس.')),
-    h('button', { class: 'btn pri big', onclick: () => { S.screen = 'exam'; save(); render(); } }, has ? `كمّل من حيث وقفت (${answered()}/${ALL.length}) ←` : 'ابدأ الامتحان ←'),
-    has ? h('button', { class: 'btn big', style: 'margin-top:8px', onclick: () => { S = { v: 1, screen: 'exam', p: {}, only: null }; save(); render(); } }, '↺ ابدأ من الأول') : null,
+    h('div', { class: 'card', style: 'padding:12px 14px' },
+      h('label', { for: 'mtName', style: 'display:block;font-weight:700;margin-bottom:6px' }, 'اسمك'),
+      h('input', { id: 'mtName', value: MT.name(), placeholder: 'اكتب اسمك (اختياري)', maxlength: '80', autocomplete: 'name', style: 'width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);background:transparent;color:inherit;font:inherit' }),
+      h('p', { class: 'muted', style: 'margin:6px 0 0;font-size:13px' }, 'اسمك ونتيجتك بيتبعتوا لمذاكِر عشان نعرف مين جرّب الميني. مفيش إجاباتك ولا رقمك ولا مكانك.')),
+    h('button', { class: 'btn pri big', onclick: () => { const v = ($('#mtName') || {}).value; if (v != null) MT.name(v); if (!has) MT.send('start'); S.screen = 'exam'; save(); render(); } }, has ? `كمّل من حيث وقفت (${answered()}/${ALL.length}) ←` : 'ابدأ الامتحان ←'),
+    has ? h('button', { class: 'btn big', style: 'margin-top:8px', onclick: () => { const v = ($('#mtName') || {}).value; if (v != null) MT.name(v); MT.send('start'); S = { v: 1, screen: 'exam', p: {}, only: null }; save(); render(); } }, '↺ ابدأ من الأول') : null,
     foot()));
 }
 
@@ -256,6 +279,7 @@ function result() {
   const msg = pct >= .9 ? 'إيه ده!! إنت جاهز للسبت 🔥🔥' : pct >= .7 ? 'حلو أوي 👏 راجع غلطاتك وإنت تقفلها.' : pct >= .5 ? 'كويس كبداية 💪 حل غلطك بس وهتفرق.' : 'ولا يهمك 🤍 ارجع للمراجعة وجرّب تاني.';
   const wrong = qs.filter(q => S.p[q.n] != null && S.p[q.n] !== q.a);
   const blank = qs.filter(q => S.p[q.n] == null);
+  if (!S.only && !S.sent) { S.sent = 1; save(); MT.send('finish', r, tot); }
   mount(h('div', { class: 'wrap' },
     h('div', { class: 'card score' }, h('img', { src: IMG, alt: '' }), h('div', { class: 'big' }, r, h('small', null, `/${tot}`)), h('p', { style: 'margin:4px 0 0;font-weight:700;font-size:18px' }, msg), blank.length ? h('p', { class: 'muted', style: 'margin:4px 0 0' }, `فاضل ${blank.length} عبارة مجاوبتهاش`) : null),
     S.only ? null : h('div', { class: 'card brk' }, h('b', null, 'صح كام في كل سؤال'), ...EX.parts.map(p => {
@@ -265,7 +289,7 @@ function result() {
     wrong.length ? h('div', { class: 'card' }, h('b', null, 'غلطت في دول، دوس على أي رقم 👇'), h('div', { class: 'miss', style: 'margin-top:8px' }, ...wrong.map(q => h('button', { onclick: () => { S.screen = 'exam'; save(); render(); setTimeout(() => $('#q' + q.n)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); } }, q.n)))) : null,
     h('div', { class: 'acts' },
       wrong.length ? h('button', { class: 'btn pri', onclick: () => { S.only = wrong.map(q => q.n); wrong.forEach(q => delete S.p[q.n]); S.screen = 'exam'; save(); render(); } }, '🎯 حل غلطك بس') : null,
-      h('button', { class: 'btn', onclick: () => { S = { v: 1, screen: 'exam', p: {}, only: null }; save(); render(); } }, '↺ من الأول'),
+      h('button', { class: 'btn', onclick: () => { MT.send('start'); S = { v: 1, screen: 'exam', p: {}, only: null }; save(); render(); } }, '↺ من الأول'),
       S.only ? h('button', { class: 'btn', onclick: () => { S.only = null; S.screen = 'result'; save(); render(); } }, '📊 النتيجة الكاملة') : null),
     foot()));
 }

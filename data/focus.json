@@ -1,4 +1,4 @@
 {
   "_": "المادة جاهزة ولا لسه: true لما الخطة والمحاكاة والأسئلة المتوقعة يترفعوا. الكارت اللي فوق الرئيسية والشات بيقرا من هنا.",
-  "ready": { "prod": true, "law": true, "mkt": false, "stat": false, "eco": false }
+  "ready": { "prod": true, "law": true, "mkt": true, "stat": false, "eco": false }
 }

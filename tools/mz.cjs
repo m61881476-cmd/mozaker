@@ -152,7 +152,7 @@ async function build() {
 }
 
 /** صفحات الامتحانات والمحكمة: المصدر في content-src/pages، وبتترفع متشفّرة في content/p. وفي try/ صفحة صغيرة بتفكها للمشترك بس */
-const PAGES = path.join(SRC, 'pages'), TERM_PAGES = new Set(['income-y']);
+const PAGES = path.join(SRC, 'pages'), TERM_PAGES = new Set(['income-y', 'stat-laws']);
 async function pages({ K, V }) {
   const out = path.join(ROOT, 'content/p'); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   const list = fs.readdirSync(PAGES).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5));

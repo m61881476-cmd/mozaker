@@ -45,7 +45,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log('✗ ' + m); } 
     const vip = await L.decryptJSON(kv, mz('content/vip.mz')); ok(vip.K === t.K && vip.ver === paid.ver && vip.court, 'ملف 200 جواه مفتاح الدروس والمحكمة');
     const fin = new Set([].concat(...Object.values(vip.subjects).map(s => s.lessons.map(l => l.id)))); ok(fin.size >= 6, 'المراجعات النهائية في ملف 200');
     ok(Object.values(paid.subjects).every(s => !Object.keys(s.lessons).some(l => fin.has(l)) && !s.models && !s.exam && !s.must), 'ملف 99 مفيهوش أي مراجعة نهائية');
-    for (const f of fs.readdirSync(R('content/p'))) { const own = f === 'income-y.mz' ? kt : kv, other = f === 'income-y.mz' ? null : kt; const key = await L.aesKey(own); ok(/<html/i.test(new TextDecoder().decode(await L.open(key, mz('content/p/' + f)))), f + ' بتتفتح بمفتاحها'); if (other) ok(await no(async () => L.open(await L.aesKey(other), mz('content/p/' + f))), f + ' مقفولة على 99'); }
+    for (const f of fs.readdirSync(R('content/p'))) { const term = ['income-y.mz', 'stat-laws.mz'].includes(f), own = term ? kt : kv, other = term ? null : kt; const key = await L.aesKey(own); ok(/<html/i.test(new TextDecoder().decode(await L.open(key, mz('content/p/' + f)))), f + ' بتتفتح بمفتاحها'); if (other) ok(await no(async () => L.open(await L.aesKey(other), mz('content/p/' + f))), f + ' مقفولة على 99'); }
   }
   /* مفيش حاجة مكشوفة على الموقع */
   const { execSync } = require('child_process'), files = execSync('git ls-files -co --exclude-standard', { cwd: R('.') }).toString().trim().split('\n').filter(f => fs.existsSync(R(f)));
